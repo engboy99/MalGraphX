@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+venv/
+.venv/
+
+#md files
+project_proposal.md
+fyp_feasibility_analysis.md
+task_list.md
+implementation_plan.md
+
+
+# Data - DO NOT commit malware binaries
+data/raw/
+data/malnet_tiny/
+data/processed/
+*.exe
+*.dll
+*.bin
+
+# Model checkpoints
+*.pt
+*.pth
+*.pkl
+checkpoints/
+
+# Results (large files)
+results/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs
+*.log
+logs/

@@ -1,0 +1,113 @@
+# ============================================
+# Project Configuration
+# ============================================
+
+project:
+  name: "Malware Static Analysis"
+  version: "1.0.0"
+
+# --- Paths ---
+paths:
+  data_root: "./data"
+  raw_binaries: "./data/raw"
+  processed_graphs: "./data/processed"
+  malnet_tiny: "./data/malnet_tiny"
+  results: "./results"
+  checkpoints: "./checkpoints"
+
+# --- Decompiler Settings ---
+decompiler:
+  timeout_seconds: 300          # 5 min max per binary
+  max_memory_mb: 4096           # 4 GB memory limit
+  batch_workers: 4              # Parallel workers for batch processing
+  
+  angr:
+    cfg_mode: "CFGFast"          # "CFGFast" (recommended) or "CFGEmulated" (slow but accurate)
+    auto_load_libs: false
+  
+  ghidra:
+    home: "${GHIDRA_HOME}"       # Set via environment variable
+    headless_args: "-noanalysis" # Override if needed
+    script: "scripts/ghidra_headless_script.py"
+  
+  radare2:
+    analysis_level: "aaa"       # "aa" (fast) or "aaa" (thorough) or "aaaa" (very slow)
+
+# --- Stability Analysis (O1) ---
+stability:
+  num_samples: 200              # Number of binaries to compare
+  num_runs: 3                   # Repeat each tool N times for consistency
+  metrics:
+    - "node_count"
+    - "edge_count"
+    - "jaccard_similarity"
+    - "graph_edit_distance"
+    - "execution_time"
+
+# --- Feature Extraction (O2) ---
+features:
+  topological:
+    - "num_nodes"
+    - "num_edges"
+    - "density"
+    - "avg_degree"
+    - "max_degree"
+    - "clustering_coefficient"
+    - "num_connected_components"
+    - "betweenness_centrality_mean"
+    - "degree_assortativity"
+    - "num_cycles"
+  spectral:
+    num_eigenvalues: 20         # Top-k eigenvalues to use
+    heat_kernel_t: [1.0, 5.0, 10.0]  # Time parameters for HKS
+    wave_kernel_e: [1.0, 2.0, 5.0]   # Energy parameters for WKS
+
+# --- Model Training (O3) ---
+training:
+  seed: 42
+  test_split: 0.2
+  val_split: 0.1
+  batch_size: 64
+  
+  baseline:
+    random_forest:
+      n_estimators: 200
+      max_depth: null
+    svm:
+      kernel: "rbf"
+      C: 1.0
+    xgboost:
+      n_estimators: 200
+      max_depth: 6
+      learning_rate: 0.1
+  
+  gnn:
+    hidden_channels: 64
+    num_layers: 3
+    dropout: 0.5
+    learning_rate: 0.001
+    epochs: 200
+    patience: 20              # Early stopping patience
+    models:
+      - "GIN"
+      - "GCN"
+
+# --- Explainability (O4) ---
+explainability:
+  gnn_explainer:
+    epochs: 200
+    top_k_nodes: 10           # Top nodes to highlight
+    top_k_edges: 20           # Top edges to highlight
+  
+  pattern_discovery:
+    min_motif_size: 3
+    max_motif_size: 8
+    min_family_frequency: 0.3 # Motif must appear in 30%+ of family samples
+
+# --- Web Prototype (O5) ---
+webapp:
+  host: "0.0.0.0"
+  port: 8000
+  max_upload_size_mb: 50
+  allowed_extensions: [".exe", ".dll"]
+  sandbox_dir: "./data/sandbox"
