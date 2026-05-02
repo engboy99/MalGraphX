@@ -1,0 +1,239 @@
+"""
+Batch Runner: Processes multiple binaries through all 3 decompilers in parallel.
+
+Usage:
+    # Laptop (testing with few workers)
+    python src/decompiler/batch_runner.py --input data/raw/bodmas/ --output data/processed/ --workers 4
+
+    # GPU Server (full batch with many workers)
+    python src/decompiler/batch_runner.py --input data/raw/bodmas/ --output data/processed/ --workers 24
+"""
+
+import os
+import sys
+import time
+import pickle
+import signal
+import logging
+import argparse
+import csv
+from pathlib import Path
+from multiprocessing import Pool, TimeoutError as MPTimeoutError
+from datetime import datetime
+
+# Add project root to path
+project_root = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(project_root))
+
+from src.decompiler.angr_extractor import AngrExtractor
+from src.decompiler.ghidra_extractor import GhidraExtractor
+from src.decompiler.radare2_extractor import Radare2Extractor
+
+# Setup logging
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s [%(levelname)s] %(message)s',
+    handlers=[
+        logging.StreamHandler(),
+    ]
+)
+logger = logging.getLogger(__name__)
+
+# Maximum time (seconds) allowed for a single binary extraction
+TIMEOUT_SECONDS = 300  # 5 minutes
+
+
+def extract_single(args):
+    """
+    Worker function that runs a single decompiler on a single binary.
+    Returns a dict with the result metadata.
+    """
+    binary_path, tool_name, output_dir = args
+    binary_name = Path(binary_path).stem
+    result = {
+        'binary': binary_name,
+        'tool': tool_name,
+        'status': 'FAILED',
+        'nodes': 0,
+        'edges': 0,
+        'time_seconds': 0.0,
+        'error': ''
+    }
+
+    start_time = time.time()
+
+    try:
+        if tool_name == 'angr':
+            extractor = AngrExtractor(binary_path)
+        elif tool_name == 'ghidra':
+            extractor = GhidraExtractor(binary_path)
+        elif tool_name == 'radare2':
+            extractor = Radare2Extractor(binary_path)
+        else:
+            result['error'] = f'Unknown tool: {tool_name}'
+            return result
+
+        graph = extractor.extract_cg()
+        elapsed = time.time() - start_time
+        result['time_seconds'] = round(elapsed, 2)
+
+        if graph is not None and graph.number_of_nodes() > 0:
+            # Save graph as pickle
+            output_path = Path(output_dir) / f'{tool_name}_graphs' / f'{binary_name}.pkl'
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+
+            with open(output_path, 'wb') as f:
+                pickle.dump(graph, f)
+
+            result['status'] = 'SUCCESS'
+            result['nodes'] = graph.number_of_nodes()
+            result['edges'] = graph.number_of_edges()
+        else:
+            result['error'] = 'Extractor returned None or empty graph'
+
+    except Exception as e:
+        elapsed = time.time() - start_time
+        result['time_seconds'] = round(elapsed, 2)
+        result['error'] = str(e)[:200]  # Truncate long errors
+
+    return result
+
+
+def find_binaries(input_dir):
+    """
+    Recursively finds all files in the input directory.
+    Filters out common non-binary files.
+    """
+    skip_extensions = {'.txt', '.md', '.csv', '.json', '.yaml', '.yml', '.log',
+                       '.py', '.sh', '.bat', '.ps1', '.gitignore', '.pkl', '.png',
+                       '.jpg', '.pdf', '.html', '.css', '.js'}
+    binaries = []
+
+    for root, dirs, files in os.walk(input_dir):
+        # Skip hidden directories
+        dirs[:] = [d for d in dirs if not d.startswith('.')]
+        for fname in files:
+            if Path(fname).suffix.lower() not in skip_extensions:
+                binaries.append(os.path.join(root, fname))
+
+    return sorted(binaries)
+
+
+def run_batch(input_dir, output_dir, tools, workers, limit=None):
+    """
+    Main batch processing function.
+    
+    Args:
+        input_dir: Directory containing raw binaries
+        output_dir: Directory to save extracted graphs
+        tools: List of decompiler names to use
+        workers: Number of parallel workers
+        limit: Optional limit on number of binaries to process
+    """
+    binaries = find_binaries(input_dir)
+
+    if not binaries:
+        logger.error(f"No binaries found in {input_dir}")
+        return
+
+    if limit:
+        binaries = binaries[:limit]
+
+    logger.info(f"Found {len(binaries)} binaries in {input_dir}")
+    logger.info(f"Tools: {tools}")
+    logger.info(f"Workers: {workers}")
+    logger.info(f"Output: {output_dir}")
+
+    # Create output directories
+    for tool in tools:
+        (Path(output_dir) / f'{tool}_graphs').mkdir(parents=True, exist_ok=True)
+
+    # Build task list: (binary_path, tool_name, output_dir) for each combination
+    tasks = []
+    for binary_path in binaries:
+        for tool in tools:
+            tasks.append((binary_path, tool, output_dir))
+
+    logger.info(f"Total tasks: {len(tasks)} ({len(binaries)} binaries × {len(tools)} tools)")
+    logger.info("=" * 60)
+
+    # Run in parallel
+    all_results = []
+    completed = 0
+    total = len(tasks)
+
+    with Pool(processes=workers) as pool:
+        for result in pool.imap_unordered(extract_single, tasks):
+            completed += 1
+            status_icon = "✓" if result['status'] == 'SUCCESS' else "✗"
+            logger.info(
+                f"[{completed}/{total}] {status_icon} {result['tool']:8s} | "
+                f"{result['binary'][:40]:40s} | "
+                f"{result['nodes']:5d} nodes | "
+                f"{result['time_seconds']:6.1f}s"
+            )
+            all_results.append(result)
+
+    # Save results log as CSV
+    log_path = Path(output_dir) / 'batch_results.csv'
+    with open(log_path, 'w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=['binary', 'tool', 'status', 'nodes', 'edges', 'time_seconds', 'error'])
+        writer.writeheader()
+        writer.writerows(all_results)
+
+    # Print summary
+    logger.info("=" * 60)
+    logger.info("BATCH PROCESSING COMPLETE")
+    logger.info("=" * 60)
+
+    for tool in tools:
+        tool_results = [r for r in all_results if r['tool'] == tool]
+        successes = sum(1 for r in tool_results if r['status'] == 'SUCCESS')
+        failures = len(tool_results) - successes
+        avg_time = sum(r['time_seconds'] for r in tool_results) / max(len(tool_results), 1)
+        avg_nodes = sum(r['nodes'] for r in tool_results if r['status'] == 'SUCCESS') / max(successes, 1)
+
+        failure_rate = (failures / len(tool_results) * 100) if tool_results else 0
+
+        logger.info(
+            f"  {tool:8s} | "
+            f"Success: {successes}/{len(tool_results)} | "
+            f"Failure Rate: {failure_rate:.1f}% | "
+            f"Avg Time: {avg_time:.1f}s | "
+            f"Avg Nodes: {avg_nodes:.0f}"
+        )
+
+    logger.info(f"\nResults saved to: {log_path}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Batch decompiler runner for malware binaries')
+    parser.add_argument('--input', '-i', required=True, help='Directory containing raw binaries')
+    parser.add_argument('--output', '-o', default='data/processed', help='Output directory for extracted graphs')
+    parser.add_argument('--workers', '-w', type=int, default=4, help='Number of parallel workers')
+    parser.add_argument('--tools', '-t', nargs='+', default=['angr', 'ghidra', 'radare2'],
+                        choices=['angr', 'ghidra', 'radare2'],
+                        help='Which decompilers to use')
+    parser.add_argument('--limit', '-l', type=int, default=None, help='Limit number of binaries to process')
+
+    args = parser.parse_args()
+
+    # Add file logging
+    log_dir = Path(args.output) / 'logs'
+    log_dir.mkdir(parents=True, exist_ok=True)
+    timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    file_handler = logging.FileHandler(log_dir / f'batch_{timestamp}.log')
+    file_handler.setFormatter(logging.Formatter('%(asctime)s [%(levelname)s] %(message)s'))
+    logger.addHandler(file_handler)
+
+    run_batch(
+        input_dir=args.input,
+        output_dir=args.output,
+        tools=args.tools,
+        workers=args.workers,
+        limit=args.limit,
+    )
+
+
+if __name__ == '__main__':
+    main()

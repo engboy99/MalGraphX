@@ -1,0 +1,377 @@
+"""
+Stability Analysis: Compares graph outputs from Angr, Ghidra, and Radare2.
+
+Computes structural similarity metrics between decompiler outputs for the same
+binaries and generates visualizations for the O1 stability report.
+
+Usage:
+    python src/decompiler/stability_analysis.py \
+        --processed data/processed \
+        --results-csv data/processed/batch_results.csv \
+        --output results/stability_report/
+"""
+
+import os
+import sys
+import pickle
+import argparse
+import itertools
+import logging
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import matplotlib
+matplotlib.use('Agg')  # Non-interactive backend for server/WSL
+import matplotlib.pyplot as plt
+import seaborn as sns
+import networkx as nx
+
+# Add project root to path
+project_root = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(project_root))
+
+logging.basicConfig(level=logging.INFO, format='%(asctime)s [%(levelname)s] %(message)s')
+logger = logging.getLogger(__name__)
+
+TOOLS = ['angr', 'ghidra', 'radare2']
+TOOL_PAIRS = list(itertools.combinations(TOOLS, 2))
+
+
+# ─────────────────────────────────────────────
+# Metric Functions
+# ─────────────────────────────────────────────
+
+def jaccard_similarity(set_a, set_b):
+    """Compute Jaccard similarity between two sets."""
+    if not set_a and not set_b:
+        return 1.0
+    intersection = set_a & set_b
+    union = set_a | set_b
+    return len(intersection) / len(union) if union else 0.0
+
+
+def node_jaccard(g1, g2):
+    """Jaccard similarity based on node labels/addresses."""
+    nodes1 = set(g1.nodes())
+    nodes2 = set(g2.nodes())
+    return jaccard_similarity(nodes1, nodes2)
+
+
+def edge_jaccard(g1, g2):
+    """Jaccard similarity based on edges."""
+    edges1 = set(g1.edges())
+    edges2 = set(g2.edges())
+    return jaccard_similarity(edges1, edges2)
+
+
+def approximate_ged(g1, g2, max_nodes=200):
+    """
+    Approximated Graph Edit Distance.
+    For large graphs, we subsample to keep computation tractable.
+    Returns a normalized distance in [0, 1].
+    """
+    # If graphs are too large, subsample
+    if g1.number_of_nodes() > max_nodes:
+        nodes = list(g1.nodes())[:max_nodes]
+        g1 = g1.subgraph(nodes).copy()
+    if g2.number_of_nodes() > max_nodes:
+        nodes = list(g2.nodes())[:max_nodes]
+        g2 = g2.subgraph(nodes).copy()
+
+    try:
+        # Use networkx's optimize_graph_edit_distance for an approximation
+        for ged in nx.optimize_graph_edit_distance(g1, g2):
+            # Return after first (best) approximation
+            max_size = max(g1.number_of_nodes() + g1.number_of_edges(),
+                          g2.number_of_nodes() + g2.number_of_edges(), 1)
+            return ged / max_size  # Normalize
+    except Exception:
+        pass
+
+    # Fallback: simple structural distance
+    node_diff = abs(g1.number_of_nodes() - g2.number_of_nodes())
+    edge_diff = abs(g1.number_of_edges() - g2.number_of_edges())
+    max_size = max(g1.number_of_nodes() + g1.number_of_edges(),
+                   g2.number_of_nodes() + g2.number_of_edges(), 1)
+    return (node_diff + edge_diff) / max_size
+
+
+def compute_graph_metrics(graph):
+    """Compute basic structural metrics for a single graph."""
+    if graph is None or graph.number_of_nodes() == 0:
+        return {}
+
+    metrics = {
+        'num_nodes': graph.number_of_nodes(),
+        'num_edges': graph.number_of_edges(),
+        'density': nx.density(graph),
+    }
+
+    # Average degree
+    degrees = [d for _, d in graph.degree()]
+    metrics['avg_degree'] = np.mean(degrees) if degrees else 0
+    metrics['max_degree'] = max(degrees) if degrees else 0
+
+    # Connected components (for directed graphs use weakly connected)
+    if graph.is_directed():
+        metrics['num_components'] = nx.number_weakly_connected_components(graph)
+    else:
+        metrics['num_components'] = nx.number_connected_components(graph)
+
+    return metrics
+
+
+# ─────────────────────────────────────────────
+# Data Loading
+# ─────────────────────────────────────────────
+
+def load_graphs(processed_dir):
+    """
+    Load all extracted graphs from pickle files.
+    Returns a dict: {binary_name: {tool_name: networkx_graph}}
+    """
+    graphs = {}
+
+    for tool in TOOLS:
+        tool_dir = Path(processed_dir) / f'{tool}_graphs'
+        if not tool_dir.exists():
+            logger.warning(f"Directory not found: {tool_dir}")
+            continue
+
+        for pkl_file in tool_dir.glob('*.pkl'):
+            binary_name = pkl_file.stem
+            with open(pkl_file, 'rb') as f:
+                graph = pickle.load(f)
+
+            if binary_name not in graphs:
+                graphs[binary_name] = {}
+            graphs[binary_name][tool] = graph
+
+    return graphs
+
+
+# ─────────────────────────────────────────────
+# Analysis
+# ─────────────────────────────────────────────
+
+def run_stability_analysis(processed_dir, batch_csv_path, output_dir):
+    """Main analysis pipeline."""
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    # Load graphs
+    logger.info("Loading extracted graphs...")
+    graphs = load_graphs(processed_dir)
+
+    if not graphs:
+        logger.error("No graphs found. Run batch_runner.py first.")
+        return
+
+    # Filter to binaries that have graphs from all 3 tools
+    common_binaries = [
+        name for name, tool_graphs in graphs.items()
+        if all(t in tool_graphs for t in TOOLS)
+    ]
+    logger.info(f"Found {len(common_binaries)} binaries with graphs from all 3 tools.")
+
+    if not common_binaries:
+        logger.error("No binaries have graphs from all 3 tools. Cannot compare.")
+        return
+
+    # ── 1. Per-tool structural metrics ──
+    logger.info("Computing per-tool structural metrics...")
+    metric_rows = []
+    for binary in common_binaries:
+        for tool in TOOLS:
+            g = graphs[binary][tool]
+            metrics = compute_graph_metrics(g)
+            metrics['binary'] = binary
+            metrics['tool'] = tool
+            metric_rows.append(metrics)
+
+    metrics_df = pd.DataFrame(metric_rows)
+    metrics_df.to_csv(output_dir / 'per_tool_metrics.csv', index=False)
+
+    # ── 2. Pairwise similarity ──
+    logger.info("Computing pairwise similarity metrics...")
+    similarity_rows = []
+    for binary in common_binaries:
+        for tool_a, tool_b in TOOL_PAIRS:
+            g_a = graphs[binary][tool_a]
+            g_b = graphs[binary][tool_b]
+
+            row = {
+                'binary': binary,
+                'pair': f'{tool_a}_vs_{tool_b}',
+                'node_jaccard': node_jaccard(g_a, g_b),
+                'edge_jaccard': edge_jaccard(g_a, g_b),
+                'node_count_diff': abs(g_a.number_of_nodes() - g_b.number_of_nodes()),
+                'edge_count_diff': abs(g_a.number_of_edges() - g_b.number_of_edges()),
+            }
+
+            # GED is expensive — only compute for small graphs
+            if g_a.number_of_nodes() < 500 and g_b.number_of_nodes() < 500:
+                row['approx_ged'] = approximate_ged(g_a, g_b)
+            else:
+                row['approx_ged'] = np.nan
+
+            similarity_rows.append(row)
+
+    similarity_df = pd.DataFrame(similarity_rows)
+    similarity_df.to_csv(output_dir / 'pairwise_similarity.csv', index=False)
+
+    # ── 3. Load timing data from batch results ──
+    timing_df = None
+    if batch_csv_path and Path(batch_csv_path).exists():
+        logger.info("Loading batch timing data...")
+        timing_df = pd.read_csv(batch_csv_path)
+
+    # ── 4. Generate Visualizations ──
+    logger.info("Generating visualizations...")
+
+    # Set style
+    sns.set_theme(style='whitegrid', font_scale=1.2)
+
+    # ── Plot 1: Node count box plot per tool ──
+    fig, ax = plt.subplots(figsize=(8, 5))
+    sns.boxplot(data=metrics_df, x='tool', y='num_nodes', palette='Set2', ax=ax)
+    ax.set_title('Node Count Distribution by Decompiler')
+    ax.set_xlabel('Decompiler')
+    ax.set_ylabel('Number of Nodes')
+    fig.tight_layout()
+    fig.savefig(output_dir / 'boxplot_node_counts.png', dpi=150)
+    plt.close(fig)
+
+    # ── Plot 2: Edge count box plot per tool ──
+    fig, ax = plt.subplots(figsize=(8, 5))
+    sns.boxplot(data=metrics_df, x='tool', y='num_edges', palette='Set2', ax=ax)
+    ax.set_title('Edge Count Distribution by Decompiler')
+    ax.set_xlabel('Decompiler')
+    ax.set_ylabel('Number of Edges')
+    fig.tight_layout()
+    fig.savefig(output_dir / 'boxplot_edge_counts.png', dpi=150)
+    plt.close(fig)
+
+    # ── Plot 3: Jaccard similarity heatmap ──
+    jaccard_matrix = pd.DataFrame(
+        np.ones((len(TOOLS), len(TOOLS))),
+        index=TOOLS, columns=TOOLS
+    )
+    for tool_a, tool_b in TOOL_PAIRS:
+        pair_data = similarity_df[similarity_df['pair'] == f'{tool_a}_vs_{tool_b}']
+        mean_jaccard = pair_data['node_jaccard'].mean()
+        jaccard_matrix.loc[tool_a, tool_b] = mean_jaccard
+        jaccard_matrix.loc[tool_b, tool_a] = mean_jaccard
+
+    fig, ax = plt.subplots(figsize=(7, 5))
+    sns.heatmap(jaccard_matrix, annot=True, fmt='.3f', cmap='YlOrRd',
+                vmin=0, vmax=1, square=True, ax=ax)
+    ax.set_title('Mean Node Jaccard Similarity Between Decompilers')
+    fig.tight_layout()
+    fig.savefig(output_dir / 'heatmap_jaccard.png', dpi=150)
+    plt.close(fig)
+
+    # ── Plot 4: Execution time comparison ──
+    if timing_df is not None and 'time_seconds' in timing_df.columns:
+        fig, ax = plt.subplots(figsize=(8, 5))
+        sns.boxplot(data=timing_df, x='tool', y='time_seconds', palette='Set3', ax=ax)
+        ax.set_title('Extraction Time Distribution by Decompiler')
+        ax.set_xlabel('Decompiler')
+        ax.set_ylabel('Time (seconds)')
+        fig.tight_layout()
+        fig.savefig(output_dir / 'boxplot_extraction_time.png', dpi=150)
+        plt.close(fig)
+
+    # ── Plot 5: Failure rate bar chart ──
+    if timing_df is not None:
+        failure_rates = timing_df.groupby('tool').apply(
+            lambda x: (x['status'] != 'SUCCESS').sum() / len(x) * 100
+        ).reset_index()
+        failure_rates.columns = ['tool', 'failure_rate']
+
+        fig, ax = plt.subplots(figsize=(7, 5))
+        sns.barplot(data=failure_rates, x='tool', y='failure_rate', palette='Reds_d', ax=ax)
+        ax.set_title('Failure Rate by Decompiler')
+        ax.set_xlabel('Decompiler')
+        ax.set_ylabel('Failure Rate (%)')
+        ax.set_ylim(0, max(failure_rates['failure_rate'].max() * 1.5, 10))
+        fig.tight_layout()
+        fig.savefig(output_dir / 'barplot_failure_rate.png', dpi=150)
+        plt.close(fig)
+
+    # ── 5. Generate Summary Report ──
+    logger.info("Generating summary report...")
+    report_lines = []
+    report_lines.append("# O1: Decompiler Stability Report\n")
+    report_lines.append(f"**Binaries analyzed:** {len(common_binaries)}\n")
+    report_lines.append("## Per-Tool Summary\n")
+    report_lines.append("| Tool | Avg Nodes | Avg Edges | Avg Density | Avg Degree |")
+    report_lines.append("|------|-----------|-----------|-------------|------------|")
+
+    for tool in TOOLS:
+        tool_data = metrics_df[metrics_df['tool'] == tool]
+        report_lines.append(
+            f"| {tool} | {tool_data['num_nodes'].mean():.0f} | "
+            f"{tool_data['num_edges'].mean():.0f} | "
+            f"{tool_data['density'].mean():.4f} | "
+            f"{tool_data['avg_degree'].mean():.2f} |"
+        )
+
+    report_lines.append("\n## Pairwise Similarity\n")
+    report_lines.append("| Pair | Mean Node Jaccard | Mean Edge Jaccard | Mean Node Diff | Mean Edge Diff |")
+    report_lines.append("|------|-------------------|-------------------|----------------|----------------|")
+
+    for tool_a, tool_b in TOOL_PAIRS:
+        pair_data = similarity_df[similarity_df['pair'] == f'{tool_a}_vs_{tool_b}']
+        report_lines.append(
+            f"| {tool_a} vs {tool_b} | "
+            f"{pair_data['node_jaccard'].mean():.3f} | "
+            f"{pair_data['edge_jaccard'].mean():.3f} | "
+            f"{pair_data['node_count_diff'].mean():.0f} | "
+            f"{pair_data['edge_count_diff'].mean():.0f} |"
+        )
+
+    if timing_df is not None:
+        report_lines.append("\n## Execution Time\n")
+        report_lines.append("| Tool | Mean Time (s) | Median Time (s) | Failure Rate |")
+        report_lines.append("|------|---------------|-----------------|--------------|")
+
+        for tool in TOOLS:
+            tool_data = timing_df[timing_df['tool'] == tool]
+            successes = tool_data[tool_data['status'] == 'SUCCESS']
+            failures = len(tool_data) - len(successes)
+            failure_pct = failures / len(tool_data) * 100 if len(tool_data) > 0 else 0
+            report_lines.append(
+                f"| {tool} | {successes['time_seconds'].mean():.1f} | "
+                f"{successes['time_seconds'].median():.1f} | "
+                f"{failure_pct:.1f}% |"
+            )
+
+    report_lines.append("\n## Recommendation\n")
+    report_lines.append("> Based on the analysis above, the recommended decompiler for this pipeline is: **[TO BE FILLED BASED ON RESULTS]**\n")
+
+    report_path = output_dir / 'stability_report.md'
+    with open(report_path, 'w') as f:
+        f.write('\n'.join(report_lines))
+
+    logger.info(f"Report saved to: {report_path}")
+    logger.info(f"All plots saved to: {output_dir}")
+    logger.info("Stability analysis complete!")
+
+
+def main():
+    parser = argparse.ArgumentParser(description='Decompiler stability analysis')
+    parser.add_argument('--processed', '-p', default='data/processed',
+                        help='Directory containing extracted graph pickles')
+    parser.add_argument('--results-csv', '-r', default='data/processed/batch_results.csv',
+                        help='Path to batch_results.csv from batch_runner.py')
+    parser.add_argument('--output', '-o', default='results/stability_report',
+                        help='Output directory for report and plots')
+
+    args = parser.parse_args()
+    run_stability_analysis(args.processed, args.results_csv, args.output)
+
+
+if __name__ == '__main__':
+    main()
