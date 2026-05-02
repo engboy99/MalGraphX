@@ -39,9 +39,14 @@ class GhidraExtractor:
                 "-deleteProject" # Clean up after
             ]
             
+            # Build environment with JAVA_HOME
+            ghidra_env = os.environ.copy()
+            if not ghidra_env.get("JAVA_HOME"):
+                ghidra_env["JAVA_HOME"] = "/usr/lib/jvm/java-21-openjdk-amd64"
+                
             try:
                 # Run Ghidra headless (can take a minute depending on the binary)
-                subprocess.run(cmd, capture_output=True, text=True, check=True)
+                subprocess.run(cmd, env=ghidra_env, capture_output=True, text=True, check=True)
                 
                 # Parse the output JSON
                 if not os.path.exists(output_json):
@@ -64,6 +69,8 @@ class GhidraExtractor:
                 
             except subprocess.CalledProcessError as e:
                 print(f"[-] Ghidra extraction failed for {self.binary_path}.")
+                print("STDOUT:", e.stdout)
+                print("STDERR:", e.stderr)
                 return None
             except Exception as e:
                 print(f"[-] Error: {e}")

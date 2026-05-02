@@ -14,8 +14,8 @@ class Radare2Extractor:
             r2 = r2pipe.open(self.binary_path, flags=['-2'])
             r2.cmd('aaa') # Analyze all
             
-            # Get Call Graph in JSON format
-            cg_json_str = r2.cmd('agcj')
+            # Get Global Call Graph in JSON format
+            cg_json_str = r2.cmd('agCj')
             
             if not cg_json_str:
                 print(f"[-] Radare2 returned empty Call Graph for {self.binary_path}")
