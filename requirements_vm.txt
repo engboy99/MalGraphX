@@ -1,0 +1,28 @@
+# ============================================
+# Static Malware Binary Analysis - VM Dependencies
+# ============================================
+# These requirements are strictly for the isolated
+# VirtualBox VM used for decompilation. 
+#
+# NOTE: Do NOT include PyTorch, torch-geometric, 
+# or GPU-related packages here. ML training and 
+# deep stability analysis run on the Host machine.
+# ============================================
+
+# --- Core ---
+networkx>=3.1
+numpy>=1.24
+pandas>=2.0
+scipy>=1.10
+pyyaml>=6.0
+tqdm>=4.65
+
+# --- Decompiler Interfaces ---
+angr>=9.2
+r2pipe>=1.8
+# Ghidra: installed separately via setup script
+
+# --- Binary Parsing & Graph Kernels ---
+# (Used if running local verification scripts in VM)
+pefile>=2024.0
+grakel>=0.8
