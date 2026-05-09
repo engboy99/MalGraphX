@@ -9,7 +9,7 @@ Build a complete research pipeline that: (1) evaluates decompiler stability acro
 ## User Review Required
 
 > [!IMPORTANT]
-> **Current Date: April 27, 2026.** Per your proposal timeline, you should already be in the "Generate Control Flow Graphs and Extract Graph Metrics" phase (roughly week 22 of 36). You're significantly behind. This plan is **accelerated** to fit remaining ~12 weeks (May–Jul 2026). You'll need to work in parallel rather than sequentially.
+> **Last Updated: May 9, 2026.** Per your proposal timeline, you are in the "Generate Control Flow Graphs and Extract Graph Metrics" phase (~week 24 of 36). This plan is **accelerated** to fit remaining ~10 weeks (May–Jul 2026). You'll need to work in parallel rather than sequentially.
 
 > [!WARNING]
 > **Dataset Access:** BODMAS requires emailing the authors for access, which can take 1–2 weeks. You should request this **immediately**. MalNet-Tiny is available instantly via PyTorch Geometric.
@@ -19,7 +19,7 @@ Build a complete research pipeline that: (1) evaluates decompiler stability acro
 ## Open Questions
 
 > [!IMPORTANT]
-> 1. **How much time remains until final submission?** The timeline shows July 2026 — is the defense in July or is there flexibility?
+> 1. ~~**How much time remains until final submission?**~~ ✅ **Resolved** — Defense is in July 2026. ~10 weeks remaining.
 > 2. ~~**Do you have GPU access?**~~ ✅ **Resolved** — University HPC available for heavy training. Google Colab as backup.
 > 3. ~~**Has each team member been assigned specific objectives?**~~ ✅ **Resolved** — Solo project. All objectives handled by one person.
 > 4. ~~**Do you have access to a Linux VM or WSL?**~~ ✅ **Resolved** — Development on Linux/WSL, testing on laptop + uni HPC.
@@ -48,12 +48,11 @@ Build a complete research pipeline that: (1) evaluates decompiler stability acro
 
 | Graph | Abbreviation | What It Captures | Source | Phase |
 |-------|-------------|-------------------|--------|-------|
-| **Control Flow Graph** | CFG | Execution paths within a function — nodes are basic blocks, edges are jumps/branches | Generated from PE binaries via Angr/Ghidra/Radare2 | Phase 2 (O1), Phase 3 (O2) |
-| **Function Call Graph** | FCG / CG | How functions call each other — nodes are functions, edges are call relationships | Pre-built in MalNet-Tiny; also generated from binaries | Phase 3 (O2), Phase 4 (O3) |
-| **Hybrid CFG+CG** | — | Combined representation capturing both local execution detail and global behavioral intent | Constructed during feature extraction | Phase 3–4 (O2, O3) |
+| **Control Flow Graph** | CFG | Execution paths within a function — nodes are basic blocks, edges are jumps/branches | Generated from PE binaries via Angr (Phase 4c RQ2 experiment) | Phase 4c (RQ2) |
+| **Function Call Graph** | FCG / CG | How functions call each other — nodes are functions, edges are call relationships | Pre-built in MalNet-Tiny; also generated from binaries via all 3 decompilers | Phase 2 (O1), Phase 3 (O2), Phase 4 (O3) |
 
 > [!NOTE]
-> **Advanced graphs** (DDG, PDG, CPG, ACFG) are discussed in the literature review for academic context but are **not** in scope for implementation. They can be mentioned as future work in the thesis.
+> **Advanced graphs** (DDG, PDG, CPG, ACFG, Hybrid CFG+CG) are discussed in the literature review for academic context but are **not** in scope for implementation. They can be mentioned as future work in the thesis.
 
 ---
 
@@ -74,9 +73,9 @@ malware-static-analysis/
 │   │   ├── bodmas/
 │   │   └── microsoft_big2015/
 │   ├── processed/                    # Extracted graphs (NetworkX pickles)
-│   │   ├── angr_cfgs/
-│   │   ├── ghidra_cfgs/
-│   │   └── radare2_cfgs/
+│   │   ├── angr_fcg_graphs/
+│   │   ├── ghidra_fcg_graphs/
+│   │   └── radare2_fcg_graphs/
 │   └── malnet_tiny/                  # Auto-downloaded by PyG
 │
 ├── src/
@@ -84,9 +83,9 @@ malware-static-analysis/
 │   │
 │   ├── decompiler/                   # Phase 2: O1
 │   │   ├── __init__.py
-│   │   ├── angr_extractor.py         # CFG extraction via angr
-│   │   ├── ghidra_extractor.py       # CFG extraction via Ghidra headless
-│   │   ├── radare2_extractor.py      # CFG extraction via r2pipe
+│   │   ├── angr_extractor.py         # CFG + FCG extraction via angr
+│   │   ├── ghidra_extractor.py       # FCG extraction via Ghidra headless
+│   │   ├── radare2_extractor.py      # FCG extraction via r2pipe
 │   │   ├── batch_runner.py           # Parallel batch processing
 │   │   └── stability_analysis.py     # Graph comparison metrics
 │   │
@@ -136,9 +135,7 @@ malware-static-analysis/
 │   └── 05_explainability.ipynb
 │
 ├── scripts/
-│   ├── download_datasets.py
-│   ├── ghidra_headless_script.py     # Ghidra script for headless CFG export
-│   └── run_batch_decompilation.py
+│   └── ghidra_headless_script.py     # Ghidra script for headless FCG export
 │
 ├── tests/
 │   ├── test_extractors.py
@@ -147,7 +144,7 @@ malware-static-analysis/
 │
 └── results/
     ├── stability_report/             # O1 output
-    ├── feature_importance/           # O2 output
+    ├── feature_report/               # O2 output
     ├── classification_results/       # O3 output
     ├── explainability_outputs/       # O4 output
     └── figures/                      # Plots for thesis
@@ -241,63 +238,66 @@ See `setup_hpc_conda_env.md` for the complete guide on configuring the RTX 5090 
 
 ### Phase 2: Decompiler Stability Analysis — O1 (Weeks 2–4)
 
-**Goal:** Compare Angr, Ghidra, Radare2 CFG outputs for the same binaries, **and later measure how each decompiler's graphs affect downstream ML classification accuracy** (the classification experiment runs in Phase 4 after models are built).
+**Goal:** Compare Angr, Ghidra, Radare2 **FCG (Function Call Graph)** outputs for the same binaries, **and later measure how each decompiler's graphs affect downstream ML classification accuracy** (the classification experiment runs in Phase 4b after models are built).
 
 #### [NEW] `src/decompiler/angr_extractor.py`
 - Input: Path to a PE binary file
-- Process: Load binary with `angr.Project()`, generate CFG using `CFGFast`
-- Output: NetworkX DiGraph with nodes (basic blocks) and edges (control flow)
+- Process: Load binary with `angr.Project()`, run `CFGFast` to populate knowledge base, extract call graph from `project.kb.functions.callgraph`
+- Output: NetworkX DiGraph with nodes (functions) and edges (call relationships)
+- Also supports: `extract_cfg()` for basic-block CFGs (used in Phase 4c)
 - Handle: Timeouts (5 min max), memory limits, crash recovery
 
 ```python
-# Core logic sketch
+# Core logic sketch — FCG extraction (used for stability comparison & ML)
 import angr
 import networkx as nx
 
-def extract_cfg_angr(binary_path, timeout=300):
+def extract_cg_angr(binary_path, timeout=300):
     proj = angr.Project(binary_path, auto_load_libs=False)
-    cfg = proj.analyses.CFGFast()
+    proj.analyses.CFGFast()  # Populates the knowledge base
+    cg = proj.kb.functions.callgraph
     G = nx.DiGraph()
-    for node in cfg.graph.nodes():
-        G.add_node(node.addr, size=node.size, instructions=node.instruction_addrs)
-    for src, dst in cfg.graph.edges():
-        G.add_edge(src.addr, dst.addr)
+    for src, dst in cg.edges():
+        src_name = proj.kb.functions.get(src).name
+        dst_name = proj.kb.functions.get(dst).name
+        G.add_edge(src_name, dst_name)
     return G
 ```
 
 #### [NEW] `src/decompiler/ghidra_extractor.py`
 - Input: Path to a PE binary
-- Process: Run Ghidra headless via subprocess, execute a Ghidra Python script that exports CFG
-- Output: JSON/GraphML file → loaded as NetworkX DiGraph
+- Process: Run Ghidra headless via subprocess, execute a Ghidra Python script that exports the **Function Call Graph**
+- Output: JSON file → loaded as NetworkX DiGraph
 
 ```bash
 # Ghidra headless command
 $GHIDRA_HOME/support/analyzeHeadless /tmp/ghidra_project proj_name \
   -import binary.exe \
-  -postScript export_cfg.py \
+  -postScript ghidra_headless_script.py output.json \
   -deleteProject
 ```
 
 #### [NEW] `src/decompiler/radare2_extractor.py`
 - Input: Path to a PE binary
-- Process: Use `r2pipe` to open binary, run `aaa` (analysis), extract CFG with `agj` (JSON)
+- Process: Use `r2pipe` to open binary, run `aaa` (analysis), extract **Function Call Graph** with `agCj` (JSON)
 - Output: NetworkX DiGraph
 
 ```python
 import r2pipe
 import networkx as nx
 
-def extract_cfg_r2(binary_path):
-    r2 = r2pipe.open(binary_path)
-    r2.cmd("aaa")  # Full analysis
-    functions = r2.cmdj("aflj")  # List functions
+def extract_cg_r2(binary_path):
+    r2 = r2pipe.open(binary_path, flags=['-2'])
+    r2.cmd('aaa')            # Analyze all
+    cg_json = r2.cmd('agCj')  # Get global call graph as JSON
+    cg_data = json.loads(cg_json)
     G = nx.DiGraph()
-    for func in functions:
-        blocks = r2.cmdj(f"afbj @{func['offset']}")
-        for block in blocks:
-            G.add_node(block['addr'], size=block['size'])
-            if 'jump' in block: G.add_edge(block['addr'], block['jump'])
-            if 'fail' in block: G.add_edge(block['addr'], block['fail'])
+    for func in cg_data:
+        src_name = func.get('name')
+        G.add_node(src_name)
+        if 'imports' in func:
+            for dst_name in func['imports']:
+                G.add_edge(src_name, dst_name)
     r2.quit()
     return G
 ```
@@ -315,7 +315,7 @@ def extract_cfg_r2(binary_path):
 
 #### [NEW] `src/decompiler/batch_runner.py`
 - Process ~100–200 binaries through all 3 decompilers in parallel
-- Save results to `data/processed/{tool}_cfgs/`
+- Save results to `data/processed/{tool}_fcg_graphs/`
 - Log failures and timeouts
 - **Laptop:** use `batch_workers: 4` (as in config.yaml)
 - **GPU Server:** increase to `batch_workers: 24` or higher.
@@ -327,10 +327,10 @@ tmux new -s decompile
 
 # Run batch decompilation
 conda activate malware-analysis
-python scripts/run_batch_decompilation.py --workers 24 --config config/config.yaml
+python src/decompiler/batch_runner.py --input data/raw/bodmas/ --output data/processed/ --workers 24
 
 # For GNN training
-python src/models/train.py --config config/config.yaml
+python src/models/train.py
 ```
 
 **Expected Output for O1:**
@@ -343,24 +343,23 @@ python src/models/train.py --config config/config.yaml
 
 ### Phase 3: Feature Extraction — O2 (Weeks 3–5, overlaps with Phase 2)
 
-**Goal:** Extract discriminative graph features from CFGs and Call Graphs.
+**Goal:** Extract discriminative graph features from Function Call Graphs.
 
 #### [NEW] `src/features/topological_features.py`
 Extract per-graph:
 
 | Feature | Description | Library |
 |---------|-------------|---------|
-| `num_nodes` | Total basic blocks | `networkx` |
-| `num_edges` | Total control flow edges | `networkx` |
+| `num_nodes` | Total functions | `networkx` |
+| `num_edges` | Total call edges | `networkx` |
 | `density` | Edge density | `nx.density()` |
 | `avg_degree` | Average node degree | `nx.degree()` |
 | `max_degree` | Maximum node degree | manual |
 | `clustering_coeff` | Average clustering coefficient | `nx.average_clustering()` |
 | `num_connected_components` | Graph fragmentation | `nx.number_weakly_connected_components()` |
-| `diameter` | Longest shortest path (if connected) | `nx.diameter()` |
 | `betweenness_centrality` | Mean betweenness | `nx.betweenness_centrality()` |
 | `degree_assortativity` | Degree correlation | `nx.degree_assortativity_coefficient()` |
-| `num_cycles` | Cyclomatic complexity proxy | `nx.cycle_basis()` |
+| `num_cycles` | Cyclomatic complexity proxy (E - N + C) | Manual formula |
 
 #### [NEW] `src/features/spectral_features.py`
 - Compute Laplacian eigenvalues of the graph
@@ -473,9 +472,9 @@ class GINClassifier(torch.nn.Module):
 **Setup (on GPU Server):**
 1. Take a subset of raw malware binaries (e.g., 500 samples from BODMAS across 5 families)
 2. Run `batch_runner.py` with **all 3 decompilers** to produce 3 separate graph datasets:
-   - `data/processed/angr_graphs/` — 500 graphs extracted by Angr
-   - `data/processed/ghidra_graphs/` — 500 graphs extracted by Ghidra
-   - `data/processed/radare2_graphs/` — 500 graphs extracted by Radare2
+   - `data/processed/angr_fcg_graphs/` — 500 graphs extracted by Angr
+   - `data/processed/ghidra_fcg_graphs/` — 500 graphs extracted by Ghidra
+   - `data/processed/radare2_fcg_graphs/` — 500 graphs extracted by Radare2
 3. Extract the **same features** from each set using `feature_pipeline.py`
 4. Train the **same ML model** (e.g., best-performing model from Phase 4) on each set independently
 5. Compare the final classification metrics
@@ -492,7 +491,7 @@ def run_decompiler_impact_experiment():
     results = {}
 
     for tool in decompilers:
-        graph_dir = Path(f'data/processed/{tool}_graphs/')
+        graph_dir = Path(f'data/processed/{tool}_fcg_graphs/')
         # Extract features from this tool's graphs
         X, y = extract_features(graph_dir)
         # Train the same model on each tool's output
@@ -526,6 +525,29 @@ def run_decompiler_impact_experiment():
 #### Where This Runs
 - **Laptop:** Write and test the script on 10 binaries to verify the pipeline works end-to-end.
 - **GPU Server:** Run the full experiment on 500+ binaries in a `tmux` session. This is CPU-heavy (decompilation) + GPU-heavy (if using GNN), so the RTX 5090 machine is ideal.
+
+---
+
+### Phase 4c: Graph Representation Impact on Classification (CFG vs FCG) — RQ2 Experiment (Week 8)
+
+**Goal:** Directly measure how the choice of graph representation (CFG vs FCG) affects final malware classification accuracy, to answer Research Question 2.
+
+> [!IMPORTANT]
+> To ensure a scientifically valid experiment, this comparison MUST be done using the exact same dataset of binaries and the exact same "winning" decompiler from Phase 2.
+
+#### Methodology
+
+**Setup (on GPU Server):**
+1. Pick the best decompiler from Phase 2 (e.g., Angr).
+2. Take the same subset of raw malware binaries (e.g., 500 samples from BODMAS) used in Phase 4b.
+3. Run `angr_extractor.py`'s `extract_cfg()` on all 500 binaries to produce 500 Basic Block CFGs → `data/processed/angr_cfg_graphs/`
+4. **Reuse** the winning decompiler's FCG data already generated in Phase 4b (e.g., `data/processed/angr_fcg_graphs/`).
+5. Extract the **same features** from the CFG set using `feature_pipeline.py`.
+6. Train the **same ML model** on the CFG features.
+7. Compare CFG accuracy against the FCG accuracy already computed in Phase 4b.
+
+#### [NEW] `src/models/graph_representation_experiment.py`
+- Extracts features from the CFG dataset and trains the best ML model, then compares against Phase 4b's FCG results for the winning decompiler.
 
 ---
 
@@ -575,7 +597,7 @@ def explain_prediction(model, data):
 ```mermaid
 graph LR
     A["User Browser"] -->|Upload .exe/.dll| B["FastAPI Backend"]
-    B -->|1. Decompile| C["Angr CFG Extractor"]
+    B -->|1. Decompile| C["Angr Extractor"]
     C -->|2. Extract Features| D["Feature Pipeline"]
     D -->|3. Classify| E["Trained GNN Model"]
     E -->|4. Explain| F["GNNExplainer"]
@@ -593,7 +615,7 @@ app = FastAPI(title="Malware Binary Analyzer")
 @app.post("/api/analyze")
 async def analyze_binary(file: UploadFile = File(...)):
     # 1. Save uploaded binary to temp sandbox
-    # 2. Run decompiler → extract CFG
+    # 2. Run decompiler → extract FCG
     # 3. Extract features
     # 4. Run classifier
     # 5. Run explainer
@@ -666,8 +688,8 @@ O1 (Decompiler Stability) → O2 (Feature Extraction) → O3 (Classification) �
 | 4 | May 19 – 25 | **O1 + O2** | 🖥️ Compute stability metrics, generate O1 report. Write topological + spectral feature extractors | **O1 stability report DONE** |
 | 5 | May 26 – Jun 1 | **O2 + O3** | 🖥️ Extract features from MalNet-Tiny. Train RF/SVM/XGBoost baselines | **O2 COMPLETE** — feature importance |
 | 6 | Jun 2 – 8 | **O3** | 🖥️ Implement GIN + GCN models. 🏢 Start GNN training via tmux on GPU | GNN training started |
-| 7 | Jun 9 – 15 | **O3 + O1** | 🏢 Hyperparameter tuning. **Run decompiler impact experiment** (train same model on Angr/Ghidra/R2 graphs separately). 🖥️ Evaluate all models | **O3 COMPLETE** + **O1 impact results** |
-| 8 | Jun 16 – 22 | **O4** | 🖥️ Run GNNExplainer on best model, visualize per-family important subgraphs | **O4 COMPLETE** — pattern catalog |
+| 7 | Jun 9 – 15 | **O3 + O1** | 🏢 Hyperparameter tuning. **Run decompiler impact experiment** (train same model on Angr/Ghidra/R2 FCGs separately). 🖥️ Evaluate all models | **O3 COMPLETE** + **O1 impact results** |
+| 8 | Jun 16 – 22 | **RQ2 + O4** | 🏢 **Run CFG vs FCG experiment** (Phase 4c) using winning decompiler. 🖥️ Run GNNExplainer on best model, visualize per-family important subgraphs | **RQ2 ANSWERED** + **O4 COMPLETE** |
 | 9 | Jun 23 – 29 | **O5** | 🖥️ Build minimal web prototype (FastAPI + simple frontend) or Jupyter dashboard | **O5 COMPLETE** — working demo |
 | 10 | Jun 30 – Jul 6 | **Thesis** | Write results, discussion, conclusion chapters. Generate all figures and tables | Draft complete |
 | 11 | Jul 7 – 13 | **Thesis** | Review, revise, format. Record demo video. Prepare defense slides | Thesis submitted |

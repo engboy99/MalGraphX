@@ -105,9 +105,9 @@
 
 ### Setup (GPU Server)
 - [ ] Obtain 500+ raw malware binaries (BODMAS or similar)
-- [ ] Run `batch_runner.py` with Angr on all binaries → `data/processed/angr_graphs/`
-- [ ] Run `batch_runner.py` with Ghidra on all binaries → `data/processed/ghidra_graphs/`
-- [ ] Run `batch_runner.py` with Radare2 on all binaries → `data/processed/radare2_graphs/`
+- [ ] Run `batch_runner.py` with Angr on all binaries → `data/processed/angr_fcg_graphs/`
+- [ ] Run `batch_runner.py` with Ghidra on all binaries → `data/processed/ghidra_fcg_graphs/`
+- [ ] Run `batch_runner.py` with Radare2 on all binaries → `data/processed/radare2_fcg_graphs/`
 
 ### Experiment
 - [ ] Write `src/models/decompiler_impact_experiment.py`
@@ -121,6 +121,24 @@
 - [ ] Generate bar chart comparing accuracy per decompiler
 - [ ] Run statistical significance test (paired t-test or Wilcoxon)
 - [ ] Write O1 decompiler impact report with recommendation
+
+---
+
+## Phase 4c: Graph Representation Impact (CFG vs FCG) — RQ2 (Week 8)
+
+> Answers Research Question 2: "Which graph representations and features best capture discriminative patterns?"
+
+### Setup (GPU Server)
+- [ ] Generate FCGs for the SAME 500+ BODMAS binaries using the winning decompiler → `data/processed/optimal_fcgs/`
+  *(Note: The CFG dataset for the winning decompiler is already generated in Phase 4b)*
+
+### Experiment
+- [ ] Write `src/models/graph_representation_experiment.py`
+- [ ] Extract features from FCG dataset using `feature_pipeline.py`
+- [ ] Train best ML model on FCG features → record accuracy/F1
+- [ ] Compare FCG accuracy against the winning CFG accuracy from Phase 4b
+- [ ] Generate CFG vs FCG comparison table and visualization
+- [ ] Write RQ2 graph representation impact report
 
 ---
 

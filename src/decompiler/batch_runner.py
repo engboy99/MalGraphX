@@ -80,7 +80,7 @@ def extract_single(args):
 
         if graph is not None and graph.number_of_nodes() > 0:
             # Save graph as pickle
-            output_path = Path(output_dir) / f'{tool_name}_graphs' / f'{binary_name}_run{run_idx}.pkl'
+            output_path = Path(output_dir) / f'{tool_name}_fcg_graphs' / f'{binary_name}_run{run_idx}.pkl'
             output_path.parent.mkdir(parents=True, exist_ok=True)
 
             with open(output_path, 'wb') as f:
@@ -148,7 +148,7 @@ def run_batch(input_dir, output_dir, tools, workers, limit=None, runs=1):
 
     # Create output directories
     for tool in tools:
-        (Path(output_dir) / f'{tool}_graphs').mkdir(parents=True, exist_ok=True)
+        (Path(output_dir) / f'{tool}_fcg_graphs').mkdir(parents=True, exist_ok=True)
 
     # Build task list: (binary_path, tool_name, output_dir, run_idx) for each combination
     tasks = []

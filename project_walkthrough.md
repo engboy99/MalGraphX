@@ -586,6 +586,7 @@ malware-static-analysis/
 | Phase | Description | Key Deliverables |
 |-------|-------------|------------------|
 | **4b** | Test how decompiler choice affects ML accuracy | Comparison table: Angr vs Ghidra vs Radare2 |
+| **4c** | Compare CFG vs FCG representations (RQ2) | CFG vs FCG accuracy comparison using winning decompiler |
 | **5** | Explainability with GNNExplainer | Per-family subgraph visualizations |
 | **6** | Web prototype (FastAPI + HTML) | Upload binary → get classification + graph viz |
 | **7** | Thesis writing & defense | Chapters, figures, slides, demo video |
