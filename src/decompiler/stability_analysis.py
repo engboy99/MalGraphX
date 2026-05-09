@@ -129,7 +129,7 @@ def compute_graph_metrics(graph):
 def load_graphs(processed_dir):
     """
     Load all extracted graphs from pickle files.
-    Returns a dict: {binary_name: {tool_name: networkx_graph}}
+    Returns a dict: {binary_name: {tool_name: {run_idx: networkx_graph}}}
     """
     graphs = {}
 
@@ -140,13 +140,19 @@ def load_graphs(processed_dir):
             continue
 
         for pkl_file in tool_dir.glob('*.pkl'):
-            binary_name = pkl_file.stem
+            stem = pkl_file.stem
+            parts = stem.rsplit('_run', 1)
+            binary_name = parts[0]
+            run_idx = int(parts[1]) if len(parts) > 1 else 1
+
             with open(pkl_file, 'rb') as f:
                 graph = pickle.load(f)
 
             if binary_name not in graphs:
                 graphs[binary_name] = {}
-            graphs[binary_name][tool] = graph
+            if tool not in graphs[binary_name]:
+                graphs[binary_name][tool] = {}
+            graphs[binary_name][tool][run_idx] = graph
 
     return graphs
 
@@ -184,7 +190,9 @@ def run_stability_analysis(processed_dir, batch_csv_path, output_dir):
     metric_rows = []
     for binary in common_binaries:
         for tool in TOOLS:
-            g = graphs[binary][tool]
+            if 1 not in graphs[binary][tool]:
+                continue
+            g = graphs[binary][tool][1]
             metrics = compute_graph_metrics(g)
             metrics['binary'] = binary
             metrics['tool'] = tool
@@ -193,13 +201,15 @@ def run_stability_analysis(processed_dir, batch_csv_path, output_dir):
     metrics_df = pd.DataFrame(metric_rows)
     metrics_df.to_csv(output_dir / 'per_tool_metrics.csv', index=False)
 
-    # ── 2. Pairwise similarity ──
+    # ── 2. Pairwise similarity (Inter-tool) ──
     logger.info("Computing pairwise similarity metrics...")
     similarity_rows = []
     for binary in common_binaries:
         for tool_a, tool_b in TOOL_PAIRS:
-            g_a = graphs[binary][tool_a]
-            g_b = graphs[binary][tool_b]
+            if 1 not in graphs[binary][tool_a] or 1 not in graphs[binary][tool_b]:
+                continue
+            g_a = graphs[binary][tool_a][1]
+            g_b = graphs[binary][tool_b][1]
 
             row = {
                 'binary': binary,
@@ -220,6 +230,37 @@ def run_stability_analysis(processed_dir, batch_csv_path, output_dir):
 
     similarity_df = pd.DataFrame(similarity_rows)
     similarity_df.to_csv(output_dir / 'pairwise_similarity.csv', index=False)
+
+    # ── 2.5 Intra-tool consistency (New) ──
+    logger.info("Computing intra-tool consistency metrics...")
+    consistency_rows = []
+    for binary in common_binaries:
+        for tool in TOOLS:
+            runs = sorted(graphs[binary][tool].keys())
+            if len(runs) > 1:
+                # Compare pairs of runs (e.g., 1 vs 2, 2 vs 3...)
+                for i in range(len(runs) - 1):
+                    run_a = runs[i]
+                    run_b = runs[i+1]
+                    g_a = graphs[binary][tool][run_a]
+                    g_b = graphs[binary][tool][run_b]
+                    
+                    row = {
+                        'binary': binary,
+                        'tool': tool,
+                        'pair': f'run{run_a}_vs_run{run_b}',
+                        'node_jaccard': node_jaccard(g_a, g_b),
+                        'edge_jaccard': edge_jaccard(g_a, g_b),
+                        'node_count_diff': abs(g_a.number_of_nodes() - g_b.number_of_nodes()),
+                        'edge_count_diff': abs(g_a.number_of_edges() - g_b.number_of_edges()),
+                    }
+                    consistency_rows.append(row)
+    
+    if consistency_rows:
+        consistency_df = pd.DataFrame(consistency_rows)
+        consistency_df.to_csv(output_dir / 'intra_tool_consistency.csv', index=False)
+    else:
+        consistency_df = None
 
     # ── 3. Load timing data from batch results ──
     timing_df = None
@@ -318,7 +359,7 @@ def run_stability_analysis(processed_dir, batch_csv_path, output_dir):
             f"{tool_data['avg_degree'].mean():.2f} |"
         )
 
-    report_lines.append("\n## Pairwise Similarity\n")
+    report_lines.append("\n## Pairwise Similarity (Inter-tool)\n")
     report_lines.append("| Pair | Mean Node Jaccard | Mean Edge Jaccard | Mean Node Diff | Mean Edge Diff |")
     report_lines.append("|------|-------------------|-------------------|----------------|----------------|")
 
@@ -331,6 +372,21 @@ def run_stability_analysis(processed_dir, batch_csv_path, output_dir):
             f"{pair_data['node_count_diff'].mean():.0f} | "
             f"{pair_data['edge_count_diff'].mean():.0f} |"
         )
+
+    if consistency_df is not None and not consistency_df.empty:
+        report_lines.append("\n## Intra-tool Consistency (Repeated Runs)\n")
+        report_lines.append("| Tool | Mean Node Jaccard | Mean Edge Jaccard | Mean Node Diff | Mean Edge Diff |")
+        report_lines.append("|------|-------------------|-------------------|----------------|----------------|")
+        for tool in TOOLS:
+            tool_data = consistency_df[consistency_df['tool'] == tool]
+            if not tool_data.empty:
+                report_lines.append(
+                    f"| {tool} | "
+                    f"{tool_data['node_jaccard'].mean():.3f} | "
+                    f"{tool_data['edge_jaccard'].mean():.3f} | "
+                    f"{tool_data['node_count_diff'].mean():.0f} | "
+                    f"{tool_data['edge_count_diff'].mean():.0f} |"
+                )
 
     if timing_df is not None:
         report_lines.append("\n## Execution Time\n")

@@ -215,15 +215,36 @@ For running decompilation on hundreds or thousands of binaries, we built a **bat
 
 ### Stability Analysis (`src/decompiler/stability_analysis.py`)
 
-This script will compare the outputs of the three decompilers to answer: **"Do they produce similar graphs for the same binary?"**
+This script evaluates decompilers on two levels to answer key research questions:
 
-Metrics planned:
-- **Node/edge count differences** — Do they find the same number of functions and calls?
-- **Jaccard similarity** — How much overlap is there in the edges?
+1. **Intra-tool Consistency**: Does the *same tool* produce the *same graph* when run multiple times? (To prove deterministic behavior).
+2. **Inter-tool Stability**: Do *different tools* (Angr, Ghidra, R2) produce similar graphs for the *same binary*?
+
+Metrics used:
+- **Node/Edge Jaccard similarity** — How much overlap is there in the structures?
+- **Node/edge count differences** — Absolute size differences.
 - **Graph edit distance** — How many changes are needed to turn one graph into the other?
-- **Execution time** — Which tool is fastest?
+- **Execution time & Failure rate** — Which tool is fastest and most reliable?
 
-> **Status:** The script is written but the actual experiments on the GPU server are pending.
+#### How to run the analysis (GPU Server)
+
+**Step 1: The small consistency test (30 binaries, 3 runs each)**
+```bash
+python src/decompiler/batch_runner.py --input data/raw/bodmas/ --limit 30 --runs 3 --workers 24
+```
+
+**Step 2: The large stability/feature dataset (500 binaries, 1 run each)**
+*(Run in a different output folder or after backing up consistency results)*
+```bash
+python src/decompiler/batch_runner.py --input data/raw/bodmas/ --limit 500 --runs 1 --workers 24
+```
+
+**Step 3: Generate the comprehensive markdown report**
+```bash
+python src/decompiler/stability_analysis.py --processed data/processed --output results/stability_report
+```
+
+> **Status:** The scripts are fully written and support intra/inter comparisons. The actual data generation on the GPU server is pending access to the BODMAS dataset.
 
 ---
 

@@ -48,11 +48,12 @@ def extract_single(args):
     Worker function that runs a single decompiler on a single binary.
     Returns a dict with the result metadata.
     """
-    binary_path, tool_name, output_dir = args
+    binary_path, tool_name, output_dir, run_idx = args
     binary_name = Path(binary_path).stem
     result = {
         'binary': binary_name,
         'tool': tool_name,
+        'run': run_idx,
         'status': 'FAILED',
         'nodes': 0,
         'edges': 0,
@@ -79,7 +80,7 @@ def extract_single(args):
 
         if graph is not None and graph.number_of_nodes() > 0:
             # Save graph as pickle
-            output_path = Path(output_dir) / f'{tool_name}_graphs' / f'{binary_name}.pkl'
+            output_path = Path(output_dir) / f'{tool_name}_graphs' / f'{binary_name}_run{run_idx}.pkl'
             output_path.parent.mkdir(parents=True, exist_ok=True)
 
             with open(output_path, 'wb') as f:
@@ -119,7 +120,7 @@ def find_binaries(input_dir):
     return sorted(binaries)
 
 
-def run_batch(input_dir, output_dir, tools, workers, limit=None):
+def run_batch(input_dir, output_dir, tools, workers, limit=None, runs=1):
     """
     Main batch processing function.
     
@@ -129,6 +130,7 @@ def run_batch(input_dir, output_dir, tools, workers, limit=None):
         tools: List of decompiler names to use
         workers: Number of parallel workers
         limit: Optional limit on number of binaries to process
+        runs: Number of times to run each tool on each binary (for consistency)
     """
     binaries = find_binaries(input_dir)
 
@@ -148,13 +150,14 @@ def run_batch(input_dir, output_dir, tools, workers, limit=None):
     for tool in tools:
         (Path(output_dir) / f'{tool}_graphs').mkdir(parents=True, exist_ok=True)
 
-    # Build task list: (binary_path, tool_name, output_dir) for each combination
+    # Build task list: (binary_path, tool_name, output_dir, run_idx) for each combination
     tasks = []
     for binary_path in binaries:
         for tool in tools:
-            tasks.append((binary_path, tool, output_dir))
+            for r in range(1, runs + 1):
+                tasks.append((binary_path, tool, output_dir, r))
 
-    logger.info(f"Total tasks: {len(tasks)} ({len(binaries)} binaries × {len(tools)} tools)")
+    logger.info(f"Total tasks: {len(tasks)} ({len(binaries)} binaries × {len(tools)} tools × {runs} runs)")
     logger.info("=" * 60)
 
     # Run in parallel
@@ -177,7 +180,7 @@ def run_batch(input_dir, output_dir, tools, workers, limit=None):
     # Save results log as CSV
     log_path = Path(output_dir) / 'batch_results.csv'
     with open(log_path, 'w', newline='') as f:
-        writer = csv.DictWriter(f, fieldnames=['binary', 'tool', 'status', 'nodes', 'edges', 'time_seconds', 'error'])
+        writer = csv.DictWriter(f, fieldnames=['binary', 'tool', 'run', 'status', 'nodes', 'edges', 'time_seconds', 'error'])
         writer.writeheader()
         writer.writerows(all_results)
 
@@ -215,6 +218,7 @@ def main():
                         choices=['angr', 'ghidra', 'radare2'],
                         help='Which decompilers to use')
     parser.add_argument('--limit', '-l', type=int, default=None, help='Limit number of binaries to process')
+    parser.add_argument('--runs', '-r', type=int, default=1, help='Number of runs per binary for consistency checking')
 
     args = parser.parse_args()
 
@@ -232,6 +236,7 @@ def main():
         tools=args.tools,
         workers=args.workers,
         limit=args.limit,
+        runs=args.runs,
     )
 
 
