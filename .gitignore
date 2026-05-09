@@ -29,6 +29,7 @@ data/processed/
 checkpoints/
 
 # Results (large files)
+results/
 
 
 # IDE
