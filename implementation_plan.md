@@ -11,8 +11,8 @@ Build a complete research pipeline that: (1) evaluates decompiler stability acro
 > [!IMPORTANT]
 > **Last Updated: May 9, 2026.** Per your proposal timeline, you are in the "Generate Control Flow Graphs and Extract Graph Metrics" phase (~week 24 of 36). This plan is **accelerated** to fit remaining ~10 weeks (May–Jul 2026). You'll need to work in parallel rather than sequentially.
 
-> [!WARNING]
-> **Dataset Access:** BODMAS requires emailing the authors for access, which can take 1–2 weeks. You should request this **immediately**. MalNet-Tiny is available instantly via PyTorch Geometric.
+> [!NOTE]
+> **Dataset:** ✅ Using a local PE malware dataset (`Dataset.rar`, 9,937 binaries, 6 classes) instead of BODMAS/BIG2015. Already extracted to `data/raw/Dataset/`. MalNet-Tiny also available via PyTorch Geometric.
 
 ---
 
@@ -20,9 +20,9 @@ Build a complete research pipeline that: (1) evaluates decompiler stability acro
 
 > [!IMPORTANT]
 > 1. ~~**How much time remains until final submission?**~~ ✅ **Resolved** — Defense is in July 2026. ~10 weeks remaining.
-> 2. ~~**Do you have GPU access?**~~ ✅ **Resolved** — University HPC available for heavy training. Google Colab as backup.
+> 2. ~~**Do you have GPU access?**~~ ✅ **Resolved** — Running directly on GPU server (RTX 5090). Google Colab as backup.
 > 3. ~~**Has each team member been assigned specific objectives?**~~ ✅ **Resolved** — Solo project. All objectives handled by one person.
-> 4. ~~**Do you have access to a Linux VM or WSL?**~~ ✅ **Resolved** — Development on Linux/WSL, testing on laptop + uni HPC.
+> 4. ~~**Do you have access to a Linux VM or WSL?**~~ ✅ **Resolved** — Now developing directly on the GPU server (Ubuntu VM with RTX 5090).
 
 ---
 
@@ -30,16 +30,25 @@ Build a complete research pipeline that: (1) evaluates decompiler stability acro
 
 | Environment | Use | Notes |
 |-------------|-----|-------|
-| **WSL (Ubuntu) on laptop** | Day-to-day development, testing, small experiments | Angr, Ghidra, Radare2 all run natively on Linux |
-| **GPU Server (RTX 5090)** | Batch decompilation (100s of binaries), GNN training, hyperparameter sweeps | Run in `tmux` sessions; handles massive parallel processing |
-| **Google Colab (backup)** | Quick GNN prototyping if HPC queue is long | Free T4 GPU, 12-hour session limit |
+| **GPU Server (RTX 5090)** | **Primary** — All development, batch decompilation, GNN training | Ubuntu VM, all tools installed natively. Use `tmux` for long jobs |
+| **Google Colab (backup)** | Quick GNN prototyping if needed | Free T4 GPU, 12-hour session limit |
 
 > [!TIP]
-> Keep code **platform-agnostic** — use `pathlib.Path` instead of hardcoded `/` or `\` separators. All decompilers (Angr, Ghidra, Radare2) have better Linux support, so WSL is the right call. **Use Conda** for environment management as it handles complex dependencies like Angr and PyTorch-CUDA much better than pip.
+> Keep code **platform-agnostic** — use `pathlib.Path` instead of hardcoded `/` or `\` separators. **Use Conda** for environment management as it handles complex dependencies like Angr and PyTorch-CUDA much better than pip.
 
-### GPU Server Setup Notes
+### Current Environment Status (Verified May 9, 2026)
+
+| Tool | Version | Status | Location |
+|------|---------|--------|----------|
+| **Conda env** | `malware-analysis` (Python 3.10) | ✅ Active | `~/miniconda3/envs/malware-analysis` |
+| **Angr** | 9.x | ✅ Working | pip (conda env) |
+| **Ghidra** | 11.3.1 | ✅ Working | `~/tools/ghidra_11.3.1_PUBLIC` |
+| **Radare2** | 6.1.4 | ✅ Working | `~/.local/bin/radare2` |
+| **Java** | OpenJDK 21.0.10 | ✅ Installed | `/usr/lib/jvm/java-21-openjdk-amd64` |
+
+### GPU Server Notes
 - Use `tmux` sessions for: (1) batch decompilation jobs, (2) GNN training jobs to keep them running in the background.
-- Sync datasets directly via `rsync` or `scp`.
+- Dataset already on disk — no `rsync` needed.
 - Run scripts natively — no SLURM queue required.
 
 ---
@@ -194,45 +203,28 @@ graphviz>=0.20
 pyvis>=0.3
 ```
 
-#### [NEW] `scripts/download_datasets.py`
+#### [DONE] `scripts/download_datasets.py`
 - Auto-download MalNet-Tiny via PyTorch Geometric
-- Print instructions for BODMAS (manual request) and Microsoft BIG 2015 (Kaggle)
 - Verify checksums and print dataset statistics
 
-#### Setup Steps (WSL / Linux):
-```bash
-# 1. Ensure WSL is set up with Ubuntu
-wsl --install -d Ubuntu  # (from PowerShell if not already installed)
+#### [DONE] Local Malware Dataset (`Dataset.rar`)
 
-# 2. Install Miniconda (inside WSL)
-wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
-bash Miniconda3-latest-Linux-x86_64.sh
-source ~/.bashrc
+Extracted to `data/raw/Dataset/` — **9,937 PE binaries** across **6 classes**:
 
-# 3. Create conda environment
-conda create -n malware-analysis python=3.10 -y
-conda activate malware-analysis
+| Class | Train | Test | Total | % of Dataset |
+|-------|------:|-----:|------:|-----------:|
+| **Benign** | 700 | 300 | 1,000 | 10.1% |
+| **Locker** | 231 | 99 | 330 | 3.3% |
+| **Mediyes** | 1,015 | 435 | 1,450 | 14.6% |
+| **Winwebsec** | 3,080 | 1,320 | 4,400 | 44.3% |
+| **Zbot** | 1,470 | 630 | 2,100 | 21.1% |
+| **Zeroaccess** | 483 | 207 | 690 | 6.9% |
 
-# 4. Install system dependencies
-sudo apt update && sudo apt install -y radare2 graphviz openjdk-17-jdk unzip wget
+> [!WARNING]
+> The dataset is **imbalanced** — Winwebsec dominates at ~44%. Consider stratified sampling or class weighting during training.
 
-# 5. Install Python dependencies (Pip is more reliable for large files)
-pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
-pip install angr
-pip install -r requirements.txt
-
-# 6. Install Ghidra
-wget https://github.com/NationalSecurityAgency/ghidra/releases/download/Ghidra_11.3.1_build/ghidra_11.3.1_PUBLIC_20250219.zip
-unzip ghidra_*.zip -d ~/tools/
-export GHIDRA_HOME=~/tools/ghidra_11.3.1_PUBLIC
-echo 'export GHIDRA_HOME=~/tools/ghidra_11.3.1_PUBLIC' >> ~/.bashrc
-
-# 7. Download MalNet-Tiny
-python scripts/download_datasets.py
-```
-
-#### GPU Server Setup Steps:
-See `setup_hpc_conda_env.md` for the complete guide on configuring the RTX 5090 standalone server.
+#### Setup Steps (GPU Server — already completed):
+See `setup_hpc_env.md` for the complete guide. Environment is fully configured and verified.
 
 ---
 
@@ -470,11 +462,11 @@ class GINClassifier(torch.nn.Module):
 #### Methodology
 
 **Setup (on GPU Server):**
-1. Take a subset of raw malware binaries (e.g., 500 samples from BODMAS across 5 families)
+1. Use the local malware dataset (`data/raw/Dataset/`) — 9,937 PE binaries across 6 classes (Benign + 5 malware families)
 2. Run `batch_runner.py` with **all 3 decompilers** to produce 3 separate graph datasets:
-   - `data/processed/angr_fcg_graphs/` — 500 graphs extracted by Angr
-   - `data/processed/ghidra_fcg_graphs/` — 500 graphs extracted by Ghidra
-   - `data/processed/radare2_fcg_graphs/` — 500 graphs extracted by Radare2
+   - `data/processed/angr_fcg_graphs/` — graphs extracted by Angr
+   - `data/processed/ghidra_fcg_graphs/` — graphs extracted by Ghidra
+   - `data/processed/radare2_fcg_graphs/` — graphs extracted by Radare2
 3. Extract the **same features** from each set using `feature_pipeline.py`
 4. Train the **same ML model** (e.g., best-performing model from Phase 4) on each set independently
 5. Compare the final classification metrics
@@ -523,8 +515,8 @@ def run_decompiler_impact_experiment():
 > This table alone is a **very strong thesis contribution**. It provides actionable guidance for future researchers on which decompiler to use for ML-based malware analysis. If one tool consistently produces graphs that lead to higher classification accuracy, that is a significant finding.
 
 #### Where This Runs
-- **Laptop:** Write and test the script on 10 binaries to verify the pipeline works end-to-end.
-- **GPU Server:** Run the full experiment on 500+ binaries in a `tmux` session. This is CPU-heavy (decompilation) + GPU-heavy (if using GNN), so the RTX 5090 machine is ideal.
+- **GPU Server:** Run on the full 9,937 binaries in a `tmux` session. This is CPU-heavy (decompilation) + GPU-heavy (if using GNN), so the RTX 5090 machine is ideal.
+- Test on a small subset first (e.g., `--limit 10`) to verify the pipeline works end-to-end.
 
 ---
 
@@ -539,8 +531,8 @@ def run_decompiler_impact_experiment():
 
 **Setup (on GPU Server):**
 1. Pick the best decompiler from Phase 2 (e.g., Angr).
-2. Take the same subset of raw malware binaries (e.g., 500 samples from BODMAS) used in Phase 4b.
-3. Run `angr_extractor.py`'s `extract_cfg()` on all 500 binaries to produce 500 Basic Block CFGs → `data/processed/angr_cfg_graphs/`
+2. Use the same local malware dataset (`data/raw/Dataset/`) used in Phase 4b.
+3. Run `angr_extractor.py`'s `extract_cfg()` on all binaries to produce Basic Block CFGs → `data/processed/angr_cfg_graphs/`
 4. **Reuse** the winning decompiler's FCG data already generated in Phase 4b (e.g., `data/processed/angr_fcg_graphs/`).
 5. Extract the **same features** from the CFG set using `feature_pipeline.py`.
 6. Train the **same ML model** on the CFG features.
@@ -675,22 +667,22 @@ O1 (Decompiler Stability) → O2 (Feature Extraction) → O3 (Classification) �
 
 ---
 
-## Accelerated Solo Timeline (Remaining 12 Weeks)
+## Accelerated Solo Timeline (Remaining ~10 Weeks)
 
 > [!TIP]
-> **🖥️ = Laptop (WSL)** — Write code, test scripts, small experiments. | **🏢 = GPU Server (RTX 5090)** — Heavy batch decompilation, GNN training, full experiments.
+> All work is now done on the **GPU Server (RTX 5090)**. Use `tmux` sessions for long-running jobs.
 
 | Week | Dates | Focus | Key Tasks | Milestone |
 |:---:|-------|:-----:|-----------|:---------:|
-| 1 | Apr 28 – May 4 | **Setup** | 🖥️ Setup WSL, install Angr/Ghidra/R2, create repo, download MalNet-Tiny, request BODMAS | Environment ready |
-| 2 | May 5 – 11 | **O1** | 🖥️ Write & test extractors on laptop. 🏢 Set up GPU server environment | All 3 extractors verified |
-| 3 | May 12 – 18 | **O1** | 🏢 Run batch decompilation (all 3 tools × 500 binaries) via tmux on GPU server. 🖥️ Write stability_analysis.py | Batch decompilation complete |
-| 4 | May 19 – 25 | **O1 + O2** | 🖥️ Compute stability metrics, generate O1 report. Write topological + spectral feature extractors | **O1 stability report DONE** |
-| 5 | May 26 – Jun 1 | **O2 + O3** | 🖥️ Extract features from MalNet-Tiny. Train RF/SVM/XGBoost baselines | **O2 COMPLETE** — feature importance |
-| 6 | Jun 2 – 8 | **O3** | 🖥️ Implement GIN + GCN models. 🏢 Start GNN training via tmux on GPU | GNN training started |
-| 7 | Jun 9 – 15 | **O3 + O1** | 🏢 Hyperparameter tuning. **Run decompiler impact experiment** (train same model on Angr/Ghidra/R2 FCGs separately). 🖥️ Evaluate all models | **O3 COMPLETE** + **O1 impact results** |
-| 8 | Jun 16 – 22 | **RQ2 + O4** | 🏢 **Run CFG vs FCG experiment** (Phase 4c) using winning decompiler. 🖥️ Run GNNExplainer on best model, visualize per-family important subgraphs | **RQ2 ANSWERED** + **O4 COMPLETE** |
-| 9 | Jun 23 – 29 | **O5** | 🖥️ Build minimal web prototype (FastAPI + simple frontend) or Jupyter dashboard | **O5 COMPLETE** — working demo |
+| 1 ✅ | Apr 28 – May 4 | **Setup** | ~~Setup env, install Angr/Ghidra/R2, create repo, download MalNet-Tiny~~ | ✅ Environment ready |
+| 2 ✅ | May 5 – 11 | **O1** | ~~Write & test extractors. Set up GPU server environment~~ | ✅ All 3 extractors verified. Dataset (9,937 binaries) extracted |
+| 3 | May 12 – 18 | **O1** | Run batch decompilation (all 3 tools × 9,937 binaries) via tmux. Write stability_analysis.py | Batch decompilation complete |
+| 4 | May 19 – 25 | **O1 + O2** | Compute stability metrics, generate O1 report. Write topological + spectral feature extractors | **O1 stability report DONE** |
+| 5 | May 26 – Jun 1 | **O2 + O3** | Extract features from dataset. Train RF/SVM/XGBoost baselines | **O2 COMPLETE** — feature importance |
+| 6 | Jun 2 – 8 | **O3** | Implement GIN + GCN models. Start GNN training on RTX 5090 | GNN training started |
+| 7 | Jun 9 – 15 | **O3 + O1** | Hyperparameter tuning. **Run decompiler impact experiment** (train same model on Angr/Ghidra/R2 FCGs separately). Evaluate all models | **O3 COMPLETE** + **O1 impact results** |
+| 8 | Jun 16 – 22 | **RQ2 + O4** | **Run CFG vs FCG experiment** (Phase 4c) using winning decompiler. Run GNNExplainer on best model, visualize per-family important subgraphs | **RQ2 ANSWERED** + **O4 COMPLETE** |
+| 9 | Jun 23 – 29 | **O5** | Build minimal web prototype (FastAPI + simple frontend) or Jupyter dashboard | **O5 COMPLETE** — working demo |
 | 10 | Jun 30 – Jul 6 | **Thesis** | Write results, discussion, conclusion chapters. Generate all figures and tables | Draft complete |
 | 11 | Jul 7 – 13 | **Thesis** | Review, revise, format. Record demo video. Prepare defense slides | Thesis submitted |
 | 12 | Jul 14 – 20 | **Defense** | Practice presentation, dry runs, final revisions | **DEFENSE** |

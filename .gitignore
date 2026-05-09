@@ -7,20 +7,20 @@ build/
 *.egg
 venv/
 .venv/
+*.env
 
-#md files
-project_proposal.md
-fyp_feasibility_analysis.md
+# Conda
+.conda/
 
-
-
-# Data - DO NOT commit malware binaries
-data/raw/
-data/malnet_tiny/
-data/processed/
+# Data - DO NOT commit malware binaries or large datasets
+data/
 *.exe
 *.dll
 *.bin
+*.rar
+*.tar.gz
+*.zip
+*.7z
 
 # Model checkpoints
 *.pt
@@ -28,9 +28,8 @@ data/processed/
 *.pkl
 checkpoints/
 
-# Results (large files)
+# Results (large generated files)
 results/
-
 
 # IDE
 .vscode/
@@ -48,6 +47,7 @@ Thumbs.db
 # Logs
 *.log
 logs/
+nohup.out
 
 # LaTeX
 *.aux
@@ -71,3 +71,7 @@ proposal_text.txt
 Dike.md
 Finalizing Decompiler Tool Evaluation.md
 project_walkthrough.md
+
+# Internal planning docs
+project_proposal.md
+fyp_feasibility_analysis.md

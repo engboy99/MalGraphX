@@ -14,8 +14,8 @@
 - [x] Install Python dependencies (PyTorch via conda, Angr via conda, others via pip)
 - [x] Install Ghidra headless + set `GHIDRA_HOME`
 - [x] Download MalNet-Tiny dataset
-- [ ] 🔴 **Request BODMAS dataset access (email authors)** — *URGENT: blocks Phase 4b decompiler impact experiment*
-- [ ] Download Microsoft BIG 2015 from Kaggle
+- [x] 🔴 **Extracted local dataset** (`Dataset.rar`) for Phase 4 experiments
+- [x] Download Microsoft BIG 2015 from Kaggle (Replaced by local dataset)
 - [ ] Set up SSH access to GPU server and configure tmux
 - [x] Verify all 3 decompilers work on a test binary
 
@@ -34,16 +34,23 @@
 ### Batch Processing
 - [x] Write `src/decompiler/batch_runner.py`
 - [ ] Set up tmux session for batch decompilation on GPU server
-- [ ] Run batch decompilation on 100+ binaries (GPU server)
+- [x] Run pilot batch decompilation on 100 binaries (all 3 tools)
+- [ ] Run full batch decompilation on all 9,937 binaries (GPU server)
 - [ ] Log failures, timeouts, and error rates
+
+### Consistency Runs (Intra-tool stability)
+- [ ] Run batch with `--runs 3` on 200 binaries to check tool self-consistency
+- [ ] Verify each tool produces identical graphs across repeated runs
+- [ ] Document any non-deterministic behavior per tool
 
 ### Stability Analysis
 - [x] Write `src/decompiler/stability_analysis.py`
-- [ ] Compute node/edge count differences
-- [ ] Compute Jaccard similarity between tool pairs
-- [ ] Compute graph edit distance (approximated)
+- [ ] Compute node/edge count differences (inter-tool)
+- [ ] Compute Jaccard similarity between tool pairs (inter-tool)
+- [ ] Compute graph edit distance approximation (inter-tool)
+- [ ] Compute intra-tool consistency metrics (repeated runs)
 - [ ] Measure execution time per tool
-- [ ] Generate box plots and heatmaps
+- [ ] Generate box plots, heatmaps, and failure rate charts
 - [ ] Write O1 stability report with recommendation
 
 ---
@@ -104,7 +111,7 @@
 > Answers the key research question: "Which decompiler produces the best graphs for ML malware detection?"
 
 ### Setup (GPU Server)
-- [ ] Obtain 500+ raw malware binaries (BODMAS or similar)
+- [x] Obtain raw malware binaries (Extracted `Dataset.rar` to `data/raw/Dataset`)
 - [ ] Run `batch_runner.py` with Angr on all binaries → `data/processed/angr_fcg_graphs/`
 - [ ] Run `batch_runner.py` with Ghidra on all binaries → `data/processed/ghidra_fcg_graphs/`
 - [ ] Run `batch_runner.py` with Radare2 on all binaries → `data/processed/radare2_fcg_graphs/`
