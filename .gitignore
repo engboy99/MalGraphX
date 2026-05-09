@@ -29,6 +29,7 @@ data/processed/
 checkpoints/
 
 # Results (large files)
+results/
 
 
 # IDE
@@ -61,3 +62,12 @@ logs/
 *.run.xml
 *.synctex.gz
 *.toc
+
+# Documents and Reference Material
+*.pdf
+*.docx
+*.pptx
+proposal_text.txt
+Dike.md
+Finalizing Decompiler Tool Evaluation.md
+project_walkthrough.md
