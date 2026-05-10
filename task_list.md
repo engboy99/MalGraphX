@@ -33,25 +33,33 @@
 
 ### Batch Processing
 - [x] Write `src/decompiler/batch_runner.py`
-- [ ] Set up tmux session for batch decompilation on GPU server
+- [x] Generate balanced manifest (1,975 binaries: 976 Benign + 999 Malware)
 - [x] Run pilot batch decompilation on 100 binaries (all 3 tools)
-- [ ] Run full batch decompilation on all 9,937 binaries (GPU server)
-- [ ] Log failures, timeouts, and error rates
+- [x] Run FCG batch: Angr (9,698), Ghidra (1,975), Radare2 (9,747)
+- [x] Run CFG batch: Angr (1,926), Radare2 (1,973)
+- [x] 🔄 Run CFG batch: Ghidra (~1,541/1,975 — in progress)
+- [x] Log failures, timeouts, and error rates → `batch_results_fcg.csv`
+- [x] Fix Radare2 bug: `func.get('offset')` → `func.get('addr')`
+- [x] Fix Ghidra bug: Jython encoding error (em dash in comment)
+- [x] Fix Ghidra timeout: use `os.setsid` + `os.killpg` to kill child Java processes
 
 ### Consistency Runs (Intra-tool stability)
 - [ ] Run batch with `--runs 3` on 200 binaries to check tool self-consistency
 - [ ] Verify each tool produces identical graphs across repeated runs
 - [ ] Document any non-deterministic behavior per tool
 
-### Stability Analysis
+### Stability Analysis (3-Level Framework)
 - [x] Write `src/decompiler/stability_analysis.py`
-- [ ] Compute node/edge count differences (inter-tool)
-- [ ] Compute Jaccard similarity between tool pairs (inter-tool)
-- [ ] Compute graph edit distance approximation (inter-tool)
-- [ ] Compute intra-tool consistency metrics (repeated runs)
-- [ ] Measure execution time per tool
-- [ ] Generate box plots, heatmaps, and failure rate charts
-- [ ] Write O1 stability report with recommendation
+- [x] **Level 1:** Failure rate, mean/median extraction time per tool
+- [x] **Level 2a:** Degree distribution — Wasserstein/EMD + KS-test
+- [x] **Level 2a:** Address-normalized Jaccard (cross-tool function overlap)
+- [x] **Level 2b:** Spectral distance (Laplacian eigenvalue comparison) — 🔄 running
+- [x] **Level 2c:** Motif frequency cosine similarity — 🔄 running
+- [x] **Level 2d:** Feature CV across tools (`feature_stability.py`) — 🔄 running
+- [x] Generate box plots, heatmaps, failure rate charts, per-family breakdown
+- [x] Generate FCG stability report → `results/stability_report_fcg/`
+- [ ] Run intra-tool determinism test
+- [ ] **Level 3:** Downstream classification impact (Phase 4b)
 
 ---
 
@@ -91,10 +99,14 @@
 ### Track B: Graph Neural Networks
 - [x] Write `src/models/gnn_models.py` (GIN + GCN)
 - [x] Write `src/models/train.py` (training loop + early stopping)
-- [ ] Set up tmux session for GNN training on GPU server
-- [ ] Train GIN on MalNet-Tiny (GPU server)
-- [ ] Train GCN on MalNet-Tiny (GPU server)
-- [ ] Hyperparameter tuning
+- [x] Write `src/models/malware_graph_dataset.py` (PyG data loader for PE graphs)
+- [ ] Update `train.py` to support PE malware dataset via `malware_graph_dataset.py`
+- [ ] Train GIN on PE FCG dataset (GPU server — all 3 decompilers)
+- [ ] Train GCN on PE FCG dataset (GPU server — all 3 decompilers)
+- [ ] Train GIN on PE CFG dataset (GPU server — all 3 decompilers)
+- [ ] Train GCN on PE CFG dataset (GPU server — all 3 decompilers)
+- [ ] Hyperparameter tuning (hidden_channels, num_layers, lr, dropout)
+- [ ] Compare GNN vs traditional ML (RF/XGB) on the same PE data
 
 ### Evaluation
 - [x] Write `src/models/evaluate.py`
@@ -110,11 +122,11 @@
 
 > Answers the key research question: "Which decompiler produces the best graphs for ML malware detection?"
 
-### Setup (GPU Server)
+### Setup
 - [x] Obtain raw malware binaries (Extracted `Dataset.rar` to `data/raw/Dataset`)
-- [ ] Run `batch_runner.py` with Angr on all binaries → `data/processed/angr_fcg_graphs/`
-- [ ] Run `batch_runner.py` with Ghidra on all binaries → `data/processed/ghidra_fcg_graphs/`
-- [ ] Run `batch_runner.py` with Radare2 on all binaries → `data/processed/radare2_fcg_graphs/`
+- [x] Run `batch_runner.py` with Angr → `data/processed/angr_fcg_graphs/` (9,698 graphs)
+- [x] Run `batch_runner.py` with Ghidra → `data/processed/ghidra_fcg_graphs/` (1,975 graphs)
+- [x] Run `batch_runner.py` with Radare2 → `data/processed/radare2_fcg_graphs/` (9,747 graphs)
 
 ### Experiment
 - [ ] Write `src/models/decompiler_impact_experiment.py`

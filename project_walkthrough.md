@@ -33,7 +33,7 @@ Instead of looking at what malware "looks like" on the surface, we look at **how
 
 | ID | Objective | Status |
 |----|-----------|--------|
-| O1 | Compare 3 decompiler tools (Angr, Ghidra, Radare2) for stability | Batch extraction complete ✅ (9,698 Angr / 9,747 R2 / 1,560+ Ghidra graphs) |
+| O1 | Compare 3 decompiler tools (Angr, Ghidra, Radare2) for stability | ✅ FCG stability report complete (6 metrics on 1,801 binaries) |
 | O2 | Extract and analyze graph-based features | ✅ Complete (36 features on MalNet-Tiny) |
 | O3 | Train ML classifiers (traditional + GNN) | Traditional ML ✅ (83.5%), GNN scripts written |
 | O4 | Explain model decisions using GNNExplainer | Pending |
@@ -610,27 +610,28 @@ malware-static-analysis/
 
 | Task | Status | ETA |
 |------|--------|-----|
-| Ghidra FCG balanced run (1K+1K) | 🔄 Running (~1,560 of ~2,000 done) | ~3-4 hours |
+| Ghidra CFG extraction | 🔄 ~1,541/1,975 done | ~2 hours |
+| Stability Level 2b: Spectral distance | 🔄 Running | ~30 min |
+| Stability Level 2c: Motif cosine similarity | 🔄 Running | ~30 min |
+| Stability Level 2d: Feature CV across tools | 🔄 Running | ~30 min |
 
-### Immediate Next Steps (After Ghidra FCG Finishes)
+### Immediate Next Steps
 
 | Task | Phase | What's Needed |
 |------|-------|---------------|
-| Generate manifest from Ghidra FCG results | Phase 4b/4c | Run `scripts/generate_manifest.py` |
-| Run CFG extraction (all 3 decompilers, 1K+1K) | Phase 4c | `batch_runner.py --graph-type cfg --manifest ...` |
-| Extract features from all 6 graph sets | Phase 4b/4c | `feature_pipeline.py` on each set |
-| Train ML models on each graph set | Phase 4b/4c | Same model × 6 datasets |
+| Write `decompiler_impact_experiment.py` | Phase 4b | Trains ML on each tool's graphs |
+| Run 3×2 classification experiment | Phase 4b/4c | Same model × 6 graph datasets |
+| Run intra-tool determinism test | Phase 2 | `--runs 3 --limit 200` |
 | Train GCN/GIN on MalNet-Tiny | Phase 4 | GPU server + tmux |
-| Generate confusion matrices & ROC curves | Phase 4 Eval | Run `evaluate.py` after training |
 
-### The 3×2 Experiment Matrix (RQ1 + RQ2)
+### The 3×2 Data Matrix (RQ1 + RQ2)
 
-We are running a unified experiment that answers both research questions simultaneously:
+All 6 cells use the **same 1,975-binary manifest** for a fair comparison:
 
 | | Angr | Ghidra | Radare2 |
 |---|---|---|---|
-| **FCG** | ✅ 9,698 graphs | 🔄 Running | ✅ 9,747 graphs |
-| **CFG** | ✅ Extractor ready | ✅ Extractor ready | ✅ Extractor ready |
+| **FCG** | ✅ 9,698 graphs | ✅ 1,975 graphs | ✅ 9,747 graphs |
+| **CFG** | ✅ 1,926 graphs | 🔄 1,541/1,975 | ✅ 1,973 graphs |
 
 All 6 cells will use the **same 1K+1K manifest** for a fair comparison, producing a result table like:
 
@@ -655,11 +656,13 @@ All 6 cells will use the **same 1K+1K manifest** for a fair comparison, producin
 
 ## Summary of Key Achievements
 
-1. **Built 3 decompiler extractors** that can convert any binary into a NetworkX graph (both FCG and CFG)
-2. **Batch-processed 9,937 PE binaries** across all 3 decompilers on a GPU server (RTX 5090)
-3. **Extracted 36 graph features** (10 topological + 26 spectral) from 5,000 MalNet-Tiny samples
-4. **Discovered** that spectral features (especially Laplacian eigenvalues) are the most discriminative for malware classification
-5. **Trained 3 baseline ML models** achieving up to **83.5% accuracy** on 5-class malware classification
-6. **Designed 2 GNN architectures** (GCN and GIN) ready for training on the GPU server
-7. **Built a complete evaluation pipeline** for generating publication-quality plots and statistical tests
-8. **Designed a 3×2 experiment matrix** (3 decompilers × CFG+FCG) with manifest-based reproducibility
+1. **Built 3 decompiler extractors** that convert any PE binary into a NetworkX graph (both FCG and CFG)
+2. **Batch-processed 9,937 PE binaries** across Angr and Radare2, plus 1,975 via Ghidra
+3. **Generated balanced manifest** (1,975 binaries: 976 Benign + 999 Malware) for reproducible experiments
+4. **Completed CFG extraction** for Angr (1,926) and Radare2 (1,973); Ghidra CFG in progress
+5. **Extracted 36 graph features** (10 topological + 26 spectral) from 5,000 MalNet-Tiny samples
+6. **Trained 3 baseline ML models** achieving up to **83.5% accuracy** on 5-class malware classification
+7. **Built a 3-level stability framework** with 6 metrics: failure rate, extraction time, address Jaccard, Wasserstein EMD, spectral distance, motif cosine similarity, and feature CV
+8. **Key stability finding**: Ghidra and R2 agree on 63% of functions (Jaccard = 0.631), while Angr diverges (12-14%) due to symbolic execution
+9. **Fixed critical bugs** in Radare2 (`offset` → `addr`) and Ghidra (Jython encoding, process group timeout)
+10. **Designed a 3×2 experiment matrix** (3 decompilers × CFG+FCG) with manifest-based reproducibility

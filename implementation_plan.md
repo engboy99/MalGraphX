@@ -294,23 +294,24 @@ def extract_cg_r2(binary_path):
     return G
 ```
 
-#### [NEW] `src/decompiler/stability_analysis.py`
-- Input: Three graphs (from Angr, Ghidra, Radare2) for same binary
-- Metrics to compute:
-  - **Node count difference** — `|V_angr| vs |V_ghidra| vs |V_r2|`
-  - **Edge count difference** — `|E_angr| vs |E_ghidra| vs |E_r2|`
-  - **Jaccard similarity** — node overlap between tool pairs
-  - **Graph Edit Distance** (approximated) — structural difference
-  - **Execution time** — wall-clock time per tool
-  - **Error rate** — % of binaries that failed per tool
-- Output: CSV table + box plots + heatmaps for the thesis
+#### [UPDATED] `src/decompiler/stability_analysis.py`
+- Input: Graphs from all 3 tools for the same binary set (via manifest)
+- **3-Level Assessment Framework:**
+  - **Level 1 — Operational:** Failure rate, mean/median extraction time per tool
+  - **Level 2a — Degree Distribution:** Wasserstein/EMD distance + KS-test p-value
+  - **Level 2a — Address Jaccard:** Normalizes `sub_XXXX`/`FUN_XXXX`/`fcn.XXXX` to hex addresses for cross-tool comparison
+  - **Level 2b — Spectral Distance:** L2 distance between top-k Laplacian eigenvalues
+  - **Level 2c — Motif Similarity:** Cosine similarity of structural pattern vectors (fan-out, linear chains, leaves, branches, cyclomatic)
+  - **Level 2d — Feature CV:** Coefficient of variation of 36 features across tools (`feature_stability.py`)
+  - **Level 3 — Downstream Impact:** Classification accuracy per decompiler (Phase 4b)
+- Output: Markdown report + CSV tables + box plots + heatmaps + per-family breakdowns
+- Supports: `--graph-type fcg|cfg`, `--manifest`, `--results-csv`
 
-#### [NEW] `src/decompiler/batch_runner.py`
-- Process ~100–200 binaries through all 3 decompilers in parallel
-- Save results to `data/processed/{tool}_fcg_graphs/`
-- Log failures and timeouts
-- **Laptop:** use `batch_workers: 4` (as in config.yaml)
-- **GPU Server:** increase to `batch_workers: 24` or higher.
+#### [UPDATED] `src/decompiler/batch_runner.py`
+- Process all binaries from manifest through decompilers
+- Save results to `data/processed/{tool}_{graph_type}_graphs/`
+- Log failures and timeouts to `batch_results.csv`
+- Supports: `--graph-type fcg|cfg`, `--manifest`, `--tools`
 
 #### Running on GPU Server (via tmux)
 ```bash
@@ -326,10 +327,12 @@ python src/models/train.py
 ```
 
 **Expected Output for O1:**
-- A comparative table showing stability metrics across tools
-- Recommendation of the "most stable" decompiler
-- Box plot visualizations of variability
-- **Decompiler Impact on Classification** results (generated in Phase 4 — see below)
+- FCG stability report with 6 label-invariant metrics (`results/stability_report_fcg/`)
+- Per-family breakdown showing stability variation across malware families
+- Feature stability report showing which of 36 features are tool-dependent vs stable
+- Recommendation of the "most stable" decompiler with evidence
+- **Key Finding:** Ghidra and R2 agree on 63% of functions; Angr discovers 2-3× more via symbolic execution
+- **Decompiler Impact on Classification** results (generated in Phase 4b)
 
 ---
 
