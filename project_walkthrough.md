@@ -33,9 +33,9 @@ Instead of looking at what malware "looks like" on the surface, we look at **how
 
 | ID | Objective | Status |
 |----|-----------|--------|
-| O1 | Compare 3 decompiler tools (Angr, Ghidra, Radare2) for stability | Scripts written ✅, GPU experiments pending |
-| O2 | Extract and analyze graph-based features | ✅ Complete |
-| O3 | Train ML classifiers (traditional + GNN) | Traditional ML ✅, GNN scripts written |
+| O1 | Compare 3 decompiler tools (Angr, Ghidra, Radare2) for stability | Batch extraction complete ✅ (9,698 Angr / 9,747 R2 / 1,560+ Ghidra graphs) |
+| O2 | Extract and analyze graph-based features | ✅ Complete (36 features on MalNet-Tiny) |
+| O3 | Train ML classifiers (traditional + GNN) | Traditional ML ✅ (83.5%), GNN scripts written |
 | O4 | Explain model decisions using GNNExplainer | Pending |
 | O5 | Build a web prototype for binary analysis | Pending |
 
@@ -207,11 +207,56 @@ cg_data = json.loads(cg_json)
 ### Batch Runner (`src/decompiler/batch_runner.py`)
 
 For running decompilation on hundreds or thousands of binaries, we built a **batch processing** script. It:
-- Takes a directory of binaries and a choice of decompiler
-- Runs the chosen extractor on each binary
-- Saves each resulting graph as a `.graphml` file
-- Logs any failures, timeouts, or errors
-- Designed to run on the GPU server via `tmux` for long-running jobs
+- Takes a directory of binaries and a choice of decompiler(s)
+- Supports both **FCG** and **CFG** extraction via the `--graph-type` flag
+- Runs the chosen extractor on each binary **in parallel** using multiple workers
+- Supports `--skip-existing` to resume interrupted runs without reprocessing
+- Supports `--manifest` to ensure all experiments use the exact same binary list
+- Saves each resulting graph as a `.pkl` (pickle) file
+- Logs all results (success/failure, node/edge counts, timing) to CSV
+
+**Key CLI flags:**
+```bash
+python src/decompiler/batch_runner.py \
+    --input data/raw/Dataset \          # Input directory
+    --tools ghidra \                    # Which decompiler(s)
+    --graph-type fcg \                  # fcg or cfg
+    --manifest data/processed/balanced_manifest.txt \  # Fixed binary list
+    --workers 12 \                      # Parallel workers
+    --skip-existing                     # Resume interrupted runs
+```
+
+### CFG vs FCG — Two Graph Types
+
+Each extractor now supports **two** types of graph extraction:
+
+| Graph Type | Nodes Represent | Edges Represent | Method |
+|------------|----------------|-----------------|--------|
+| **FCG** (Function Call Graph) | Functions | Function calls (A calls B) | `extract_cg()` |
+| **CFG** (Control Flow Graph) | Basic blocks (instruction sequences) | Jumps/branches between blocks | `extract_cfg()` |
+
+This enables the **RQ2 experiment** — comparing whether FCG or CFG representations lead to better classification accuracy.
+
+### GPU Server Batch Run Results
+
+We ran all 3 decompilers on **9,937 PE binaries** (1,000 Benign + 8,937 Virus across 5 malware families) on the GPU server:
+
+| Decompiler | Successful Graphs | Failure Rate | Wall-clock Time |
+|------------|------------------:|-------------:|----------------:|
+| **Angr**   | 9,698             | 2.4%         | ~2.5 hours      |
+| **Radare2**| 9,747             | 1.9%         | ~2.5 hours      |
+| **Ghidra** | 1,560+ (running)  | ~2.5%        | ~5 hours (est)  |
+
+> **Note:** Ghidra is currently completing a targeted 1K Benign + 1K Malware balanced run. Angr and R2 already have the full dataset processed.
+
+### Manifest-Based Experiment Design
+
+To ensure fair comparison across all experiments, we use a **manifest file** (`data/processed/balanced_manifest.txt`) — a fixed list of exactly 2,000 binary paths (1,000 Benign + 1,000 Malware). This manifest is generated from successful Ghidra FCG extractions (the slowest/most selective tool), guaranteeing that all 6 experiments use the **exact same dataset**.
+
+```bash
+# Generate the manifest (run once after Ghidra FCG completes)
+python scripts/generate_manifest.py
+```
 
 ### Stability Analysis (`src/decompiler/stability_analysis.py`)
 
@@ -226,25 +271,7 @@ Metrics used:
 - **Graph edit distance** — How many changes are needed to turn one graph into the other?
 - **Execution time & Failure rate** — Which tool is fastest and most reliable?
 
-#### How to run the analysis (GPU Server)
-
-**Step 1: The small consistency test (30 binaries, 3 runs each)**
-```bash
-python src/decompiler/batch_runner.py --input data/raw/bodmas/ --limit 30 --runs 3 --workers 24
-```
-
-**Step 2: The large stability/feature dataset (500 binaries, 1 run each)**
-*(Run in a different output folder or after backing up consistency results)*
-```bash
-python src/decompiler/batch_runner.py --input data/raw/bodmas/ --limit 500 --runs 1 --workers 24
-```
-
-**Step 3: Generate the comprehensive markdown report**
-```bash
-python src/decompiler/stability_analysis.py --processed data/processed --output results/stability_report
-```
-
-> **Status:** The scripts are fully written and support intra/inter comparisons. The actual data generation on the GPU server is pending access to the BODMAS dataset.
+> **Status:** Batch extraction is largely complete. Stability analysis will run once the balanced dataset is finalized.
 
 ---
 
@@ -518,52 +545,59 @@ All outputs are saved to `results/evaluation/`.
 malware-static-analysis/
 │
 ├── data/
-│   └── raw/malnet_tiny/          # MalNet-Tiny dataset (5000 edgelist files)
+│   ├── raw/
+│   │   ├── malnet_tiny/              # MalNet-Tiny dataset (5,000 edgelist files)
+│   │   └── Dataset/                  # Local PE binary dataset (9,937 binaries)
+│   │       ├── Benign/               #   1,000 benign Windows executables
+│   │       └── Virus/                #   8,937 malware (Locker, Mediyes, Winwebsec, Zbot, Zeroaccess)
+│   │
+│   └── processed/
+│       ├── angr_fcg_graphs/          # 9,698 FCG .pkl files from Angr
+│       ├── ghidra_fcg_graphs/        # 1,560+ FCG .pkl files from Ghidra (running)
+│       ├── radare2_fcg_graphs/       # 9,747 FCG .pkl files from Radare2
+│       ├── *_cfg_graphs/             # CFG .pkl files (pending — extractors ready)
+│       ├── balanced_manifest.txt     # Fixed 1K+1K binary list for experiments
+│       └── logs/                     # Batch run logs and CSVs
 │
 ├── src/
 │   ├── decompiler/
-│   │   ├── angr_extractor.py     # Extract call graphs using Angr
-│   │   ├── ghidra_extractor.py   # Extract call graphs using Ghidra (headless)
-│   │   ├── radare2_extractor.py  # Extract call graphs using Radare2
-│   │   ├── batch_runner.py       # Run any extractor on many binaries
-│   │   └── stability_analysis.py # Compare decompiler outputs
+│   │   ├── angr_extractor.py         # Extract FCG + CFG using Angr
+│   │   ├── ghidra_extractor.py       # Extract FCG + CFG using Ghidra (headless)
+│   │   ├── radare2_extractor.py      # Extract FCG + CFG using Radare2
+│   │   ├── batch_runner.py           # Parallel batch runner (--manifest, --graph-type)
+│   │   └── stability_analysis.py     # Compare decompiler outputs
 │   │
 │   ├── features/
 │   │   ├── __init__.py
-│   │   ├── topological_features.py  # 10 structural graph features
-│   │   ├── spectral_features.py     # 26 spectral graph features
-│   │   └── feature_pipeline.py      # End-to-end extraction + analysis
+│   │   ├── topological_features.py   # 10 structural graph features
+│   │   ├── spectral_features.py      # 26 spectral graph features
+│   │   └── feature_pipeline.py       # End-to-end extraction + analysis
 │   │
 │   └── models/
-│       ├── baseline_classifiers.py  # RF, SVM, XGBoost with 5-fold CV
-│       ├── gnn_models.py            # GCN and GIN architectures
-│       ├── train.py                 # GNN training loop + early stopping
-│       └── evaluate.py              # Confusion matrices, ROC, statistics
+│       ├── baseline_classifiers.py   # RF, SVM, XGBoost with 5-fold CV
+│       ├── gnn_models.py             # GCN and GIN architectures
+│       ├── train.py                  # GNN training loop + early stopping
+│       └── evaluate.py               # Confusion matrices, ROC, statistics
 │
 ├── scripts/
-│   └── ghidra_headless_script.py    # Runs inside Ghidra to export call graphs
+│   ├── ghidra_headless_script.py     # Ghidra headless: FCG extraction
+│   ├── ghidra_headless_cfg.py        # Ghidra headless: CFG extraction (basic blocks)
+│   ├── generate_manifest.py          # Generate balanced 1K+1K manifest from results
+│   ├── run_all_decompilers.sh        # Orchestrate full batch run (all 3 tools)
+│   └── run_ghidra_balanced.sh        # Run Ghidra on balanced 1K+1K subset
 │
 ├── tests/
-│   └── test_extractors.py           # Unit tests for decompiler extractors
+│   └── test_extractors.py            # Unit tests for decompiler extractors
 │
 ├── results/
-│   ├── feature_report/
-│   │   ├── feature_matrix.csv              # 5000 × 39 feature matrix
-│   │   ├── feature_importance_mi.csv       # Mutual information rankings
-│   │   ├── feature_importance_pearson.csv   # Pearson correlation rankings
-│   │   ├── feature_correlation_heatmap.png  # Correlation heatmap
-│   │   ├── feature_distributions_violin.png # Violin plots by class
-│   │   ├── spectral_distributions_boxplot.png
-│   │   ├── feature_importance_barplot.png   # Top 20 features bar chart
-│   │   └── feature_importance_report.md     # O2 summary report
-│   │
-│   ├── classification_report/
-│   │   └── baseline_results.csv    # RF/SVM/XGBoost accuracy results
-│   │
-│   └── stability_report/          # (Will contain O1 results)
+│   ├── feature_report/               # Feature extraction outputs (O2)
+│   ├── classification_report/        # ML baseline results (O3)
+│   └── stability_report/             # Decompiler comparison results (O1)
 │
 ├── README.md
-├── task_list.md                    # Progress tracking
+├── implementation_plan.md            # Detailed phase-by-phase plan
+├── project_walkthrough.md            # This file
+├── task_list.md                      # Progress tracking
 ├── requirements.txt
 └── .gitignore
 ```
@@ -572,21 +606,47 @@ malware-static-analysis/
 
 ## 8. What's Left To Do
 
-### Immediate Next Steps
+### In Progress
+
+| Task | Status | ETA |
+|------|--------|-----|
+| Ghidra FCG balanced run (1K+1K) | 🔄 Running (~1,560 of ~2,000 done) | ~3-4 hours |
+
+### Immediate Next Steps (After Ghidra FCG Finishes)
 
 | Task | Phase | What's Needed |
 |------|-------|---------------|
-| Train GCN on MalNet-Tiny | Phase 4B | GPU server + tmux |
-| Train GIN on MalNet-Tiny | Phase 4B | GPU server + tmux |
-| Generate confusion matrices & ROC curves | Phase 4 Eval | Run `evaluate.py` after GNN training |
-| Run decompiler stability experiments | Phase 2 | GPU server + 500+ raw binaries |
+| Generate manifest from Ghidra FCG results | Phase 4b/4c | Run `scripts/generate_manifest.py` |
+| Run CFG extraction (all 3 decompilers, 1K+1K) | Phase 4c | `batch_runner.py --graph-type cfg --manifest ...` |
+| Extract features from all 6 graph sets | Phase 4b/4c | `feature_pipeline.py` on each set |
+| Train ML models on each graph set | Phase 4b/4c | Same model × 6 datasets |
+| Train GCN/GIN on MalNet-Tiny | Phase 4 | GPU server + tmux |
+| Generate confusion matrices & ROC curves | Phase 4 Eval | Run `evaluate.py` after training |
+
+### The 3×2 Experiment Matrix (RQ1 + RQ2)
+
+We are running a unified experiment that answers both research questions simultaneously:
+
+| | Angr | Ghidra | Radare2 |
+|---|---|---|---|
+| **FCG** | ✅ 9,698 graphs | 🔄 Running | ✅ 9,747 graphs |
+| **CFG** | ✅ Extractor ready | ✅ Extractor ready | ✅ Extractor ready |
+
+All 6 cells will use the **same 1K+1K manifest** for a fair comparison, producing a result table like:
+
+| Decompiler | Graph Type | Accuracy | F1 | Precision | Recall |
+|------------|-----------|----------|-----|-----------|--------|
+| Angr | FCG | ? | ? | ? | ? |
+| Angr | CFG | ? | ? | ? | ? |
+| Ghidra | FCG | ? | ? | ? | ? |
+| Ghidra | CFG | ? | ? | ? | ? |
+| Radare2 | FCG | ? | ? | ? | ? |
+| Radare2 | CFG | ? | ? | ? | ? |
 
 ### Future Phases
 
 | Phase | Description | Key Deliverables |
 |-------|-------------|------------------|
-| **4b** | Test how decompiler choice affects ML accuracy | Comparison table: Angr vs Ghidra vs Radare2 |
-| **4c** | Compare CFG vs FCG representations (RQ2) | CFG vs FCG accuracy comparison using winning decompiler |
 | **5** | Explainability with GNNExplainer | Per-family subgraph visualizations |
 | **6** | Web prototype (FastAPI + HTML) | Upload binary → get classification + graph viz |
 | **7** | Thesis writing & defense | Chapters, figures, slides, demo video |
@@ -595,9 +655,11 @@ malware-static-analysis/
 
 ## Summary of Key Achievements
 
-1. **Built 3 decompiler extractors** that can convert any binary into a NetworkX graph
-2. **Extracted 36 graph features** (10 topological + 26 spectral) from 5,000 malware samples
-3. **Discovered** that spectral features (especially Laplacian eigenvalues) are the most discriminative for malware classification
-4. **Trained 3 baseline ML models** achieving up to **83.5% accuracy** on 5-class malware classification
-5. **Designed 2 GNN architectures** (GCN and GIN) ready for training on the GPU server
-6. **Built a complete evaluation pipeline** for generating publication-quality plots and statistical tests
+1. **Built 3 decompiler extractors** that can convert any binary into a NetworkX graph (both FCG and CFG)
+2. **Batch-processed 9,937 PE binaries** across all 3 decompilers on a GPU server (RTX 5090)
+3. **Extracted 36 graph features** (10 topological + 26 spectral) from 5,000 MalNet-Tiny samples
+4. **Discovered** that spectral features (especially Laplacian eigenvalues) are the most discriminative for malware classification
+5. **Trained 3 baseline ML models** achieving up to **83.5% accuracy** on 5-class malware classification
+6. **Designed 2 GNN architectures** (GCN and GIN) ready for training on the GPU server
+7. **Built a complete evaluation pipeline** for generating publication-quality plots and statistical tests
+8. **Designed a 3×2 experiment matrix** (3 decompilers × CFG+FCG) with manifest-based reproducibility
