@@ -8,11 +8,14 @@ Usage:
     python src/decompiler/stability_analysis.py \
         --processed data/processed \
         --results-csv data/processed/batch_results.csv \
-        --output results/stability_report/
+        --output results/stability_report/ \
+        --graph-type fcg \
+        --manifest data/processed/balanced_manifest.txt
 """
 
 import os
 import sys
+import re
 import pickle
 import argparse
 import itertools
@@ -26,6 +29,7 @@ matplotlib.use('Agg')  # Non-interactive backend for server/WSL
 import matplotlib.pyplot as plt
 import seaborn as sns
 import networkx as nx
+from scipy import stats
 
 # Add project root to path
 project_root = Path(__file__).resolve().parent.parent.parent
@@ -65,6 +69,21 @@ def edge_jaccard(g1, g2):
     return jaccard_similarity(edges1, edges2)
 
 
+def extract_address(node_label):
+    """Extract hex address from a node label (e.g., sub_14002a240, FUN_140001050, fcn.1400b992c)."""
+    matches = re.findall(r'[0-9a-fA-F]{6,}', str(node_label))
+    return matches[-1].lower() if matches else None
+
+
+def address_jaccard(g1, g2):
+    """Jaccard similarity based on normalized hex addresses extracted from node labels."""
+    addrs1 = {extract_address(n) for n in g1.nodes()}
+    addrs2 = {extract_address(n) for n in g2.nodes()}
+    addrs1.discard(None)
+    addrs2.discard(None)
+    return jaccard_similarity(addrs1, addrs2)
+
+
 def approximate_ged(g1, g2, max_nodes=200):
     """
     Approximated Graph Edit Distance.
@@ -97,6 +116,131 @@ def approximate_ged(g1, g2, max_nodes=200):
     return (node_diff + edge_diff) / max_size
 
 
+def degree_distribution_similarity(g1, g2):
+    """Compare degree distributions using KS-test. Returns p-value (higher = more similar)."""
+    deg1 = sorted([d for _, d in g1.degree()])
+    deg2 = sorted([d for _, d in g2.degree()])
+    if not deg1 or not deg2:
+        return 0.0
+    _, p_value = stats.ks_2samp(deg1, deg2)
+    return p_value
+
+
+def degree_wasserstein_distance(g1, g2):
+    """Wasserstein (Earth Mover's) distance between degree distributions. Lower = more similar."""
+    deg1 = sorted([d for _, d in g1.degree()])
+    deg2 = sorted([d for _, d in g2.degree()])
+    if not deg1 or not deg2:
+        return np.nan
+    return stats.wasserstein_distance(deg1, deg2)
+
+
+def spectral_distance(g1, g2, k=20):
+    """Spectral distance using top-k Laplacian eigenvalues. Lower = more similar."""
+    from scipy.sparse.linalg import eigsh
+    from scipy.sparse import csr_matrix
+
+    def get_eigenvalues(g, k):
+        if g.number_of_nodes() < 3:
+            return np.zeros(k)
+        # Use normalized Laplacian
+        try:
+            L = nx.normalized_laplacian_matrix(g).astype(float)
+            num_k = min(k, g.number_of_nodes() - 2)
+            if num_k < 1:
+                return np.zeros(k)
+            eigenvalues = eigsh(L, k=num_k, which='SM', return_eigenvectors=False)
+            eigenvalues = np.sort(np.real(eigenvalues))
+            # Pad to k if needed
+            if len(eigenvalues) < k:
+                eigenvalues = np.pad(eigenvalues, (0, k - len(eigenvalues)))
+            return eigenvalues
+        except Exception:
+            return np.zeros(k)
+
+    eig1 = get_eigenvalues(g1, k)
+    eig2 = get_eigenvalues(g2, k)
+    # L2 distance between eigenvalue vectors, normalized by k
+    return np.linalg.norm(eig1 - eig2) / k
+
+
+def extract_motif_features(g):
+    """Extract structural motif counts from a graph."""
+    motifs = {}
+
+    # 1. High-fanout nodes (out-degree >= 5)
+    if g.is_directed():
+        out_degrees = [d for _, d in g.out_degree()]
+        motifs['high_fanout'] = sum(1 for d in out_degrees if d >= 5)
+    else:
+        degrees = [d for _, d in g.degree()]
+        motifs['high_fanout'] = sum(1 for d in degrees if d >= 5)
+
+    # 2. Linear chains (nodes with in-degree=1, out-degree=1)
+    if g.is_directed():
+        motifs['linear_nodes'] = sum(
+            1 for n in g.nodes()
+            if g.in_degree(n) == 1 and g.out_degree(n) == 1
+        )
+    else:
+        motifs['linear_nodes'] = sum(
+            1 for n in g.nodes() if g.degree(n) == 2
+        )
+
+    # 3. Leaf nodes (out-degree = 0 for directed)
+    if g.is_directed():
+        motifs['leaf_nodes'] = sum(1 for _, d in g.out_degree() if d == 0)
+    else:
+        motifs['leaf_nodes'] = sum(1 for _, d in g.degree() if d == 1)
+
+    # 4. Self-loops
+    motifs['self_loops'] = nx.number_of_selfloops(g)
+
+    # 5. Cyclomatic complexity (E - N + C)
+    n, e = g.number_of_nodes(), g.number_of_edges()
+    if g.is_directed():
+        c = nx.number_weakly_connected_components(g)
+    else:
+        c = nx.number_connected_components(g)
+    motifs['cyclomatic'] = max(e - n + c, 0)
+
+    # 6. Diamond patterns (node with out-degree >= 2)
+    if g.is_directed():
+        motifs['branch_nodes'] = sum(1 for _, d in g.out_degree() if d >= 2)
+    else:
+        motifs['branch_nodes'] = sum(1 for _, d in g.degree() if d >= 3)
+
+    return motifs
+
+
+def motif_cosine_similarity(g1, g2):
+    """Cosine similarity between motif feature vectors. Higher = more similar."""
+    from sklearn.metrics.pairwise import cosine_similarity as cos_sim
+
+    m1 = extract_motif_features(g1)
+    m2 = extract_motif_features(g2)
+
+    keys = sorted(set(m1.keys()) | set(m2.keys()))
+    v1 = np.array([m1.get(k, 0) for k in keys], dtype=float).reshape(1, -1)
+    v2 = np.array([m2.get(k, 0) for k in keys], dtype=float).reshape(1, -1)
+
+    # Handle zero vectors
+    if np.linalg.norm(v1) == 0 and np.linalg.norm(v2) == 0:
+        return 1.0
+    if np.linalg.norm(v1) == 0 or np.linalg.norm(v2) == 0:
+        return 0.0
+
+    return float(cos_sim(v1, v2)[0, 0])
+
+
+def detect_family(binary_name, manifest_path=None):
+    """Detect the malware family from the manifest path entries."""
+    FAMILIES = {'Benign': 'Benign', 'Locker': 'Locker', 'Mediyes': 'Mediyes',
+                'Winwebsec': 'Winwebsec', 'Zbot': 'Zbot', 'Zeroaccess': 'Zeroaccess'}
+    # This will be populated by the caller from manifest paths
+    return 'Unknown'
+
+
 def compute_graph_metrics(graph):
     """Compute basic structural metrics for a single graph."""
     if graph is None or graph.number_of_nodes() == 0:
@@ -126,24 +270,49 @@ def compute_graph_metrics(graph):
 # Data Loading
 # ─────────────────────────────────────────────
 
-def load_graphs(processed_dir):
+def load_graphs(processed_dir, graph_type='fcg', manifest_path=None):
     """
     Load all extracted graphs from pickle files.
-    Returns a dict: {binary_name: {tool_name: {run_idx: networkx_graph}}}
+    Returns:
+        graphs: {binary_name: {tool_name: {run_idx: networkx_graph}}}
+        family_map: {binary_name: family_name}
     """
     graphs = {}
+    family_map = {}
+
+    # Build allowed set and family map from manifest
+    allowed_binaries = None
+    if manifest_path and Path(manifest_path).exists():
+        with open(manifest_path, 'r') as f:
+            manifest_lines = [line.strip() for line in f if line.strip()]
+        allowed_binaries = set()
+        FAMILIES = {'Benign', 'Locker', 'Mediyes', 'Winwebsec', 'Zbot', 'Zeroaccess'}
+        for line in manifest_lines:
+            bname = Path(line).stem
+            allowed_binaries.add(bname)
+            for fam in FAMILIES:
+                if fam in line:
+                    family_map[bname] = fam
+                    break
+            else:
+                family_map[bname] = 'Unknown'
 
     for tool in TOOLS:
-        tool_dir = Path(processed_dir) / f'{tool}_graphs'
+        folder_name = f'{tool}_{graph_type}_graphs'
+        tool_dir = Path(processed_dir) / folder_name
         if not tool_dir.exists():
             logger.warning(f"Directory not found: {tool_dir}")
             continue
 
+        count = 0
         for pkl_file in tool_dir.glob('*.pkl'):
             stem = pkl_file.stem
             parts = stem.rsplit('_run', 1)
             binary_name = parts[0]
             run_idx = int(parts[1]) if len(parts) > 1 else 1
+
+            if allowed_binaries and binary_name not in allowed_binaries:
+                continue
 
             with open(pkl_file, 'rb') as f:
                 graph = pickle.load(f)
@@ -153,22 +322,25 @@ def load_graphs(processed_dir):
             if tool not in graphs[binary_name]:
                 graphs[binary_name][tool] = {}
             graphs[binary_name][tool][run_idx] = graph
+            count += 1
 
-    return graphs
+        logger.info(f"  Loaded {count} {graph_type.upper()} graphs from {tool}")
+
+    return graphs, family_map
 
 
 # ─────────────────────────────────────────────
 # Analysis
 # ─────────────────────────────────────────────
 
-def run_stability_analysis(processed_dir, batch_csv_path, output_dir):
+def run_stability_analysis(processed_dir, batch_csv_path, output_dir, graph_type='fcg', manifest_path=None):
     """Main analysis pipeline."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     # Load graphs
-    logger.info("Loading extracted graphs...")
-    graphs = load_graphs(processed_dir)
+    logger.info(f"Loading {graph_type.upper()} graphs...")
+    graphs, family_map = load_graphs(processed_dir, graph_type, manifest_path)
 
     if not graphs:
         logger.error("No graphs found. Run batch_runner.py first.")
@@ -213,18 +385,18 @@ def run_stability_analysis(processed_dir, batch_csv_path, output_dir):
 
             row = {
                 'binary': binary,
+                'family': family_map.get(binary, 'Unknown'),
                 'pair': f'{tool_a}_vs_{tool_b}',
                 'node_jaccard': node_jaccard(g_a, g_b),
+                'address_jaccard': address_jaccard(g_a, g_b),
                 'edge_jaccard': edge_jaccard(g_a, g_b),
                 'node_count_diff': abs(g_a.number_of_nodes() - g_b.number_of_nodes()),
                 'edge_count_diff': abs(g_a.number_of_edges() - g_b.number_of_edges()),
+                'degree_dist_ks_pvalue': degree_distribution_similarity(g_a, g_b),
+                'degree_wasserstein': degree_wasserstein_distance(g_a, g_b),
+                'spectral_distance': spectral_distance(g_a, g_b),
+                'motif_cosine_sim': motif_cosine_similarity(g_a, g_b),
             }
-
-            # GED is expensive — only compute for small graphs
-            if g_a.number_of_nodes() < 500 and g_b.number_of_nodes() < 500:
-                row['approx_ged'] = approximate_ged(g_a, g_b)
-            else:
-                row['approx_ged'] = np.nan
 
             similarity_rows.append(row)
 
@@ -341,12 +513,41 @@ def run_stability_analysis(processed_dir, batch_csv_path, output_dir):
         fig.savefig(output_dir / 'barplot_failure_rate.png', dpi=150)
         plt.close(fig)
 
+    # ── Plot 6: Per-family Jaccard heatmap ──
+    if 'family' in similarity_df.columns:
+        families = sorted(similarity_df['family'].unique())
+        for pair_name in [f'{a}_vs_{b}' for a, b in TOOL_PAIRS]:
+            pair_data = similarity_df[similarity_df['pair'] == pair_name]
+            family_means = pair_data.groupby('family')['node_jaccard'].mean()
+            if len(family_means) > 1:
+                fig, ax = plt.subplots(figsize=(8, 4))
+                family_means.plot(kind='bar', ax=ax, color=sns.color_palette('Set2', len(family_means)))
+                ax.set_title(f'Node Jaccard by Family: {pair_name}')
+                ax.set_ylabel('Mean Node Jaccard')
+                ax.set_ylim(0, 1)
+                ax.set_xticklabels(ax.get_xticklabels(), rotation=45, ha='right')
+                fig.tight_layout()
+                fig.savefig(output_dir / f'barplot_jaccard_family_{pair_name}.png', dpi=150)
+                plt.close(fig)
+
     # ── 5. Generate Summary Report ──
     logger.info("Generating summary report...")
     report_lines = []
-    report_lines.append("# O1: Decompiler Stability Report\n")
+    report_lines.append(f"# O1: Decompiler Stability Report ({graph_type.upper()})\n")
     report_lines.append(f"**Binaries analyzed:** {len(common_binaries)}\n")
-    report_lines.append("## Per-Tool Summary\n")
+    report_lines.append(f"**Graph type:** {graph_type.upper()}\n")
+
+    # Family distribution
+    if family_map:
+        report_lines.append("\n## Dataset Composition\n")
+        report_lines.append("| Family | Count |")
+        report_lines.append("|--------|-------| ")
+        from collections import Counter
+        fam_counts = Counter(family_map.get(b, 'Unknown') for b in common_binaries)
+        for fam, cnt in sorted(fam_counts.items()):
+            report_lines.append(f"| {fam} | {cnt} |")
+
+    report_lines.append("\n## Per-Tool Summary\n")
     report_lines.append("| Tool | Avg Nodes | Avg Edges | Avg Density | Avg Degree |")
     report_lines.append("|------|-----------|-----------|-------------|------------|")
 
@@ -360,18 +561,35 @@ def run_stability_analysis(processed_dir, batch_csv_path, output_dir):
         )
 
     report_lines.append("\n## Pairwise Similarity (Inter-tool)\n")
-    report_lines.append("| Pair | Mean Node Jaccard | Mean Edge Jaccard | Mean Node Diff | Mean Edge Diff |")
-    report_lines.append("|------|-------------------|-------------------|----------------|----------------|")
+    report_lines.append("| Pair | Addr Jaccard | Degree EMD ↓ | Spectral Dist ↓ | Motif Cosine ↑ | Node Diff |")
+    report_lines.append("|------|-------------|-------------|----------------|---------------|-----------|")
 
     for tool_a, tool_b in TOOL_PAIRS:
         pair_data = similarity_df[similarity_df['pair'] == f'{tool_a}_vs_{tool_b}']
         report_lines.append(
             f"| {tool_a} vs {tool_b} | "
-            f"{pair_data['node_jaccard'].mean():.3f} | "
-            f"{pair_data['edge_jaccard'].mean():.3f} | "
-            f"{pair_data['node_count_diff'].mean():.0f} | "
-            f"{pair_data['edge_count_diff'].mean():.0f} |"
+            f"{pair_data['address_jaccard'].mean():.3f} | "
+            f"{pair_data['degree_wasserstein'].mean():.2f} | "
+            f"{pair_data['spectral_distance'].mean():.4f} | "
+            f"{pair_data['motif_cosine_sim'].mean():.3f} | "
+            f"{pair_data['node_count_diff'].mean():.0f} |"
         )
+
+    # Per-family breakdown
+    if 'family' in similarity_df.columns:
+        report_lines.append("\n## Per-Family Pairwise Similarity\n")
+        for tool_a, tool_b in TOOL_PAIRS:
+            pair_data = similarity_df[similarity_df['pair'] == f'{tool_a}_vs_{tool_b}']
+            report_lines.append(f"\n### {tool_a} vs {tool_b}\n")
+            report_lines.append("| Family | Address Jaccard | Node Jaccard | Edge Jaccard | Count |")
+            report_lines.append("|--------|----------------|--------------|--------------|-------|")
+            for fam in sorted(pair_data['family'].unique()):
+                fam_data = pair_data[pair_data['family'] == fam]
+                report_lines.append(
+                    f"| {fam} | {fam_data['address_jaccard'].mean():.3f} | "
+                    f"{fam_data['node_jaccard'].mean():.3f} | "
+                    f"{fam_data['edge_jaccard'].mean():.3f} | {len(fam_data)} |"
+                )
 
     if consistency_df is not None and not consistency_df.empty:
         report_lines.append("\n## Intra-tool Consistency (Repeated Runs)\n")
@@ -424,9 +642,14 @@ def main():
                         help='Path to batch_results.csv from batch_runner.py')
     parser.add_argument('--output', '-o', default='results/stability_report',
                         help='Output directory for report and plots')
+    parser.add_argument('--graph-type', '-g', default='fcg', choices=['fcg', 'cfg'],
+                        help='Graph type to analyze: fcg or cfg')
+    parser.add_argument('--manifest', '-m', default=None,
+                        help='Path to manifest file to filter binaries')
 
     args = parser.parse_args()
-    run_stability_analysis(args.processed, args.results_csv, args.output)
+    run_stability_analysis(args.processed, args.results_csv, args.output,
+                           args.graph_type, args.manifest)
 
 
 if __name__ == '__main__':
