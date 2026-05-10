@@ -1,6 +1,6 @@
+# -*- coding: utf-8 -*-
 # This script runs inside Ghidra's headless analyzer (Jython environment)
-# It extracts the Control Flow Graph (CFG) — basic blocks and branch edges.
-# Takes an output JSON path as an argument.
+# It extracts the Control Flow Graph (CFG) -- basic blocks and branch edges.
 
 import json
 import sys

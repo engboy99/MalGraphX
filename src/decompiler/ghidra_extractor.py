@@ -44,7 +44,26 @@ class GhidraExtractor:
             if not ghidra_env.get("JAVA_HOME"):
                 ghidra_env["JAVA_HOME"] = "/usr/lib/jvm/java-21-openjdk-amd64"
 
-            subprocess.run(cmd, env=ghidra_env, capture_output=True, text=True, check=True)
+            try:
+                proc = subprocess.Popen(
+                    cmd, env=ghidra_env, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                    text=True, preexec_fn=os.setsid  # Create new process group
+                )
+                try:
+                    stdout, stderr = proc.communicate(timeout=600)
+                    if proc.returncode != 0:
+                        print(f"[-] Ghidra extraction failed for {self.binary_path}.")
+                        return None
+                except subprocess.TimeoutExpired:
+                    # Kill the entire process group (shell + java children)
+                    import signal
+                    os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+                    proc.wait()
+                    print(f"[-] Ghidra extraction timed out (10 mins) for {self.binary_path}.")
+                    return None
+            except Exception as e:
+                print(f"[-] Ghidra headless execution error for {self.binary_path}: {e}")
+                return None
 
             if not os.path.exists(out_path):
                 print(f"[-] Ghidra did not produce the expected JSON output for {self.binary_path}.")
