@@ -129,17 +129,11 @@
 - [x] Run `batch_runner.py` with Radare2 → `data/processed/radare2_fcg_graphs/` (9,747 graphs)
 
 ### Experiment
-- [ ] Write `src/models/decompiler_impact_experiment.py`
-- [ ] Extract features from Angr graphs using `feature_pipeline.py`
-- [ ] Extract features from Ghidra graphs using `feature_pipeline.py`
-- [ ] Extract features from Radare2 graphs using `feature_pipeline.py`
-- [ ] Train best ML model on Angr features → record accuracy/F1
-- [ ] Train best ML model on Ghidra features → record accuracy/F1
-- [ ] Train best ML model on Radare2 features → record accuracy/F1
-- [ ] Generate decompiler impact comparison table
-- [ ] Generate bar chart comparing accuracy per decompiler
+- [x] Write `src/models/decompiler_impact_experiment.py`
+- [ ] Train ML on each tool's graphs (3×2 matrix)
+- [ ] Generate confusion matrices & ROC curves
 - [ ] Run statistical significance test (paired t-test or Wilcoxon)
-- [ ] Write O1 decompiler impact report with recommendation
+- [ ] Write O1+O3 decompiler impact report with recommendation
 
 ---
 
