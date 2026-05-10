@@ -19,67 +19,105 @@ class GhidraExtractor:
         if os.name == 'nt' and not self.analyze_headless.endswith('.bat'):
              self.analyze_headless += ".bat"
              
-        self.script_path = str((Path(__file__).parent.parent.parent / "scripts" / "ghidra_headless_script.py").resolve())
+        self.cg_script_path = str((Path(__file__).parent.parent.parent / "scripts" / "ghidra_headless_script.py").resolve())
+        self.cfg_script_path = str((Path(__file__).parent.parent.parent / "scripts" / "ghidra_headless_cfg.py").resolve())
+        # Keep backward compat
+        self.script_path = self.cg_script_path
 
-    def extract_cg(self):
-        """Extracts the Call Graph using Ghidra Headless."""
-        # Create a temporary directory for the Ghidra project and output JSON
+    def _run_headless(self, script_path, output_json):
+        """Run Ghidra headless with a given script and return the output JSON path."""
         with tempfile.TemporaryDirectory() as temp_dir:
             project_dir = os.path.join(temp_dir, "ghidra_proj")
             os.makedirs(project_dir, exist_ok=True)
-            output_json = os.path.join(temp_dir, "output.json")
-            
-            # Build the headless command
+            out_path = os.path.join(temp_dir, "output.json")
+
             cmd = [
                 self.analyze_headless,
                 project_dir,
                 "TempProject",
                 "-import", self.binary_path,
-                "-postScript", self.script_path, output_json,
-                "-deleteProject" # Clean up after
+                "-postScript", script_path, out_path,
+                "-deleteProject"
             ]
-            
-            # Build environment with JAVA_HOME
+
             ghidra_env = os.environ.copy()
             if not ghidra_env.get("JAVA_HOME"):
                 ghidra_env["JAVA_HOME"] = "/usr/lib/jvm/java-21-openjdk-amd64"
-                
-            try:
-                # Run Ghidra headless (can take a minute depending on the binary)
-                subprocess.run(cmd, env=ghidra_env, capture_output=True, text=True, check=True)
-                
-                # Parse the output JSON
-                if not os.path.exists(output_json):
-                    print(f"[-] Ghidra did not produce the expected JSON output for {self.binary_path}.")
-                    return None
-                    
-                with open(output_json, 'r') as f:
-                    cg_data = json.load(f)
-                    
-                nx_graph = nx.DiGraph()
-                for func in cg_data:
-                    src_name = func.get('name')
-                    nx_graph.add_node(src_name)
-                    
-                    if 'imports' in func:
-                        for dst_name in func['imports']:
-                            nx_graph.add_edge(src_name, dst_name)
-                            
-                return nx_graph
-                
-            except subprocess.CalledProcessError as e:
-                print(f"[-] Ghidra extraction failed for {self.binary_path}.")
-                print("STDOUT:", e.stdout)
-                print("STDERR:", e.stderr)
+
+            subprocess.run(cmd, env=ghidra_env, capture_output=True, text=True, check=True)
+
+            if not os.path.exists(out_path):
+                print(f"[-] Ghidra did not produce the expected JSON output for {self.binary_path}.")
                 return None
-            except Exception as e:
-                print(f"[-] Error: {e}")
+
+            with open(out_path, 'r') as f:
+                return json.load(f)
+
+    def extract_cg(self):
+        """Extracts the Function Call Graph (FCG) using Ghidra Headless."""
+        try:
+            cg_data = self._run_headless(self.cg_script_path, "output.json")
+            if cg_data is None:
                 return None
+
+            nx_graph = nx.DiGraph()
+            for func in cg_data:
+                src_name = func.get('name')
+                nx_graph.add_node(src_name)
+
+                if 'imports' in func:
+                    for dst_name in func['imports']:
+                        nx_graph.add_edge(src_name, dst_name)
+
+            return nx_graph
+
+        except subprocess.CalledProcessError as e:
+            print(f"[-] Ghidra CG extraction failed for {self.binary_path}.")
+            print("STDOUT:", e.stdout)
+            print("STDERR:", e.stderr)
+            return None
+        except Exception as e:
+            print(f"[-] Error: {e}")
+            return None
+
+    def extract_cfg(self):
+        """Extracts the Basic Block Control Flow Graph (CFG) using Ghidra Headless."""
+        try:
+            cfg_data = self._run_headless(self.cfg_script_path, "output.json")
+            if cfg_data is None:
+                return None
+
+            nx_graph = nx.DiGraph()
+
+            # Add basic block nodes
+            for node in cfg_data.get('nodes', []):
+                nx_graph.add_node(node['addr'], size=node['size'], function=node['function'])
+
+            # Add control flow edges
+            for edge in cfg_data.get('edges', []):
+                nx_graph.add_edge(edge['src'], edge['dst'], flow_type=edge['type'])
+
+            return nx_graph
+
+        except subprocess.CalledProcessError as e:
+            print(f"[-] Ghidra CFG extraction failed for {self.binary_path}.")
+            print("STDOUT:", e.stdout)
+            print("STDERR:", e.stderr)
+            return None
+        except Exception as e:
+            print(f"[-] Error: {e}")
+            return None
 
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 1:
+        mode = sys.argv[2] if len(sys.argv) > 2 else 'cg'
         extractor = GhidraExtractor(sys.argv[1])
-        graph = extractor.extract_cg()
+        if mode == 'cfg':
+            graph = extractor.extract_cfg()
+            label = "CFG"
+        else:
+            graph = extractor.extract_cg()
+            label = "Call Graph"
         if graph:
-            print(f"[+] Ghidra extracted Call Graph with {graph.number_of_nodes()} nodes and {graph.number_of_edges()} edges.")
+            print(f"[+] Ghidra extracted {label} with {graph.number_of_nodes()} nodes and {graph.number_of_edges()} edges.")

@@ -42,10 +42,76 @@ class Radare2Extractor:
             print(f"[-] Radare2 extraction failed for {self.binary_path}: {e}")
             return None
 
+    def extract_cfg(self):
+        """Extracts the Basic Block Control Flow Graph (CFG) using Radare2.
+
+        Uses `aflj` to list all functions, then `afbj @addr` for each
+        function to get basic blocks with jump/fail branch targets.
+        """
+        try:
+            r2 = r2pipe.open(self.binary_path, flags=['-2'])
+            r2.cmd('aaa')  # Analyze all
+
+            # Get list of all functions
+            funcs_json = r2.cmd('aflj')
+            if not funcs_json:
+                print(f"[-] Radare2 returned empty function list for {self.binary_path}")
+                r2.quit()
+                return None
+
+            funcs = json.loads(funcs_json)
+            nx_graph = nx.DiGraph()
+
+            for func in funcs:
+                func_addr = func.get('offset')
+                func_name = func.get('name', hex(func_addr))
+
+                # Get basic blocks for this function
+                bb_json = r2.cmd(f'afbj @{func_addr}')
+                if not bb_json:
+                    continue
+
+                try:
+                    blocks = json.loads(bb_json)
+                except json.JSONDecodeError:
+                    continue
+
+                for block in blocks:
+                    block_addr = block.get('addr')
+                    block_size = block.get('size', 0)
+
+                    nx_graph.add_node(
+                        block_addr,
+                        size=block_size,
+                        function=func_name
+                    )
+
+                    # 'jump' = branch target (taken / unconditional)
+                    if 'jump' in block and block['jump'] != 0:
+                        nx_graph.add_edge(block_addr, block['jump'], flow_type='jump')
+
+                    # 'fail' = fall-through target (branch not taken)
+                    if 'fail' in block and block['fail'] != 0:
+                        nx_graph.add_edge(block_addr, block['fail'], flow_type='fail')
+
+            r2.quit()
+            return nx_graph
+
+        except Exception as e:
+            print(f"[-] Radare2 CFG extraction failed for {self.binary_path}: {e}")
+            return None
+
 if __name__ == "__main__":
     import sys
     if len(sys.argv) > 1:
+        mode = sys.argv[2] if len(sys.argv) > 2 else 'cg'
         extractor = Radare2Extractor(sys.argv[1])
-        graph = extractor.extract_cg()
+        if mode == 'cfg':
+            graph = extractor.extract_cfg()
+            label = "CFG"
+        else:
+            graph = extractor.extract_cg()
+            label = "Call Graph"
         if graph:
-            print(f"[+] Radare2 extracted Call Graph with {graph.number_of_nodes()} nodes and {graph.number_of_edges()} edges.")
+            print(f"[+] Radare2 extracted {label} with {graph.number_of_nodes()} nodes and {graph.number_of_edges()} edges.")
+
