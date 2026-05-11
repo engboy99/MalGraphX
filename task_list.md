@@ -16,7 +16,7 @@
 - [x] Download MalNet-Tiny dataset
 - [x] 🔴 **Extracted local dataset** (`Dataset.rar`) for Phase 4 experiments
 - [x] Download Microsoft BIG 2015 from Kaggle (Replaced by local dataset)
-- [ ] Set up SSH access to GPU server and configure tmux
+- [x] Set up SSH access to GPU server and configure tmux
 - [x] Verify all 3 decompilers work on a test binary
 
 ---
@@ -36,11 +36,9 @@
 - [x] Generate balanced manifest (1,975 binaries: 976 Benign + 999 Malware)
 - [x] Run pilot batch decompilation on 100 binaries (all 3 tools)
 - [x] Run FCG batch: Angr (9,698), Ghidra (1,975), Radare2 (9,747)
-- [x] Run CFG batch: Angr (1,926), Radare2 (1,973)
-- [x] 🔄 Run CFG batch: Ghidra (~1,541/1,975 — in progress)
+- [ ] Run CFG batch: Angr (1,926), Radare2 (1,973)
+- [ ] 🔄 Run CFG batch: Ghidra (~1,541/1,975 — in progress)
 - [x] Log failures, timeouts, and error rates → `batch_results_fcg.csv`
-- [x] Fix Radare2 bug: `func.get('offset')` → `func.get('addr')`
-- [x] Fix Ghidra bug: Jython encoding error (em dash in comment)
 - [x] Fix Ghidra timeout: use `os.setsid` + `os.killpg` to kill child Java processes
 
 ### Consistency Runs (Intra-tool stability) — Level 0
@@ -54,14 +52,14 @@
 ### Stability Analysis (4-Level Framework)
 - [x] Write `src/decompiler/stability_analysis.py`
 - [ ] **Level 0:** Intra-tool determinism test (above consistency runs)
-- [x] **Level 1:** Failure rate, mean/median extraction time per tool
-- [x] **Level 2a:** Degree distribution — Wasserstein/EMD + KS-test
-- [x] **Level 2a:** Address-normalized Jaccard (cross-tool function overlap)
-- [x] **Level 2b:** Spectral distance (Laplacian eigenvalue comparison) — 🔄 running
-- [x] **Level 2c:** Motif frequency cosine similarity — 🔄 running
-- [x] **Level 2d:** Feature CV across tools (`feature_stability.py`) — 🔄 running
-- [x] Generate box plots, heatmaps, failure rate charts, per-family breakdown
-- [x] Generate FCG stability report → `results/stability_report_fcg/`
+- [ ] **Level 1:** Failure rate, mean/median extraction time per tool
+- [ ] **Level 2a:** Degree distribution — Wasserstein/EMD + KS-test
+- [ ] **Level 2a:** Address-normalized Jaccard (cross-tool function overlap)
+- [ ] **Level 2b:** Spectral distance (Laplacian eigenvalue comparison) — 🔄 running
+- [ ] **Level 2c:** Motif frequency cosine similarity — 🔄 running
+- [ ] **Level 2d:** Feature CV across tools (`feature_stability.py`) — 🔄 running
+- [ ] Generate box plots, heatmaps, failure rate charts, per-family breakdown
+- [ ] Generate FCG stability report → `results/stability_report_fcg/`
 - [ ] **Generate CFG stability sub-report** using Phase 4c CFG data → `results/stability_report_cfg/`
 - [ ] Run intra-tool determinism test
 - [ ] **Level 3:** Downstream classification impact (Phase 4b)
@@ -83,11 +81,11 @@
   - [x] Heat Kernel Signature (HKS)
   - [x] Wave Kernel Signature (WKS)
 - [x] Write `src/features/feature_pipeline.py`
-- [x] Extract features from MalNet-Tiny graphs
-- [x] Run feature importance analysis (correlation, mutual info)
-- [x] Generate feature correlation heatmap
-- [x] Generate feature distribution plots per malware family
-- [x] Write O2 feature importance report
+- [ ] Extract features from MalNet-Tiny graphs
+- [ ] Run feature importance analysis (correlation, mutual info)
+- [ ] Generate feature correlation heatmap
+- [ ] Generate feature distribution plots per malware family
+- [ ] Write O2 feature importance report
 
 ### Feature Ablation — RQ2 Sub-Experiment
 > Directly answers which features "most effectively" discriminate (RQ2).
@@ -103,11 +101,11 @@
 
 ### Track A: Traditional ML (Baselines)
 - [x] Write `src/models/baseline_classifiers.py`
-- [x] Train Random Forest classifier — **83.50% accuracy**
-- [x] Train SVM classifier — **73.24% accuracy**
-- [x] Train XGBoost classifier — **83.54% accuracy**
-- [x] Run 5-fold cross-validation for all baselines
-- [x] Record accuracy, precision, recall, F1 per model → saved to `results/classification_report/baseline_results.csv`
+- [ ] Train Random Forest classifier — **83.50% accuracy**
+- [ ] Train SVM classifier — **73.24% accuracy**
+- [ ] Train XGBoost classifier — **83.54% accuracy**
+- [ ] Run 5-fold cross-validation for all baselines
+- [ ] Record accuracy, precision, recall, F1 per model → saved to `results/classification_report/baseline_results.csv`
 
 ### Track B: Graph Neural Networks
 - [x] Write `src/models/gnn_models.py` (GIN + GCN)

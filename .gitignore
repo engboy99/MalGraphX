@@ -28,9 +28,6 @@ data/
 *.pkl
 checkpoints/
 
-# Results (large generated files)
-results/
-
 # IDE
 .vscode/
 .idea/
