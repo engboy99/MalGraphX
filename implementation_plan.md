@@ -14,6 +14,9 @@ Build a complete research pipeline that: (1) evaluates decompiler stability acro
 > [!NOTE]
 > **Dataset:** ✅ Using a local PE malware dataset (`Dataset.rar`, 9,937 binaries, 6 classes) instead of BODMAS/BIG2015. Already extracted to `data/raw/Dataset/`. MalNet-Tiny also available via PyTorch Geometric.
 
+> [!NOTE]
+> **Dataset Justification (for thesis):** The original proposal listed BODMAS, Microsoft BIG 2015, and MalNet as target datasets. The local PE dataset was substituted because: (1) it provides real Windows PE binaries required for decompiler evaluation (BODMAS raw binaries are not publicly redistributable), (2) it covers 6 well-defined classes suitable for multi-class classification, and (3) MalNet-Tiny is still used for GNN benchmarking, maintaining partial alignment with the proposal. This change should be explicitly justified in the thesis Methodology chapter.
+
 ---
 
 ## Open Questions
@@ -296,7 +299,8 @@ def extract_cg_r2(binary_path):
 
 #### [UPDATED] `src/decompiler/stability_analysis.py`
 - Input: Graphs from all 3 tools for the same binary set (via manifest)
-- **3-Level Assessment Framework:**
+- **4-Level Assessment Framework:**
+  - **Level 0 — Intra-Tool Consistency (Determinism):** Run each tool 3× on the same 100+ binaries; verify that the same tool produces identical graphs across runs. Report per-tool determinism rate (% of binaries with identical output). *This directly answers the "consistency" component of RQ1.*
   - **Level 1 — Operational:** Failure rate, mean/median extraction time per tool
   - **Level 2a — Degree Distribution:** Wasserstein/EMD distance + KS-test p-value
   - **Level 2a — Address Jaccard:** Normalizes `sub_XXXX`/`FUN_XXXX`/`fcn.XXXX` to hex addresses for cross-tool comparison
@@ -305,13 +309,20 @@ def extract_cg_r2(binary_path):
   - **Level 2d — Feature CV:** Coefficient of variation of 36 features across tools (`feature_stability.py`)
   - **Level 3 — Downstream Impact:** Classification accuracy per decompiler (Phase 4b)
 - Output: Markdown report + CSV tables + box plots + heatmaps + per-family breakdowns
-- Supports: `--graph-type fcg|cfg`, `--manifest`, `--results-csv`
+- Supports: `--graph-type fcg|cfg`, `--manifest`, `--results-csv`, `--runs N`
+
+> [!IMPORTANT]
+> **RQ1 Alignment:** The proposal defines O1 as evaluating "consistency in Control Flow Graph (CFG) generation." To fully address this:
+> 1. **Intra-tool consistency** (`--runs 3`) proves each tool is deterministic (prerequisite for any stability claim)
+> 2. **Inter-tool stability** (Levels 1–2) measures structural agreement across tools
+> 3. **Both FCG and CFG stability** must be reported — run stability metrics on CFG data from Phase 4c in addition to FCG data
+> 4. **Level 3** ties stability to practical downstream ML impact
 
 #### [UPDATED] `src/decompiler/batch_runner.py`
 - Process all binaries from manifest through decompilers
 - Save results to `data/processed/{tool}_{graph_type}_graphs/`
 - Log failures and timeouts to `batch_results.csv`
-- Supports: `--graph-type fcg|cfg`, `--manifest`, `--tools`
+- Supports: `--graph-type fcg|cfg`, `--manifest`, `--tools`, `--runs N` (for consistency testing)
 
 #### Running on GPU Server (via tmux)
 ```bash
@@ -322,12 +333,17 @@ tmux new -s decompile
 conda activate malware-analysis
 python src/decompiler/batch_runner.py --input data/raw/bodmas/ --output data/processed/ --workers 24
 
+# Run intra-tool consistency test (3 repeated runs on 100 binaries)
+python src/decompiler/batch_runner.py --manifest data/consistency_manifest.csv --tools angr ghidra radare2 --runs 3 --graph-type fcg
+
 # For GNN training
 python src/models/train.py
 ```
 
 **Expected Output for O1:**
+- **Intra-tool consistency report:** determinism rate per tool (expected: 100% for Ghidra/R2, possibly <100% for Angr due to symbolic execution heuristics)
 - FCG stability report with 6 label-invariant metrics (`results/stability_report_fcg/`)
+- **CFG stability sub-report** using Phase 4c CFG data (`results/stability_report_cfg/`)
 - Per-family breakdown showing stability variation across malware families
 - Feature stability report showing which of 36 features are tool-dependent vs stable
 - Recommendation of the "most stable" decompiler with evidence
@@ -366,10 +382,41 @@ Extract per-graph:
 - Output: `features.csv` with shape `(num_samples, num_features)`
 - Run feature importance analysis (correlation, mutual information)
 
+#### [NEW] Feature Ablation Experiment — RQ2 Sub-Experiment
+
+> [!IMPORTANT]
+> RQ2 asks which features "most effectively capture discriminative patterns." Feature importance ranking alone is insufficient — an ablation study provides direct evidence.
+
+**Methodology:**
+1. Train the best-performing baseline model (e.g., XGBoost) on three feature subsets:
+   - **Topological-only:** 10 structural features (degree, density, clustering, etc.)
+   - **Spectral-only:** ~26 spectral features (eigenvalues, HKS, WKS)
+   - **Combined:** All 36 features
+2. Use identical 5-fold stratified cross-validation for all three runs
+3. Compare accuracy/F1 across subsets → directly answers which feature category matters more
+4. Optionally repeat for CFG-derived features vs FCG-derived features
+
+```python
+# Ablation experiment sketch
+def run_feature_ablation(features_df, labels):
+    topo_cols = [c for c in features_df.columns if c.startswith('topo_')]
+    spec_cols = [c for c in features_df.columns if c.startswith('spec_')]
+    subsets = {
+        'Topological Only': features_df[topo_cols],
+        'Spectral Only': features_df[spec_cols],
+        'Combined (All)': features_df[topo_cols + spec_cols],
+    }
+    for name, X in subsets.items():
+        scores = train_baselines(X, labels)
+        print(f"{name}: Accuracy={scores['accuracy']:.3f}, F1={scores['f1']:.3f}")
+```
+
 **Expected Output for O2:**
 - Feature importance ranking (which features discriminate best)
 - Feature correlation heatmap
 - Feature distribution plots per malware family
+- **Feature ablation results table** (topological-only vs spectral-only vs combined)
+- **Cross-graph-type feature comparison** (do the same features discriminate differently on CFGs vs FCGs?)
 
 ---
 
@@ -452,6 +499,22 @@ class GINClassifier(torch.nn.Module):
 - Confusion matrices for each model
 - ROC curves
 - Statement on whether ≥85% accuracy is achieved
+
+#### Generalization Assessment — RQ3 Sub-Experiment
+
+> [!NOTE]
+> RQ3 specifically asks about "generalization to unseen variants." Standard cross-validation only tests in-distribution performance. To address this:
+
+**Approach 1 — Held-Out Family Test (Recommended):**
+- Train on 5 of the 6 classes, evaluate on the held-out class
+- Repeat for each class (leave-one-family-out cross-validation)
+- This tests whether the model can identify a malware family it has never seen
+- Expected outcome: performance will drop — document and discuss **why** and **by how much**
+
+**Approach 2 — Thesis Discussion (Minimum):**
+- If time is limited, explicitly define in the thesis what "generalization" means in this context: *generalizing to unseen samples from known families* (not to entirely new families)
+- Acknowledge temporal concept drift as a limitation (the dataset is a snapshot)
+- Cite relevant literature on concept drift in malware detection (e.g., Pendlebury et al., BODMAS paper)
 
 ---
 
@@ -548,7 +611,10 @@ def run_decompiler_impact_experiment():
 
 ### Phase 5: Explainability — O4 (Weeks 7–9, overlaps with Phase 4)
 
-**Goal:** Make the GNN's decisions interpretable.
+**Goal:** Make the GNN's decisions interpretable **and validate that explanations are meaningful** (answering RQ4).
+
+> [!IMPORTANT]
+> **RQ4 Alignment:** RQ4 asks for "convincing explanations" — this is a research question, not a feature request. Simply running GNNExplainer and producing visualizations is necessary but not sufficient. The plan must include a **validation methodology** to demonstrate that explanations are correct and useful.
 
 #### [NEW] `src/explainability/gnn_explainer.py`
 ```python
@@ -576,10 +642,48 @@ def explain_prediction(model, data):
 - Visualize as heatmaps overlaid on graph structures
 - Fallback approach if GNNExplainer results are noisy
 
+#### [NEW] Explainability Validation Methodology — RQ4
+
+To provide **research-quality evidence** that explanations are "convincing" (per RQ4), apply three validation strategies:
+
+**1. Qualitative Validation (Case Studies) — Minimum Required:**
+- Select 5–10 representative samples (1–2 per malware family)
+- For each, document the known malware behavior from literature or manual reverse engineering (e.g., "Zbot typically hooks browser APIs and exfiltrates credentials")
+- Run GNNExplainer → identify the highlighted subgraph
+- Check: do the highlighted functions/nodes align with the known behavior?
+- Report as a table: `| Sample | Family | Known Behavior | Highlighted Subgraph | Alignment? |`
+
+**2. Explanation Fidelity Test (Quantitative) — Strongly Recommended:**
+```python
+def compute_fidelity(model, data, explanation):
+    # Original prediction confidence
+    orig_pred = model(data.x, data.edge_index, data.batch).softmax(dim=-1)
+    orig_conf = orig_pred.max().item()
+
+    # Mask out the "important" subgraph identified by explainer
+    masked_edge_index = data.edge_index[:, explanation.edge_mask < 0.5]
+    masked_pred = model(data.x, masked_edge_index, data.batch).softmax(dim=-1)
+    masked_conf = masked_pred.max().item()
+
+    # Fidelity = confidence drop when important subgraph is removed
+    fidelity = orig_conf - masked_conf
+    return fidelity  # Higher = explanation is more faithful
+```
+- Report mean fidelity per family and overall
+- A high fidelity score means the explainer correctly identified the decision-critical subgraph
+
+**3. Explanation Stability Test (Optional):**
+- Run GNNExplainer 5× on the same sample with different random seeds
+- Measure overlap (Jaccard) of highlighted node sets across runs
+- High overlap = stable explanations; low overlap = noisy/unreliable explanations
+
 **Expected Output for O4:**
 - Per-family subgraph visualizations with highlighted important nodes/edges
 - Catalog of discovered structural motifs
 - Comparison with known patterns from literature (e.g., ransomware "star" topology)
+- **Case study validation table** (5–10 samples with alignment assessment)
+- **Fidelity scores** (mean ± std per family)
+- **Conclusion on RQ4:** Are the explanations convincing? What are their limitations?
 
 ---
 
@@ -679,12 +783,12 @@ O1 (Decompiler Stability) → O2 (Feature Extraction) → O3 (Classification) �
 |:---:|-------|:-----:|-----------|:---------:|
 | 1 ✅ | Apr 28 – May 4 | **Setup** | ~~Setup env, install Angr/Ghidra/R2, create repo, download MalNet-Tiny~~ | ✅ Environment ready |
 | 2 ✅ | May 5 – 11 | **O1** | ~~Write & test extractors. Set up GPU server environment~~ | ✅ All 3 extractors verified. Dataset (9,937 binaries) extracted |
-| 3 | May 12 – 18 | **O1** | Run batch decompilation (all 3 tools × 9,937 binaries) via tmux. Write stability_analysis.py | Batch decompilation complete |
-| 4 | May 19 – 25 | **O1 + O2** | Compute stability metrics, generate O1 report. Write topological + spectral feature extractors | **O1 stability report DONE** |
-| 5 | May 26 – Jun 1 | **O2 + O3** | Extract features from dataset. Train RF/SVM/XGBoost baselines | **O2 COMPLETE** — feature importance |
+| 3 | May 12 – 18 | **O1** | Run batch decompilation (all 3 tools × 9,937 binaries) via tmux. Write stability_analysis.py. **Run intra-tool consistency test** (`--runs 3` on 100 binaries) | Batch decompilation + consistency test complete |
+| 4 | May 19 – 25 | **O1 + O2** | Compute stability metrics (FCG + CFG), generate O1 report incl. consistency results. Write topological + spectral feature extractors | **O1 stability report DONE** (incl. determinism + CFG sub-report) |
+| 5 | May 26 – Jun 1 | **O2 + O3** | Extract features from dataset. Train RF/SVM/XGBoost baselines. **Run feature ablation** (topo-only vs spectral-only vs combined) | **O2 COMPLETE** — feature importance + ablation |
 | 6 | Jun 2 – 8 | **O3** | Implement GIN + GCN models. Start GNN training on RTX 5090 | GNN training started |
-| 7 | Jun 9 – 15 | **O3 + O1** | Hyperparameter tuning. **Run decompiler impact experiment** (train same model on Angr/Ghidra/R2 FCGs separately). Evaluate all models | **O3 COMPLETE** + **O1 impact results** |
-| 8 | Jun 16 – 22 | **RQ2 + O4** | **Run CFG vs FCG experiment** (Phase 4c) using winning decompiler. Run GNNExplainer on best model, visualize per-family important subgraphs | **RQ2 ANSWERED** + **O4 COMPLETE** |
+| 7 | Jun 9 – 15 | **O3 + O1** | Hyperparameter tuning. **Run decompiler impact experiment** (train same model on Angr/Ghidra/R2 FCGs separately). Evaluate all models. Optional: held-out family generalization test | **O3 COMPLETE** + **O1 impact results** |
+| 8 | Jun 16 – 22 | **RQ2 + O4** | **Run CFG vs FCG experiment** (Phase 4c). Run GNNExplainer + **fidelity test** + **5–10 case study validations**. Visualize per-family subgraphs | **RQ2 ANSWERED** + **O4 COMPLETE** (with validation) |
 | 9 | Jun 23 – 29 | **O5** | Build minimal web prototype (FastAPI + simple frontend) or Jupyter dashboard | **O5 COMPLETE** — working demo |
 | 10 | Jun 30 – Jul 6 | **Thesis** | Write results, discussion, conclusion chapters. Generate all figures and tables | Draft complete |
 | 11 | Jul 7 – 13 | **Thesis** | Review, revise, format. Record demo video. Prepare defense slides | Thesis submitted |

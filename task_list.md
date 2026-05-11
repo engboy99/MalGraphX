@@ -43,13 +43,17 @@
 - [x] Fix Ghidra bug: Jython encoding error (em dash in comment)
 - [x] Fix Ghidra timeout: use `os.setsid` + `os.killpg` to kill child Java processes
 
-### Consistency Runs (Intra-tool stability)
-- [ ] Run batch with `--runs 3` on 200 binaries to check tool self-consistency
+### Consistency Runs (Intra-tool stability) — Level 0
+> Directly answers the "consistency" component of RQ1.
+- [ ] Create `data/consistency_manifest.csv` (100+ binaries, balanced across families)
+- [ ] Run batch with `--runs 3` on 100 binaries to check tool self-consistency
 - [ ] Verify each tool produces identical graphs across repeated runs
 - [ ] Document any non-deterministic behavior per tool
+- [ ] Report per-tool determinism rate (% identical across runs)
 
-### Stability Analysis (3-Level Framework)
+### Stability Analysis (4-Level Framework)
 - [x] Write `src/decompiler/stability_analysis.py`
+- [ ] **Level 0:** Intra-tool determinism test (above consistency runs)
 - [x] **Level 1:** Failure rate, mean/median extraction time per tool
 - [x] **Level 2a:** Degree distribution — Wasserstein/EMD + KS-test
 - [x] **Level 2a:** Address-normalized Jaccard (cross-tool function overlap)
@@ -58,6 +62,7 @@
 - [x] **Level 2d:** Feature CV across tools (`feature_stability.py`) — 🔄 running
 - [x] Generate box plots, heatmaps, failure rate charts, per-family breakdown
 - [x] Generate FCG stability report → `results/stability_report_fcg/`
+- [ ] **Generate CFG stability sub-report** using Phase 4c CFG data → `results/stability_report_cfg/`
 - [ ] Run intra-tool determinism test
 - [ ] **Level 3:** Downstream classification impact (Phase 4b)
 
@@ -83,6 +88,14 @@
 - [x] Generate feature correlation heatmap
 - [x] Generate feature distribution plots per malware family
 - [x] Write O2 feature importance report
+
+### Feature Ablation — RQ2 Sub-Experiment
+> Directly answers which features "most effectively" discriminate (RQ2).
+- [ ] Run feature ablation: train XGBoost on **topological-only** features → record accuracy/F1
+- [ ] Run feature ablation: train XGBoost on **spectral-only** features → record accuracy/F1
+- [ ] Run feature ablation: train XGBoost on **combined** features → record accuracy/F1
+- [ ] Generate ablation comparison table
+- [ ] (Optional) Repeat ablation for CFG-derived vs FCG-derived features
 
 ---
 
@@ -115,6 +128,12 @@
 - [ ] Create model comparison table (RF vs SVM vs XGB vs GCN vs GIN)
 - [ ] Verify ≥85% accuracy achieved
 - [ ] Run Wilcoxon signed-rank test (GNN vs baselines)
+
+### Generalization Assessment — RQ3
+> Addresses "generalization to unseen variants" from RQ3.
+- [ ] (Recommended) Run held-out family test: train on 5 families, test on 6th (repeat for each)
+- [ ] (Minimum) Write thesis discussion paragraph defining "generalization" in this context
+- [ ] Acknowledge concept drift as a limitation in thesis
 
 ---
 
@@ -172,6 +191,17 @@
 - [ ] Generate per-family subgraph visualizations
 - [ ] Compare discovered patterns with literature (e.g., ransomware "star")
 - [ ] Write O4 pattern catalog
+
+### Explainability Validation — RQ4
+> Provides research-quality evidence that explanations are "convincing" (RQ4).
+- [ ] Select 5–10 case study samples (1–2 per family with known behavior from literature)
+- [ ] Document known malware behavior for each case study sample
+- [ ] Run GNNExplainer on case studies → assess alignment with known behavior
+- [ ] Generate case study validation table (`Sample | Family | Known Behavior | Highlighted Subgraph | Alignment?`)
+- [ ] Implement `compute_fidelity()` — measure confidence drop when important subgraph is masked
+- [ ] Report mean fidelity ± std per family
+- [ ] (Optional) Run explanation stability test: GNNExplainer 5× with different seeds, measure Jaccard overlap
+- [ ] Write RQ4 conclusion: Are explanations convincing? What are their limitations?
 
 ---
 
