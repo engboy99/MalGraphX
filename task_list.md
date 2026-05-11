@@ -16,7 +16,7 @@
 - [x] Download MalNet-Tiny dataset
 - [x] 🔴 **Extracted local dataset** (`Dataset.rar`) for Phase 4 experiments
 - [x] Download Microsoft BIG 2015 from Kaggle (Replaced by local dataset)
-- [ ] Set up SSH access to GPU server and configure tmux
+- [x] Set up SSH access to GPU server and configure tmux
 - [x] Verify all 3 decompilers work on a test binary
 
 ---
