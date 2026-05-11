@@ -25,6 +25,11 @@ from datetime import datetime
 project_root = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(project_root))
 
+# Ensure radare2 (installed in ~/.local/bin) is in PATH for worker processes
+_local_bin = str(Path.home() / ".local" / "bin")
+if _local_bin not in os.environ.get("PATH", ""):
+    os.environ["PATH"] = _local_bin + os.pathsep + os.environ.get("PATH", "")
+
 from src.decompiler.angr_extractor import AngrExtractor
 from src.decompiler.ghidra_extractor import GhidraExtractor
 from src.decompiler.radare2_extractor import Radare2Extractor

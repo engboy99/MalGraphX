@@ -42,7 +42,7 @@ class GhidraExtractor:
 
             ghidra_env = os.environ.copy()
             if not ghidra_env.get("JAVA_HOME"):
-                ghidra_env["JAVA_HOME"] = "/usr/lib/jvm/java-21-openjdk-amd64"
+                ghidra_env["JAVA_HOME"] = "/home/binary_files/tools/jdk-21.0.2"
 
             try:
                 proc = subprocess.Popen(

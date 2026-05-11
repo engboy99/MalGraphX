@@ -63,7 +63,7 @@ class Radare2Extractor:
             nx_graph = nx.DiGraph()
 
             for func in funcs:
-                func_addr = func.get('addr')
+                func_addr = func.get('offset', func.get('addr'))
                 if func_addr is None:
                     continue
                 
