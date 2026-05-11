@@ -2,9 +2,10 @@ import os
 import argparse
 import torch
 import torch.nn.functional as F
+import json
 from torch_geometric.loader import DataLoader
-from torch_geometric.datasets import MalNetTiny
 from gnn_models import GCN, GIN
+from malware_graph_dataset import get_train_val_test_loaders
 
 def train(model, loader, optimizer, device):
     model.train()
@@ -48,25 +49,26 @@ def main():
     parser.add_argument('--batch_size', type=int, default=64)
     parser.add_argument('--lr', type=float, default=0.01)
     parser.add_argument('--patience', type=int, default=20)
+    parser.add_argument('--tool', type=str, required=True, choices=['angr', 'ghidra', 'radare2'])
+    parser.add_argument('--graph-type', type=str, default='fcg', choices=['fcg', 'cfg'])
+    parser.add_argument('--processed-dir', type=str, default='data/processed')
+    parser.add_argument('--manifest', type=str, default='data/processed/balanced_manifest.txt')
+    parser.add_argument('--output-json', type=str, default='results/classification_report/gnn_results.json')
     args = parser.parse_args()
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print(f"Using device: {device}")
 
-    print("Loading MalNet-Tiny dataset...")
-    dataset = MalNetTiny(root='data/MalNetTiny')
-    dataset = dataset.shuffle()
-    
-    n = len(dataset)
-    train_dataset = dataset[:int(0.8*n)]
-    val_dataset = dataset[int(0.8*n):int(0.9*n)]
-    test_dataset = dataset[int(0.9*n):]
+    print(f"Loading {args.tool} {args.graph_type} dataset...")
+    train_loader, val_loader, test_loader, dataset = get_train_val_test_loaders(
+        processed_dir=args.processed_dir,
+        tool=args.tool,
+        graph_type=args.graph_type,
+        manifest_path=args.manifest,
+        batch_size=args.batch_size
+    )
 
-    train_loader = DataLoader(train_dataset, batch_size=args.batch_size, shuffle=True)
-    val_loader = DataLoader(val_dataset, batch_size=args.batch_size, shuffle=False)
-    test_loader = DataLoader(test_dataset, batch_size=args.batch_size, shuffle=False)
-
-    num_features = dataset.num_features if dataset.num_features > 0 else 1
+    num_features = dataset.num_node_features
     num_classes = dataset.num_classes
 
     if args.model == 'GCN':
@@ -79,7 +81,7 @@ def main():
     best_val_loss = float('inf')
     patience_counter = 0
     os.makedirs('models/checkpoints', exist_ok=True)
-    save_path = f'models/checkpoints/best_{args.model.lower()}.pt'
+    save_path = f'models/checkpoints/best_{args.model.lower()}_{args.tool}_{args.graph_type}.pt'
 
     print(f"Starting training {args.model} for {args.epochs} epochs...")
     for epoch in range(1, args.epochs + 1):
@@ -102,7 +104,42 @@ def main():
     if os.path.exists(save_path):
         model.load_state_dict(torch.load(save_path))
     test_loss, test_acc = test(model, test_loader, device)
-    print(f"\nFinal Test Acc for {args.model}: {test_acc:.4f}")
+    print(f"\nFinal Test Acc for {args.model} on {args.tool} {args.graph_type}: {test_acc:.4f}")
+
+    # Save results to JSON for the matrix compilation
+    os.makedirs(os.path.dirname(args.output_json), exist_ok=True)
+    result = {
+        'model': args.model,
+        'tool': args.tool,
+        'graph_type': args.graph_type,
+        'test_accuracy': test_acc,
+        'best_val_loss': best_val_loss,
+        'epochs_trained': epoch
+    }
+    
+    # Append to existing results if file exists
+    all_results = []
+    if os.path.exists(args.output_json):
+        try:
+            with open(args.output_json, 'r') as f:
+                all_results = json.load(f)
+        except json.JSONDecodeError:
+            pass
+            
+    # Update existing entry or append new one
+    updated = False
+    for i, r in enumerate(all_results):
+        if r['model'] == args.model and r['tool'] == args.tool and r['graph_type'] == args.graph_type:
+            all_results[i] = result
+            updated = True
+            break
+            
+    if not updated:
+        all_results.append(result)
+        
+    with open(args.output_json, 'w') as f:
+        json.dump(all_results, f, indent=2)
+    print(f"Results saved to {args.output_json}")
 
 if __name__ == '__main__':
     main()
