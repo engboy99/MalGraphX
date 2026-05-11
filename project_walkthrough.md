@@ -75,15 +75,19 @@ We prepared the development environment with all necessary tools and downloaded 
 
 ### Tools Installed
 
-| Tool | Purpose | How We Use It |
-|------|---------|---------------|
-| **WSL + Ubuntu** | Linux environment on Windows | Run Linux-only tools like Angr and Radare2 |
-| **Miniconda** | Python environment manager | Isolate project dependencies in `malware-analysis` env |
-| **Angr** | Binary analysis framework | Extract call graphs from binaries programmatically |
-| **Ghidra** | NSA's reverse engineering tool | Extract call graphs via headless (no-GUI) mode |
-| **Radare2** | Reverse engineering toolkit | Extract call graphs via `r2pipe` Python interface |
-| **PyTorch** | Deep learning framework | Train Graph Neural Networks |
-| **NetworkX** | Graph library | Store and manipulate call graphs |
+| Tool | Version | Purpose | How We Use It |
+|------|---------|---------|---------------|
+| **Ubuntu VM (GPU Server)** | Ubuntu 25.10 | Primary dev environment | RTX 5090 GPU, no sudo access |
+| **Miniconda** | — | Python environment manager | `malware-analysis` env (Python 3.10) |
+| **Angr** | 9.x | Binary analysis framework | Extract FCG + CFG programmatically |
+| **Ghidra** | 11.3.1 | NSA's reverse engineering tool | Extract FCG + CFG via headless mode. Requires JDK 21 |
+| **Radare2** | 5.9.8 | Reverse engineering toolkit | Extract FCG + CFG via `r2pipe`. Built from source to `~/.local/bin` |
+| **Java** | OpenJDK 21.0.2 | JVM for Ghidra | Local install at `~/tools/jdk-21.0.2` (system only has JDK 17) |
+| **PyTorch** | 2.x | Deep learning framework | Train Graph Neural Networks |
+| **NetworkX** | 3.x | Graph library | Store and manipulate call graphs |
+
+> [!NOTE]
+> **No sudo access** on the GPU server. Radare2 was built from source (`git clone --branch 5.9.8`) and installed to `~/.local/bin`. Java 21 was downloaded as a tarball to `~/tools/jdk-21.0.2`.
 
 ### Dataset: MalNet-Tiny
 
@@ -204,6 +208,9 @@ cg_json = r2.cmd('agCj') # Get global call graph as JSON
 cg_data = json.loads(cg_json)
 ```
 
+> [!NOTE]
+> **Version compatibility fix:** Radare2 5.9.x uses `offset` instead of `addr` as the function address field in `aflj` JSON output. The CFG extractor uses `func.get('offset', func.get('addr'))` for backward compatibility.
+
 ### Batch Runner (`src/decompiler/batch_runner.py`)
 
 For running decompilation on hundreds or thousands of binaries, we built a **batch processing** script. It:
@@ -212,11 +219,14 @@ For running decompilation on hundreds or thousands of binaries, we built a **bat
 - Runs the chosen extractor on each binary **in parallel** using multiple workers
 - Supports `--skip-existing` to resume interrupted runs without reprocessing
 - Supports `--manifest` to ensure all experiments use the exact same binary list
+- Supports `--runs N` for intra-tool consistency testing (Level 0 determinism)
+- Automatically adds `~/.local/bin` to PATH so worker processes find locally-installed tools (radare2)
 - Saves each resulting graph as a `.pkl` (pickle) file
 - Logs all results (success/failure, node/edge counts, timing) to CSV
 
 **Key CLI flags:**
 ```bash
+# Full extraction run
 python src/decompiler/batch_runner.py \
     --input data/raw/Dataset \          # Input directory
     --tools ghidra \                    # Which decompiler(s)
@@ -224,6 +234,15 @@ python src/decompiler/batch_runner.py \
     --manifest data/processed/balanced_manifest.txt \  # Fixed binary list
     --workers 12 \                      # Parallel workers
     --skip-existing                     # Resume interrupted runs
+
+# Level 0 consistency run (3 repeated runs per binary)
+python src/decompiler/batch_runner.py \
+    --manifest data/consistency_manifest.csv \
+    --output data/processed/consistency_cfg \
+    --tools angr ghidra radare2 \
+    --graph-type cfg \
+    --workers 2 \
+    --runs 3
 ```
 
 ### CFG vs FCG — Two Graph Types
@@ -606,14 +625,13 @@ malware-static-analysis/
 
 ## 8. What's Left To Do
 
-### In Progress
+### In Progress (Updated May 11, 2026)
 
 | Task | Status | ETA |
 |------|--------|-----|
-| Ghidra CFG extraction | 🔄 ~1,541/1,975 done | ~2 hours |
-| Stability Level 2b: Spectral distance | 🔄 Running | ~30 min |
-| Stability Level 2c: Motif cosine similarity | 🔄 Running | ~30 min |
-| Stability Level 2d: Feature CV across tools | 🔄 Running | ~30 min |
+| Full CFG extraction (all 3 tools × 1,975 binaries) | 🔄 Running (4 workers) | ~3-4 hours |
+| Level 0 FCG consistency (300 binaries × 3 tools × 3 runs) | 🔄 Running (2 workers) | ~3-4 hours |
+| Level 0 CFG consistency (300 binaries × 3 tools × 3 runs) | 🔄 Running (2 workers) | ~4-5 hours |
 
 ### Immediate Next Steps
 
@@ -621,7 +639,7 @@ malware-static-analysis/
 |------|-------|---------------|
 | Write `decompiler_impact_experiment.py` | Phase 4b | Trains ML on each tool's graphs |
 | Run 3×2 classification experiment | Phase 4b/4c | Same model × 6 graph datasets |
-| Run intra-tool determinism test | Phase 2 | `--runs 3 --limit 200` |
+| Analyze Level 0 consistency results | Phase 2 | Run `stability_analysis.py` on `consistency_fcg/` and `consistency_cfg/` |
 | Train GCN/GIN on MalNet-Tiny | Phase 4 | GPU server + tmux |
 
 ### The 3×2 Data Matrix (RQ1 + RQ2)
@@ -664,5 +682,5 @@ All 6 cells will use the **same 1K+1K manifest** for a fair comparison, producin
 6. **Trained 3 baseline ML models** achieving up to **83.5% accuracy** on 5-class malware classification
 7. **Built a 3-level stability framework** with 6 metrics: failure rate, extraction time, address Jaccard, Wasserstein EMD, spectral distance, motif cosine similarity, and feature CV
 8. **Key stability finding**: Ghidra and R2 agree on 63% of functions (Jaccard = 0.631), while Angr diverges (12-14%) due to symbolic execution
-9. **Fixed critical bugs** in Radare2 (`offset` → `addr`) and Ghidra (Jython encoding, process group timeout)
+9. **Fixed critical bugs** in Radare2 (`offset` vs `addr` field compatibility), Ghidra (`JAVA_HOME` pointing to JDK 21.0.2), and batch runner (PATH propagation to worker processes)
 10. **Designed a 3×2 experiment matrix** (3 decompilers × CFG+FCG) with manifest-based reproducibility

@@ -39,20 +39,29 @@ Build a complete research pipeline that: (1) evaluates decompiler stability acro
 > [!TIP]
 > Keep code **platform-agnostic** — use `pathlib.Path` instead of hardcoded `/` or `\` separators. **Use Conda** for environment management as it handles complex dependencies like Angr and PyTorch-CUDA much better than pip.
 
-### Current Environment Status (Verified May 9, 2026)
+### Current Environment Status (Verified May 11, 2026)
 
 | Tool | Version | Status | Location |
 |------|---------|--------|----------|
 | **Conda env** | `malware-analysis` (Python 3.10) | ✅ Active | `~/miniconda3/envs/malware-analysis` |
-| **Angr** | 9.x | ✅ Working | pip (conda env) |
+| **Angr** | 9.x | ✅ Working | pip (conda env). Unicorn support disabled (non-critical warning about `unicornlib.so`) |
 | **Ghidra** | 11.3.1 | ✅ Working | `~/tools/ghidra_11.3.1_PUBLIC` |
-| **Radare2** | 6.1.4 | ✅ Working | `~/.local/bin/radare2` |
-| **Java** | OpenJDK 21.0.10 | ✅ Installed | `/usr/lib/jvm/java-21-openjdk-amd64` |
+| **Radare2** | 5.9.8 | ✅ Working | `~/.local/bin/radare2` (built from source — no sudo for apt) |
+| **Java** | OpenJDK 21.0.2 | ✅ Installed | `~/tools/jdk-21.0.2` (local tarball — system only has JDK 17) |
+
+> [!WARNING]
+> **Environment Fixes Applied (May 11, 2026):**
+> 1. **Radare2** was not installed. Built v5.9.8 from source (`git clone --branch 5.9.8`) and installed to `~/.local/bin` via `sys/user.sh`.
+> 2. **Java 21** was missing. Ghidra 11.3.1 requires JDK 21, but only JDK 17 was system-installed. Downloaded OpenJDK 21.0.2 tarball to `~/tools/jdk-21.0.2`.
+> 3. **`ghidra_extractor.py`**: Updated `JAVA_HOME` fallback from `/usr/lib/jvm/java-21-openjdk-amd64` to `~/tools/jdk-21.0.2`.
+> 4. **`radare2_extractor.py`**: Fixed function address field — r2 5.9.x uses `offset` instead of `addr` in `aflj` JSON output. Changed to `func.get('offset', func.get('addr'))` for compatibility.
+> 5. **`batch_runner.py`**: Added `~/.local/bin` to `PATH` at module level so multiprocessing workers can find `r2`.
 
 ### GPU Server Notes
 - Use `tmux` sessions for: (1) batch decompilation jobs, (2) GNN training jobs to keep them running in the background.
 - Dataset already on disk — no `rsync` needed.
 - Run scripts natively — no SLURM queue required.
+- **No sudo access** — all tools must be installed to user-space (`~/.local/` or `~/tools/`).
 
 ---
 
