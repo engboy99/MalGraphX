@@ -10,10 +10,12 @@ Here is the step-by-step guide.
 
 ## Step 1: Connect to the Server
 
-Connect to the machine via SSH from your laptop.
+Connect to the machine via SSH over Tailscale from your laptop. Ensure your laptop is logged into the correct Tailscale account (e.g., `olivergraze1212@`) or that the machine has been shared with your account.
+
+**Hostname:** `blackbox-z790-eagle-ax`
 
 ```bash
-ssh username@server_ip_address
+ssh binary_files@100.94.100.63
 ```
 
 ## Step 2: Set up a Tmux Session
@@ -88,8 +90,8 @@ You can use `scp` or `rsync` from your laptop (WSL) to push your code and datase
 
 ```bash
 # Run this from your laptop's WSL terminal to sync files TO the server
-rsync -avz ~/malware-static-analysis/ username@server_ip_address:~/malware-static-analysis/
-rsync -avz ~/data/malnet_tiny/ username@server_ip_address:~/malware-static-analysis/data/malnet_tiny/
+rsync -avz ~/malware-static-analysis/ binary_files@100.94.100.63:~/malware-static-analysis/
+rsync -avz ~/data/malnet_tiny/ binary_files@100.94.100.63:~/malware-static-analysis/data/malnet_tiny/
 ```
 
 ---

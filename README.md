@@ -29,7 +29,6 @@ conda activate malware-analysis
 
 # 3. Install dependencies
 pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
-pip install angr
 pip install -r requirements.txt
 
 # 4. Download MalNet-Tiny dataset
