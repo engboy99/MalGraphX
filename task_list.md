@@ -49,16 +49,16 @@
 - [x] Create `data/consistency_manifest.csv` (100+ binaries, balanced across families)
 - [x] Run batch with `--runs 3` on consistency binaries (CFG + FCG)
 - [x] Consistency data generated → `data/processed/consistency_cfg/`, `data/processed/consistency_fcg/`
-- [ ] Verify each tool produces identical graphs across repeated runs
-- [ ] Document any non-deterministic behavior per tool
-- [ ] Report per-tool determinism rate (% identical across runs)
+- [x] Verify each tool produces identical graphs across repeated runs
+- [x] Document any non-deterministic behavior per tool
+- [x] Report per-tool determinism rate (% identical across runs)
 
 ### Stability Analysis (4-Level Framework)
 - [x] Write `src/decompiler/stability_analysis.py`
 - [x] **Level 0:** Intra-tool determinism test data generated
 - [x] **Generate CFG stability report** → `results/stability_report_cfg/stability_report.md`
 - [x] Generate stability plots (failure rate bar, node/edge box plots, Jaccard heatmap, extraction time)
-- [ ] **Generate FCG stability report** → `results/stability_report_fcg/`
+- [x] **Generate FCG stability report** → `results/stability_report_fcg/`
 - [ ] **Level 1:** Failure rate, mean/median extraction time per tool
 - [ ] **Level 2a:** Degree distribution — Wasserstein/EMD + KS-test
 - [ ] **Level 2a:** Address-normalized Jaccard (cross-tool function overlap)
