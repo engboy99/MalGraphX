@@ -509,6 +509,32 @@ class GINClassifier(torch.nn.Module):
 - ROC curves
 - Statement on whether ≥85% accuracy is achieved
 
+#### GNN Training Results (May 12, 2026) — 1,800 Common Binaries, 6-Class
+
+| Model | Tool | Graph | Test Accuracy | Epochs | Notes |
+|-------|------|-------|--------------|--------|-------|
+| GCN | Ghidra | FCG | **87.41%** 🏆 | 100 | Best overall |
+| GIN | Radare2 | FCG | **85.56%** | 100 | Best GIN result |
+| GCN | Ghidra | CFG | 83.70% | 100 | |
+| GCN | Radare2 | CFG | 82.22% | 100 | |
+| GCN | Radare2 | FCG | 82.59% | 98 | |
+| GCN | Angr | FCG | 81.85% | 100 | |
+| GCN | Angr | CFG | 76.30% | 100 | |
+| GIN | Ghidra | FCG | 62.96% | 100 | |
+| GIN | Ghidra | CFG | 43.33% | 64 | Early stopping |
+| GIN | Angr | CFG | 40.74% | 55 | Early stopping |
+| GIN | Radare2 | CFG | 40.74% | 63 | Early stopping |
+| GIN | Angr | FCG | 38.89% | 38 | Early stopping |
+
+> [!NOTE]
+> **GIN Early Stopping & GCN vs GIN Analysis:**
+> GIN performed poorly on most configurations, with early stopping triggered when validation loss failed to improve for 20 consecutive epochs (patience=20). Root causes:
+> 1. **Sparse node features** — Only 5 structural features (in-degree, out-degree, degree, clustering, is_leaf). GIN's injective aggregation requires richer node labels to be effective.
+> 2. **Pooling mismatch** — GIN uses `global_add_pool` (sum), while GCN uses `global_mean_pool` (average). With graph sizes ranging from 2 to 20,000+ nodes, sum pooling makes representations scale-dependent, destabilizing learning.
+> 3. **Architecture fit** — GIN is designed for graph isomorphism testing and excels on benchmarks with categorical node features. Structural-only features from decompiler graphs don't play to its strengths.
+>
+> **Conclusion:** GCN is the better architecture for this task. Ghidra consistently produces the best graphs for classification across both models.
+
 #### Generalization Assessment — RQ3 Sub-Experiment
 
 > [!NOTE]

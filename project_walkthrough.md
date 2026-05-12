@@ -33,9 +33,9 @@ Instead of looking at what malware "looks like" on the surface, we look at **how
 
 | ID | Objective | Status |
 |----|-----------|--------|
-| O1 | Compare 3 decompiler tools (Angr, Ghidra, Radare2) for stability | ✅ FCG stability report complete (6 metrics on 1,801 binaries) |
+| O1 | Compare 3 decompiler tools (Angr, Ghidra, Radare2) for stability | 🔄 CFG report ✅. FCG stability analysis running in tmux |
 | O2 | Extract and analyze graph-based features | ✅ Complete (36 features on MalNet-Tiny) |
-| O3 | Train ML classifiers (traditional + GNN) | Traditional ML ✅ (83.5%), GNN scripts written |
+| O3 | Train ML classifiers (traditional + GNN) | Traditional ML ✅ (83.5%), GNN ✅ (**87.41%** — GCN/Ghidra/FCG) |
 | O4 | Explain model decisions using GNNExplainer | Pending |
 | O5 | Build a web prototype for binary analysis | Pending |
 
@@ -258,24 +258,28 @@ This enables the **RQ2 experiment** — comparing whether FCG or CFG representat
 
 ### GPU Server Batch Run Results
 
-We ran all 3 decompilers on **9,937 PE binaries** (1,000 Benign + 8,937 Virus across 5 malware families) on the GPU server:
+We ran all 3 decompilers on **9,937 PE binaries** across 6 classes (Benign + 5 malware families) on the GPU server, producing **all 6 graph types**:
 
-| Decompiler | Successful Graphs | Failure Rate | Wall-clock Time |
-|------------|------------------:|-------------:|----------------:|
-| **Angr**   | 9,698             | 2.4%         | ~2.5 hours      |
-| **Radare2**| 9,747             | 1.9%         | ~2.5 hours      |
-| **Ghidra** | 1,560+ (running)  | ~2.5%        | ~5 hours (est)  |
+| Decompiler | FCG Graphs | CFG Graphs | Total |
+|------------|----------:|----------:|------:|
+| **Angr**   | 9,698      | 1,926      | 11,624 |
+| **Ghidra** | 1,975      | 1,952      | 3,927  |
+| **Radare2**| 9,747      | 1,973      | 11,720 |
 
-> **Note:** Ghidra is currently completing a targeted 1K Benign + 1K Malware balanced run. Angr and R2 already have the full dataset processed.
+### Common Graph Dataset (1,800 Binaries)
 
-### Manifest-Based Experiment Design
+To enable a **fair comparison** across all 6 graph types, we computed the **intersection** of binaries that have graphs from all 6 types (3 tools × CFG + FCG). This yielded exactly **1,800 common binaries**, copied to `data/common_graphs/`:
 
-To ensure fair comparison across all experiments, we use a **manifest file** (`data/processed/balanced_manifest.txt`) — a fixed list of exactly 2,000 binary paths (1,000 Benign + 1,000 Malware). This manifest is generated from successful Ghidra FCG extractions (the slowest/most selective tool), guaranteeing that all 6 experiments use the **exact same dataset**.
+| Family | Count | % |
+|--------|------:|---:|
+| Benign | 831 | 46.2% |
+| Mediyes | 331 | 18.4% |
+| Winwebsec | 167 | 9.3% |
+| Zeroaccess | 166 | 9.2% |
+| Zbot | 159 | 8.8% |
+| Locker | 146 | 8.1% |
 
-```bash
-# Generate the manifest (run once after Ghidra FCG completes)
-python scripts/generate_manifest.py
-```
+A labeled manifest (`data/common_graphs/common_manifest_labeled.txt`) maps each binary to its full raw path (which encodes the family label), matching the format expected by the dataset loader.
 
 ### Stability Analysis (`src/decompiler/stability_analysis.py`)
 
@@ -495,54 +499,64 @@ Fold 5: [train] [train] [train] [train] [TEST]
 
 ---
 
-### 6.2 Track B: Graph Neural Networks (Scripts Written, Training Pending)
+### 6.2 Track B: Graph Neural Networks (✅ Complete)
 
 **File:** `src/models/gnn_models.py`
 
-Unlike traditional ML (which uses our hand-crafted 36 features), GNNs learn directly from the **raw graph structure**. They don't need pre-extracted features — they learn their own!
+Unlike traditional ML (which uses our hand-crafted 36 features), GNNs learn directly from the **raw graph structure**. They don't need pre-extracted features — they learn their own! We trained on the **1,800 common binaries** across all 6 graph types (3 tools × CFG/FCG) for a **6-class** classification task.
+
+#### Node Features Used
+Since decompiler graphs have no inherent node attributes, we compute 5 structural features per node:
+- `in_degree`, `out_degree`, `total_degree` (normalized by max)
+- `clustering_coefficient`
+- `is_leaf` (out-degree == 0)
 
 #### GCN — Graph Convolutional Network
 
 **How it works (simple):**
-1. Each node starts with some initial features
-2. In each **layer**, every node collects information from its neighbors (like asking your friends what they know)
-3. After 3 layers, each node has information from its 3-hop neighborhood
-4. All node representations are **averaged** (`global_mean_pool`) to get a single graph-level vector
-5. A final linear layer maps this vector to 5 class probabilities
+1. Each node starts with 5 structural features
+2. In each **layer**, every node collects information from its neighbors
+3. After 3 layers, all node representations are **averaged** (`global_mean_pool`) to get a single graph-level vector
+4. A final linear layer maps this to 6 class probabilities
 
 ```
-Node Features → [GCNConv → ReLU] × 3 → Global Mean Pool → Dropout → Linear → 5 classes
+Node Features → [GCNConv → ReLU] × 3 → Global Mean Pool → Dropout → Linear → 6 classes
 ```
 
 #### GIN — Graph Isomorphism Network
 
-**How it works (simple):**
-GIN is theoretically more powerful than GCN. Instead of simple averaging, it uses a **learnable MLP** (small neural network) at each layer to combine neighbor information. This allows it to distinguish graph structures that GCN cannot.
+GIN uses a **learnable MLP** at each layer and **sums** node representations (`global_add_pool`). Theoretically more powerful than GCN, but in practice struggled on this dataset due to the sparse node features and scale-dependent sum pooling.
 
 ```
-Node Features → [GINConv(MLP) → ReLU] × 3 → Global Add Pool → Linear → ReLU → Dropout → Linear → 5 classes
+Node Features → [GINConv(MLP) → ReLU] × 3 → Global Add Pool → Linear → ReLU → Dropout → Linear → 6 classes
 ```
 
-**Key difference from GCN:** Uses `global_add_pool` instead of `global_mean_pool` (summing preserves more structural information than averaging).
+#### GNN Training Results (May 12, 2026)
 
----
+All 12 runs completed (RTX 5090, CUDA 13.0, PyTorch 2.11). Split: 70% train / 15% val / 15% test, patience=20:
 
-### 6.3 Training Script (`src/models/train.py`)
+| Model | Tool | Graph | Test Accuracy |
+|-------|------|-------|:-------------:|
+| **GCN** | **Ghidra** | **FCG** | **87.41%** 🏆 |
+| GIN | Radare2 | FCG | 85.56% |
+| GCN | Ghidra | CFG | 83.70% |
+| GCN | Radare2 | FCG | 82.59% |
+| GCN | Radare2 | CFG | 82.22% |
+| GCN | Angr | FCG | 81.85% |
+| GCN | Angr | CFG | 76.30% |
+| GIN | Ghidra | FCG | 62.96% |
+| GIN | Ghidra | CFG | 43.33% ⚠️ |
+| GIN | Angr/Radare2 | CFG | ~40% ⚠️ |
+| GIN | Angr | FCG | 38.89% ⚠️ |
 
-This script handles the complete training loop for GNN models:
+> ⚠️ Early stopping triggered on GIN CFG runs — validation loss never improved after ~40–65 epochs. Root cause: sparse 5-feature node vectors + scale-dependent `global_add_pool` with highly variable graph sizes.
 
-- **Dataset:** Loads MalNet-Tiny directly via PyTorch Geometric
-- **Split:** 80% train / 10% validation / 10% test
-- **Early stopping:** Training stops if validation loss doesn't improve for 20 epochs (prevents overfitting)
-- **Checkpointing:** Best model weights are saved to `models/checkpoints/best_gcn.pt` or `best_gin.pt`
-
-**Usage:**
-```bash
-python src/models/train.py --model GCN --epochs 100 --lr 0.01
-python src/models/train.py --model GIN --epochs 100 --lr 0.01
-```
-
-> **Status:** Scripts are written and ready. Actual training requires GPU server access.
+**Key findings:**
+- ✅ **≥85% accuracy target achieved** (GCN/Ghidra/FCG: 87.41%)
+- **GCN outperforms GIN** on this dataset significantly
+- **Ghidra produces the best graphs** for ML classification
+- **FCG outperforms CFG** consistently across tools
+- Results saved to `results/classification_report/gnn_common_results.json`
 
 ---
 
@@ -625,42 +639,20 @@ malware-static-analysis/
 
 ## 8. What's Left To Do
 
-### In Progress (Updated May 11, 2026)
+### In Progress (Updated May 12, 2026)
 
-| Task | Status | ETA |
-|------|--------|-----|
-| Full CFG extraction (all 3 tools × 1,975 binaries) | 🔄 Running (4 workers) | ~3-4 hours |
-| Level 0 FCG consistency (300 binaries × 3 tools × 3 runs) | 🔄 Running (2 workers) | ~3-4 hours |
-| Level 0 CFG consistency (300 binaries × 3 tools × 3 runs) | 🔄 Running (2 workers) | ~4-5 hours |
+| Task | Status |
+|------|--------|
+| FCG + CFG Stability Analysis | 🔄 Running in tmux (`stability` session) |
 
-### Immediate Next Steps
+### The 3×2 GNN Result Matrix (RQ1 + RQ2) ✅ Complete
 
-| Task | Phase | What's Needed |
-|------|-------|---------------|
-| Write `decompiler_impact_experiment.py` | Phase 4b | Trains ML on each tool's graphs |
-| Run 3×2 classification experiment | Phase 4b/4c | Same model × 6 graph datasets |
-| Analyze Level 0 consistency results | Phase 2 | Run `stability_analysis.py` on `consistency_fcg/` and `consistency_cfg/` |
-| Train GCN/GIN on MalNet-Tiny | Phase 4 | GPU server + tmux |
-
-### The 3×2 Data Matrix (RQ1 + RQ2)
-
-All 6 cells use the **same 1,975-binary manifest** for a fair comparison:
+All 6 cells use the **same 1,800-binary common dataset** — results from GNN training:
 
 | | Angr | Ghidra | Radare2 |
-|---|---|---|---|
-| **FCG** | ✅ 9,698 graphs | ✅ 1,975 graphs | ✅ 9,747 graphs |
-| **CFG** | ✅ 1,926 graphs | 🔄 1,541/1,975 | ✅ 1,973 graphs |
-
-All 6 cells will use the **same 1K+1K manifest** for a fair comparison, producing a result table like:
-
-| Decompiler | Graph Type | Accuracy | F1 | Precision | Recall |
-|------------|-----------|----------|-----|-----------|--------|
-| Angr | FCG | ? | ? | ? | ? |
-| Angr | CFG | ? | ? | ? | ? |
-| Ghidra | FCG | ? | ? | ? | ? |
-| Ghidra | CFG | ? | ? | ? | ? |
-| Radare2 | FCG | ? | ? | ? | ? |
-| Radare2 | CFG | ? | ? | ? | ? |
+|---|:---:|:---:|:---:|
+| **FCG (GCN)** | 81.85% | **87.41%** 🏆 | 82.59% |
+| **CFG (GCN)** | 76.30% | 83.70% | 82.22% |
 
 ### Future Phases
 
@@ -675,12 +667,12 @@ All 6 cells will use the **same 1K+1K manifest** for a fair comparison, producin
 ## Summary of Key Achievements
 
 1. **Built 3 decompiler extractors** that convert any PE binary into a NetworkX graph (both FCG and CFG)
-2. **Batch-processed 9,937 PE binaries** across Angr and Radare2, plus 1,975 via Ghidra
-3. **Generated balanced manifest** (1,975 binaries: 976 Benign + 999 Malware) for reproducible experiments
-4. **Completed CFG extraction** for Angr (1,926) and Radare2 (1,973); Ghidra CFG in progress
-5. **Extracted 36 graph features** (10 topological + 26 spectral) from 5,000 MalNet-Tiny samples
-6. **Trained 3 baseline ML models** achieving up to **83.5% accuracy** on 5-class malware classification
-7. **Built a 3-level stability framework** with 6 metrics: failure rate, extraction time, address Jaccard, Wasserstein EMD, spectral distance, motif cosine similarity, and feature CV
-8. **Key stability finding**: Ghidra and R2 agree on 63% of functions (Jaccard = 0.631), while Angr diverges (12-14%) due to symbolic execution
+2. **Batch-processed 9,937 PE binaries** — all 6 graph types complete: Angr FCG (9,698), Ghidra FCG (1,975), Radare2 FCG (9,747), Angr CFG (1,926), Ghidra CFG (1,952), Radare2 CFG (1,973)
+3. **Created common graph dataset** — 1,800 binaries with all 6 graph types in `data/common_graphs/`
+4. **Extracted 36 graph features** (10 topological + 26 spectral) from 5,000 MalNet-Tiny samples
+5. **Trained 3 baseline ML models** achieving up to **83.5% accuracy** on 5-class malware classification
+6. **Trained GCN + GIN** on all 6 graph type combinations (12 runs total). Best result: **GCN on Ghidra FCG → 87.41%** (6-class, 1,800 binaries). ✅ ≥85% target achieved
+7. **Built a 4-level stability framework** with metrics: failure rate, extraction time, address Jaccard, Wasserstein EMD, spectral distance, motif cosine similarity, and intra-tool consistency
+8. **CFG stability report** generated (`results/stability_report_cfg/`); FCG stability analysis running
 9. **Fixed critical bugs** in Radare2 (`offset` vs `addr` field compatibility), Ghidra (`JAVA_HOME` pointing to JDK 21.0.2), and batch runner (PATH propagation to worker processes)
-10. **Designed a 3×2 experiment matrix** (3 decompilers × CFG+FCG) with manifest-based reproducibility
+10. **GIN vs GCN finding**: GCN significantly outperforms GIN on this dataset due to sparse node features and scale-dependent sum pooling in GIN

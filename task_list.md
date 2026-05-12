@@ -116,19 +116,19 @@
 - [x] Write `src/models/train.py` (training loop + early stopping)
 - [x] Write `src/models/malware_graph_dataset.py` (PyG data loader for PE graphs)
 - [x] Write `scripts/run_gnn_common.sh` (tmux GNN runner for all 6 graph types)
-- [x] 🟢 **GNN training launched in tmux** (`gnn_training` session) — 12 runs (2 models × 3 tools × 2 graph types)
-- [x] [1/12] GCN on angr CFG — **76.3% test accuracy** ✅
-- [ ] 🔄 [2/12] GCN on ghidra CFG — in progress
-- [ ] [3/12] GCN on radare2 CFG
-- [ ] [4/12] GCN on angr FCG
-- [ ] [5/12] GCN on ghidra FCG
-- [ ] [6/12] GCN on radare2 FCG
-- [ ] [7/12] GIN on angr CFG
-- [ ] [8/12] GIN on ghidra CFG
-- [ ] [9/12] GIN on radare2 CFG
-- [ ] [10/12] GIN on angr FCG
-- [ ] [11/12] GIN on ghidra FCG
-- [ ] [12/12] GIN on radare2 FCG
+- [x] 🟢 **GNN training complete** — 12/12 runs finished → `results/classification_report/gnn_common_results.json`
+- [x] [1/12] GCN on angr CFG — **76.30%** ✅
+- [x] [2/12] GCN on ghidra CFG — **83.70%** ✅
+- [x] [3/12] GCN on radare2 CFG — **82.22%** ✅
+- [x] [4/12] GCN on angr FCG — **81.85%** ✅
+- [x] [5/12] GCN on ghidra FCG — **87.41%** 🏆 ✅
+- [x] [6/12] GCN on radare2 FCG — **82.59%** ✅
+- [x] [7/12] GIN on angr CFG — **40.74%** ⚠️ early stopping (epoch 55)
+- [x] [8/12] GIN on ghidra CFG — **43.33%** ⚠️ early stopping (epoch 64)
+- [x] [9/12] GIN on radare2 CFG — **40.74%** ⚠️ early stopping (epoch 63)
+- [x] [10/12] GIN on angr FCG — **38.89%** ⚠️ early stopping (epoch 38)
+- [x] [11/12] GIN on ghidra FCG — **62.96%** ✅
+- [x] [12/12] GIN on radare2 FCG — **85.56%** ✅
 - [ ] Hyperparameter tuning (hidden_channels, num_layers, lr, dropout)
 - [ ] Compare GNN vs traditional ML (RF/XGB) on the same PE data
 
@@ -275,5 +275,8 @@
 | **Common dataset** | ✅ 1,800 binaries across all 6 graph types |
 | **Family distribution** | Benign: 831, Mediyes: 331, Winwebsec: 167, Zeroaccess: 166, Zbot: 159, Locker: 146 |
 | **Stability report (CFG)** | ✅ Generated |
-| **GNN training** | 🔄 Running in tmux (`gnn_training`), [1/12] done, [2/12] in progress |
-| **First result** | GCN on angr CFG → **76.3% test accuracy** |
+| **GNN training** | ✅ **Complete** — 12/12 runs finished |
+| **Best result** | 🏆 GCN on Ghidra FCG → **87.41% test accuracy** (6-class) |
+| **GCN range** | 76.3% (angr CFG) — 87.4% (ghidra FCG) |
+| **GIN range** | 38.9% (angr FCG) — 85.6% (radare2 FCG). Most runs hit early stopping due to sparse features + sum pooling mismatch |
+
