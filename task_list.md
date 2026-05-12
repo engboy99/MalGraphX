@@ -1,6 +1,7 @@
 # FYP Task List — Static Malware Binary Analysis
 
 > Track progress by marking: `[ ]` → `[x]`
+> **Last Updated: May 12, 2026**
 
 ---
 
@@ -36,32 +37,35 @@
 - [x] Generate balanced manifest (1,975 binaries: 976 Benign + 999 Malware)
 - [x] Run pilot batch decompilation on 100 binaries (all 3 tools)
 - [x] Run FCG batch: Angr (9,698), Ghidra (1,975), Radare2 (9,747)
-- [ ] Run CFG batch: Angr (1,926), Radare2 (1,973)
-- [ ] 🔄 Run CFG batch: Ghidra (~1,541/1,975 — in progress)
+- [x] Run CFG batch: Angr (1,926), Radare2 (1,973)
+- [x] Run CFG batch: Ghidra (1,952)
 - [x] Log failures, timeouts, and error rates → `batch_results_fcg.csv`
 - [x] Fix Ghidra timeout: use `os.setsid` + `os.killpg` to kill child Java processes
+- [x] **Create common graph dataset** (1,800 binaries present in all 6 graph types) → `data/common_graphs/`
+- [x] Create labeled manifest for common graphs → `data/common_graphs/common_manifest_labeled.txt`
 
 ### Consistency Runs (Intra-tool stability) — Level 0
 > Directly answers the "consistency" component of RQ1.
-- [ ] Create `data/consistency_manifest.csv` (100+ binaries, balanced across families)
-- [ ] Run batch with `--runs 3` on 100 binaries to check tool self-consistency
+- [x] Create `data/consistency_manifest.csv` (100+ binaries, balanced across families)
+- [x] Run batch with `--runs 3` on consistency binaries (CFG + FCG)
+- [x] Consistency data generated → `data/processed/consistency_cfg/`, `data/processed/consistency_fcg/`
 - [ ] Verify each tool produces identical graphs across repeated runs
 - [ ] Document any non-deterministic behavior per tool
 - [ ] Report per-tool determinism rate (% identical across runs)
 
 ### Stability Analysis (4-Level Framework)
 - [x] Write `src/decompiler/stability_analysis.py`
-- [ ] **Level 0:** Intra-tool determinism test (above consistency runs)
+- [x] **Level 0:** Intra-tool determinism test data generated
+- [x] **Generate CFG stability report** → `results/stability_report_cfg/stability_report.md`
+- [x] Generate stability plots (failure rate bar, node/edge box plots, Jaccard heatmap, extraction time)
+- [ ] **Generate FCG stability report** → `results/stability_report_fcg/`
 - [ ] **Level 1:** Failure rate, mean/median extraction time per tool
 - [ ] **Level 2a:** Degree distribution — Wasserstein/EMD + KS-test
 - [ ] **Level 2a:** Address-normalized Jaccard (cross-tool function overlap)
-- [ ] **Level 2b:** Spectral distance (Laplacian eigenvalue comparison) — 🔄 running
-- [ ] **Level 2c:** Motif frequency cosine similarity — 🔄 running
-- [ ] **Level 2d:** Feature CV across tools (`feature_stability.py`) — 🔄 running
-- [ ] Generate box plots, heatmaps, failure rate charts, per-family breakdown
-- [ ] Generate FCG stability report → `results/stability_report_fcg/`
-- [ ] **Generate CFG stability sub-report** using Phase 4c CFG data → `results/stability_report_cfg/`
-- [ ] Run intra-tool determinism test
+- [ ] **Level 2b:** Spectral distance (Laplacian eigenvalue comparison)
+- [ ] **Level 2c:** Motif frequency cosine similarity
+- [ ] **Level 2d:** Feature CV across tools (`feature_stability.py`)
+- [ ] Generate per-family breakdown
 - [ ] **Level 3:** Downstream classification impact (Phase 4b)
 
 ---
@@ -101,9 +105,9 @@
 
 ### Track A: Traditional ML (Baselines)
 - [x] Write `src/models/baseline_classifiers.py`
-- [ ] Train Random Forest classifier — **83.50% accuracy**
-- [ ] Train SVM classifier — **73.24% accuracy**
-- [ ] Train XGBoost classifier — **83.54% accuracy**
+- [ ] Train Random Forest classifier
+- [ ] Train SVM classifier
+- [ ] Train XGBoost classifier
 - [ ] Run 5-fold cross-validation for all baselines
 - [ ] Record accuracy, precision, recall, F1 per model → saved to `results/classification_report/baseline_results.csv`
 
@@ -111,11 +115,20 @@
 - [x] Write `src/models/gnn_models.py` (GIN + GCN)
 - [x] Write `src/models/train.py` (training loop + early stopping)
 - [x] Write `src/models/malware_graph_dataset.py` (PyG data loader for PE graphs)
-- [ ] Update `train.py` to support PE malware dataset via `malware_graph_dataset.py`
-- [ ] Train GIN on PE FCG dataset (GPU server — all 3 decompilers)
-- [ ] Train GCN on PE FCG dataset (GPU server — all 3 decompilers)
-- [ ] Train GIN on PE CFG dataset (GPU server — all 3 decompilers)
-- [ ] Train GCN on PE CFG dataset (GPU server — all 3 decompilers)
+- [x] Write `scripts/run_gnn_common.sh` (tmux GNN runner for all 6 graph types)
+- [x] 🟢 **GNN training launched in tmux** (`gnn_training` session) — 12 runs (2 models × 3 tools × 2 graph types)
+- [x] [1/12] GCN on angr CFG — **76.3% test accuracy** ✅
+- [ ] 🔄 [2/12] GCN on ghidra CFG — in progress
+- [ ] [3/12] GCN on radare2 CFG
+- [ ] [4/12] GCN on angr FCG
+- [ ] [5/12] GCN on ghidra FCG
+- [ ] [6/12] GCN on radare2 FCG
+- [ ] [7/12] GIN on angr CFG
+- [ ] [8/12] GIN on ghidra CFG
+- [ ] [9/12] GIN on radare2 CFG
+- [ ] [10/12] GIN on angr FCG
+- [ ] [11/12] GIN on ghidra FCG
+- [ ] [12/12] GIN on radare2 FCG
 - [ ] Hyperparameter tuning (hidden_channels, num_layers, lr, dropout)
 - [ ] Compare GNN vs traditional ML (RF/XGB) on the same PE data
 
@@ -144,11 +157,12 @@
 - [x] Run `batch_runner.py` with Angr → `data/processed/angr_fcg_graphs/` (9,698 graphs)
 - [x] Run `batch_runner.py` with Ghidra → `data/processed/ghidra_fcg_graphs/` (1,975 graphs)
 - [x] Run `batch_runner.py` with Radare2 → `data/processed/radare2_fcg_graphs/` (9,747 graphs)
+- [x] Create common graph dataset (1,800 binaries × 6 graph types) → `data/common_graphs/`
 
 ### Experiment
 - [x] Write `src/models/decompiler_impact_experiment.py`
-- [ ] Train ML on each tool's graphs (3×2 matrix)
-- [ ] Generate confusion matrices & ROC curves
+- [x] 🔄 GNN training on common graphs (all 3 tools × CFG/FCG × GCN/GIN) — running in tmux
+- [ ] Generate confusion matrices & ROC curves per decompiler
 - [ ] Run statistical significance test (paired t-test or Wilcoxon)
 - [ ] Write O1+O3 decompiler impact report with recommendation
 
@@ -158,15 +172,15 @@
 
 > Answers Research Question 2: "Which graph representations and features best capture discriminative patterns?"
 
-### Setup (GPU Server)
-- [ ] Generate FCGs for the SAME 500+ BODMAS binaries using the winning decompiler → `data/processed/optimal_fcgs/`
-  *(Note: The CFG dataset for the winning decompiler is already generated in Phase 4b)*
+### Data
+- [x] CFG data available for all 3 tools (angr: 1,926, ghidra: 1,952, radare2: 1,973)
+- [x] FCG data available for all 3 tools (angr: 9,698, ghidra: 1,975, radare2: 9,747)
+- [x] Common dataset created (1,800 binaries with all 6 graph types)
 
 ### Experiment
 - [ ] Write `src/models/graph_representation_experiment.py`
-- [ ] Extract features from FCG dataset using `feature_pipeline.py`
-- [ ] Train best ML model on FCG features → record accuracy/F1
-- [ ] Compare FCG accuracy against the winning CFG accuracy from Phase 4b
+- [ ] Compare CFG vs FCG accuracy across all 3 tools (data from GNN training matrix)
+- [ ] Extract features from CFG and FCG datasets using `feature_pipeline.py`
 - [ ] Generate CFG vs FCG comparison table and visualization
 - [ ] Write RQ2 graph representation impact report
 
@@ -248,3 +262,18 @@
 - [ ] Write unit tests (`tests/test_features.py`)
 - [ ] Write unit tests (`tests/test_models.py`)
 - [ ] Set up `.gitignore` for data, checkpoints, venv
+
+---
+
+## Current Status Summary (May 12, 2026)
+
+| Item | Status |
+|------|--------|
+| **Environment** | ✅ GPU server (RTX 5090, CUDA 13.0, PyTorch 2.11) |
+| **Dataset** | ✅ 9,937 PE binaries, 6 classes |
+| **Graph extraction** | ✅ All 6 types complete (3 tools × CFG/FCG) |
+| **Common dataset** | ✅ 1,800 binaries across all 6 graph types |
+| **Family distribution** | Benign: 831, Mediyes: 331, Winwebsec: 167, Zeroaccess: 166, Zbot: 159, Locker: 146 |
+| **Stability report (CFG)** | ✅ Generated |
+| **GNN training** | 🔄 Running in tmux (`gnn_training`), [1/12] done, [2/12] in progress |
+| **First result** | GCN on angr CFG → **76.3% test accuracy** |

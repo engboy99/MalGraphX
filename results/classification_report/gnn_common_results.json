@@ -1,0 +1,98 @@
+[
+  {
+    "model": "GCN",
+    "tool": "angr",
+    "graph_type": "cfg",
+    "test_accuracy": 0.762962962962963,
+    "best_val_loss": 0.710971705560331,
+    "epochs_trained": 100
+  },
+  {
+    "model": "GCN",
+    "tool": "ghidra",
+    "graph_type": "cfg",
+    "test_accuracy": 0.837037037037037,
+    "best_val_loss": 0.41144173708226944,
+    "epochs_trained": 100
+  },
+  {
+    "model": "GCN",
+    "tool": "radare2",
+    "graph_type": "cfg",
+    "test_accuracy": 0.8222222222222222,
+    "best_val_loss": 0.558534378917129,
+    "epochs_trained": 100
+  },
+  {
+    "model": "GCN",
+    "tool": "angr",
+    "graph_type": "fcg",
+    "test_accuracy": 0.8185185185185185,
+    "best_val_loss": 0.4962967832883199,
+    "epochs_trained": 100
+  },
+  {
+    "model": "GCN",
+    "tool": "ghidra",
+    "graph_type": "fcg",
+    "test_accuracy": 0.8740740740740741,
+    "best_val_loss": 0.3632445855273141,
+    "epochs_trained": 100
+  },
+  {
+    "model": "GCN",
+    "tool": "radare2",
+    "graph_type": "fcg",
+    "test_accuracy": 0.825925925925926,
+    "best_val_loss": 0.4199889222780863,
+    "epochs_trained": 98
+  },
+  {
+    "model": "GIN",
+    "tool": "angr",
+    "graph_type": "cfg",
+    "test_accuracy": 0.4074074074074074,
+    "best_val_loss": 1.5157096589053118,
+    "epochs_trained": 55
+  },
+  {
+    "model": "GIN",
+    "tool": "ghidra",
+    "graph_type": "cfg",
+    "test_accuracy": 0.43333333333333335,
+    "best_val_loss": 1.4589984160882454,
+    "epochs_trained": 64
+  },
+  {
+    "model": "GIN",
+    "tool": "radare2",
+    "graph_type": "cfg",
+    "test_accuracy": 0.4074074074074074,
+    "best_val_loss": 1.5112612636001022,
+    "epochs_trained": 63
+  },
+  {
+    "model": "GIN",
+    "tool": "angr",
+    "graph_type": "fcg",
+    "test_accuracy": 0.3888888888888889,
+    "best_val_loss": 1.420179635507089,
+    "epochs_trained": 38
+  },
+  {
+    "model": "GIN",
+    "tool": "ghidra",
+    "graph_type": "fcg",
+    "test_accuracy": 0.6296296296296297,
+    "best_val_loss": 0.7157570101596691,
+    "epochs_trained": 100
+  },
+  {
+    "model": "GIN",
+    "tool": "radare2",
+    "graph_type": "fcg",
+    "test_accuracy": 0.8555555555555555,
+    "best_val_loss": 0.44223198162184824,
+    "epochs_trained": 100
+  }
+]
