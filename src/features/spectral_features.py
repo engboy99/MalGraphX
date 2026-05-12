@@ -15,6 +15,7 @@ Usage:
     features = extract_spectral_features(nx_graph, num_eigenvalues=20)
 """
 
+import signal
 import numpy as np
 import networkx as nx
 import logging
@@ -22,6 +23,11 @@ from scipy.sparse.linalg import eigsh
 from scipy.linalg import eigh
 
 logger = logging.getLogger(__name__)
+
+# Graphs larger than this are subsampled before eigendecomposition
+# to keep per-graph time under ~5s (CFGs can have 20k+ nodes)
+MAX_NODES_SPECTRAL = 2000
+SPECTRAL_TIMEOUT_S = 30   # seconds per graph
 
 # Default config values (overridden by config.yaml via feature_pipeline)
 DEFAULT_NUM_EIGENVALUES = 20
@@ -34,6 +40,7 @@ def _get_laplacian_eigenvalues(graph, k):
     Compute the smallest k eigenvalues of the normalized graph Laplacian.
 
     For small graphs (< 2*k nodes), falls back to dense eigendecomposition.
+    For large graphs (> MAX_NODES_SPECTRAL), subsamples to keep computation fast.
     Returns a sorted array of k eigenvalues (zero-padded if graph is too small).
     """
     n = graph.number_of_nodes()
@@ -44,12 +51,21 @@ def _get_laplacian_eigenvalues(graph, k):
     if graph.is_directed():
         graph = graph.to_undirected()
 
-    # Remove self-loops (Laplacian is undefined with them in some impls)
+    # Remove self-loops
     graph = graph.copy()
     graph.remove_edges_from(nx.selfloop_edges(graph))
 
     if graph.number_of_nodes() == 0:
         return np.zeros(k)
+
+    # Subsample large graphs to keep eigendecomposition fast
+    if graph.number_of_nodes() > MAX_NODES_SPECTRAL:
+        # Keep the largest weakly-connected component, then subsample
+        largest_cc = max(nx.connected_components(graph), key=len)
+        nodes = list(largest_cc)[:MAX_NODES_SPECTRAL]
+        graph = graph.subgraph(nodes).copy()
+
+    n = graph.number_of_nodes()
 
     try:
         L = nx.normalized_laplacian_matrix(graph).astype(float)
@@ -131,51 +147,67 @@ def _wave_kernel_signature(eigenvalues, e_values):
     return features
 
 
+def _timeout_handler(signum, frame):
+    raise TimeoutError("Spectral feature extraction timed out")
+
+
 def extract_spectral_features(graph, num_eigenvalues=None, hks_t=None, wks_e=None):
     """
     Extract all spectral features from a single NetworkX graph.
 
+    Large graphs (>MAX_NODES_SPECTRAL nodes) are subsampled before
+    eigendecomposition. A per-call SIGALRM timeout of SPECTRAL_TIMEOUT_S
+    guards against edge-case hangs.
+
     Parameters
     ----------
     graph : nx.Graph or nx.DiGraph
-        A NetworkX graph.
-    num_eigenvalues : int, optional
-        Number of Laplacian eigenvalues to compute (default: 20).
+    num_eigenvalues : int, optional  (default 20)
     hks_t : list of float, optional
-        Time parameters for Heat Kernel Signature.
     wks_e : list of float, optional
-        Energy parameters for Wave Kernel Signature.
 
     Returns
     -------
-    dict
-        A dictionary mapping feature names to float values.
+    dict  — feature_name → float
     """
     k = num_eigenvalues or DEFAULT_NUM_EIGENVALUES
     t_values = hks_t or DEFAULT_HKS_T
     e_values = wks_e or DEFAULT_WKS_E
 
-    features = {}
+    nan_features = {}
+    for i in range(k):
+        nan_features[f'laplacian_eig_{i}'] = np.nan
+    for t in t_values:
+        nan_features[f'hks_t{t}'] = np.nan
+    for e in e_values:
+        nan_features[f'wks_e{e}'] = np.nan
 
     # Handle None or empty graphs
     if graph is None or graph.number_of_nodes() == 0:
-        for i in range(k):
-            features[f'laplacian_eig_{i}'] = np.nan
-        for t in t_values:
-            features[f'hks_t{t}'] = np.nan
-        for e in e_values:
-            features[f'wks_e{e}'] = np.nan
+        return nan_features
+
+    try:
+        # Set a per-graph SIGALRM timeout (Unix only)
+        signal.signal(signal.SIGALRM, _timeout_handler)
+        signal.alarm(SPECTRAL_TIMEOUT_S)
+
+        features = {}
+
+        # ── 1. Laplacian eigenvalues ──
+        eigenvalues = _get_laplacian_eigenvalues(graph, k)
+        for i, ev in enumerate(eigenvalues):
+            features[f'laplacian_eig_{i}'] = float(ev)
+
+        # ── 2. Heat Kernel Signature ──
+        features.update(_heat_kernel_signature(eigenvalues, t_values))
+
+        # ── 3. Wave Kernel Signature ──
+        features.update(_wave_kernel_signature(eigenvalues, e_values))
+
+        signal.alarm(0)   # cancel alarm
         return features
 
-    # ── 1. Laplacian eigenvalues ──
-    eigenvalues = _get_laplacian_eigenvalues(graph, k)
-    for i, ev in enumerate(eigenvalues):
-        features[f'laplacian_eig_{i}'] = float(ev)
-
-    # ── 2. Heat Kernel Signature ──
-    features.update(_heat_kernel_signature(eigenvalues, t_values))
-
-    # ── 3. Wave Kernel Signature ──
-    features.update(_wave_kernel_signature(eigenvalues, e_values))
-
-    return features
+    except (TimeoutError, Exception) as e:
+        signal.alarm(0)   # always cancel
+        logger.debug(f"Spectral features failed/timed-out (n={graph.number_of_nodes()}): {e}")
+        return nan_features

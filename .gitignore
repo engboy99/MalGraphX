@@ -22,11 +22,12 @@ data/
 *.zip
 *.7z
 
-# Model checkpoints
+# Model checkpoints — ignore loose .pt files but allow models/checkpoints/
 *.pt
 *.pth
 *.pkl
-checkpoints/
+!models/checkpoints/*.pt
+!models/checkpoints/*.pth
 
 # IDE
 .vscode/

@@ -55,18 +55,21 @@
 
 ### Stability Analysis (4-Level Framework)
 - [x] Write `src/decompiler/stability_analysis.py`
-- [x] **Level 0:** Intra-tool determinism test data generated
+- [x] **Level 0:** Intra-tool determinism — all 3 tools score **1.000 Jaccard** (perfectly deterministic)
+- [x] **Level 1:** Failure rate + mean/median extraction time per tool ✅
+  - Radare2: mean 0.5s, 0.0% failure
+  - Ghidra: mean 15.7s, 1.0% failure
+  - Angr: mean 18.0s, 3.3% failure
+- [x] **Level 2a:** Degree distribution — Wasserstein/EMD + KS-test ✅
+- [x] **Level 2a:** Address-normalized Jaccard (cross-tool function overlap) ✅
+- [x] **Level 2b:** Spectral distance (Laplacian eigenvalue comparison) ✅
+- [x] **Level 2c:** Motif frequency cosine similarity ✅
 - [x] **Generate CFG stability report** → `results/stability_report_cfg/stability_report.md`
-- [x] Generate stability plots (failure rate bar, node/edge box plots, Jaccard heatmap, extraction time)
-- [x] **Generate FCG stability report** → `results/stability_report_fcg/`
-- [ ] **Level 1:** Failure rate, mean/median extraction time per tool
-- [ ] **Level 2a:** Degree distribution — Wasserstein/EMD + KS-test
-- [ ] **Level 2a:** Address-normalized Jaccard (cross-tool function overlap)
-- [ ] **Level 2b:** Spectral distance (Laplacian eigenvalue comparison)
-- [ ] **Level 2c:** Motif frequency cosine similarity
-- [ ] **Level 2d:** Feature CV across tools (`feature_stability.py`)
-- [ ] Generate per-family breakdown
-- [ ] **Level 3:** Downstream classification impact (Phase 4b)
+- [ ] 🔄 **Re-run CFG + FCG stability on 1800 common binaries with family labels** — running in background (`results/stability_all.log`)
+- [ ] **Generate per-family breakdown** (was "Unknown" — will be correct after re-run completes)
+- [ ] **Generate FCG stability report** → `results/stability_report_fcg/stability_report.md`
+- [ ] **Level 2d:** Feature CV across tools (`feature_stability.py`) — script not yet written
+- [ ] **Level 3:** Downstream classification impact (Phase 4b) — covered by GNN training results
 
 ---
 

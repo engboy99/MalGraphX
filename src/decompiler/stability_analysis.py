@@ -136,22 +136,29 @@ def degree_wasserstein_distance(g1, g2):
 
 
 def spectral_distance(g1, g2, k=20):
-    """Spectral distance using top-k Laplacian eigenvalues. Lower = more similar."""
+    """Spectral distance using top-k Laplacian eigenvalues. Lower = more similar.
+    Graphs with >2000 nodes are subsampled to keep computation fast."""
     from scipy.sparse.linalg import eigsh
     from scipy.sparse import csr_matrix
+
+    MAX_NODES = 2000
 
     def get_eigenvalues(g, k):
         if g.number_of_nodes() < 3:
             return np.zeros(k)
-        # Use normalized Laplacian
+        g_work = g.to_undirected() if g.is_directed() else g
+        # Subsample large graphs
+        if g_work.number_of_nodes() > MAX_NODES:
+            largest_cc = max(nx.connected_components(g_work), key=len)
+            nodes = list(largest_cc)[:MAX_NODES]
+            g_work = g_work.subgraph(nodes).copy()
         try:
-            L = nx.normalized_laplacian_matrix(g).astype(float)
-            num_k = min(k, g.number_of_nodes() - 2)
+            L = nx.normalized_laplacian_matrix(g_work).astype(float)
+            num_k = min(k, g_work.number_of_nodes() - 2)
             if num_k < 1:
                 return np.zeros(k)
             eigenvalues = eigsh(L, k=num_k, which='SM', return_eigenvectors=False)
             eigenvalues = np.sort(np.real(eigenvalues))
-            # Pad to k if needed
             if len(eigenvalues) < k:
                 eigenvalues = np.pad(eigenvalues, (0, k - len(eigenvalues)))
             return eigenvalues
@@ -160,7 +167,6 @@ def spectral_distance(g1, g2, k=20):
 
     eig1 = get_eigenvalues(g1, k)
     eig2 = get_eigenvalues(g2, k)
-    # L2 distance between eigenvalue vectors, normalized by k
     return np.linalg.norm(eig1 - eig2) / k
 
 
