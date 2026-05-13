@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Static Malware Binary Analysis — Upload PE binaries for graph-based ML classification using decompiler-extracted control flow and function call graphs.">
+    <title>Malware Static Analysis — Web Prototype</title>
+    <link rel="stylesheet" href="./style.css">
+    <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+</head>
+<body>
+<div class="app-container">
+
+    <!-- ═══ Header ═══ -->
+    <header class="app-header">
+        <div class="logo">
+            <div class="logo-icon">🔬</div>
+            <div>
+                <h1>Malware Static Analysis</h1>
+                <p class="subtitle">Graph-Based ML Classification Prototype</p>
+            </div>
+        </div>
+        <div class="badge-row">
+            <span class="badge accent">Phase 6 — O5</span>
+            <span class="badge success">XGBoost 95.94%</span>
+            <span class="badge info">6 Families</span>
+        </div>
+    </header>
+
+    <!-- ═══ Upload Section ═══ -->
+    <div class="card" id="uploadCard">
+        <div class="card-header">
+            <div class="icon purple">📁</div>
+            <div>
+                <h2>Upload Binary</h2>
+                <p>Drag & drop a PE executable (.exe / .dll) for analysis</p>
+            </div>
+        </div>
+
+        <div class="upload-zone" id="uploadZone">
+            <span class="upload-icon">⬆️</span>
+            <h3>Drop your binary here</h3>
+            <p>or click to browse your files</p>
+            <button class="browse-btn" type="button" onclick="event.stopPropagation(); document.getElementById('fileInput').click();">Browse Files</button>
+            <p class="file-info">Accepted: .exe, .dll — Max size: 50 MB</p>
+        </div>
+        <input type="file" id="fileInput" accept=".exe,.dll">
+
+        <div class="file-preview" id="filePreview">
+            <div class="file-icon">📄</div>
+            <div class="file-details">
+                <div class="file-name" id="fileName"></div>
+                <div class="file-size" id="fileSize"></div>
+            </div>
+            <button class="remove-btn" onclick="removeFile()" title="Remove file">✕</button>
+        </div>
+
+        <button class="analyze-btn" id="analyzeBtn" onclick="startAnalysis()" disabled>
+            🔬 Analyze Binary
+        </button>
+
+        <!-- Progress -->
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" id="progressBarFill"></div>
+            </div>
+            <div class="progress-steps">
+                <div class="progress-step" data-step="1">📤 Uploading</div>
+                <div class="progress-step" data-step="2">🔧 Decompiling</div>
+                <div class="progress-step" data-step="3">📊 Features</div>
+                <div class="progress-step" data-step="4">🤖 Classifying</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ Results Section ═══ -->
+    <section id="resultsSection">
+
+        <!-- Verdict Banner -->
+        <div class="verdict-banner benign" id="verdictBanner">
+            <div class="verdict-icon" id="verdictIcon">✅</div>
+            <div class="verdict-content">
+                <h2 id="verdictTitle">Benign</h2>
+                <p id="verdictDesc"></p>
+            </div>
+            <div class="verdict-meta">
+                <div class="verdict-confidence" id="verdictConfidence">0%</div>
+                <div class="verdict-label">Confidence</div>
+            </div>
+        </div>
+
+        <!-- Classification Probabilities -->
+        <div class="card">
+            <div class="card-header">
+                <div class="icon green">📊</div>
+                <div>
+                    <h2>Classification Probabilities</h2>
+                    <p>Per-family confidence scores from the ML model</p>
+                </div>
+            </div>
+            <div class="prob-bars" id="probBars"></div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-value" id="statNodes">0</div>
+                <div class="stat-label">Graph Nodes</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="statEdges">0</div>
+                <div class="stat-label">Graph Edges</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="statTime">0s</div>
+                <div class="stat-label">Analysis Time</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="statModel">—</div>
+                <div class="stat-label">Model Used</div>
+            </div>
+        </div>
+
+        <!-- Graph Visualization -->
+        <div class="card" style="margin-top:20px">
+            <div class="card-header">
+                <div class="icon blue">🕸️</div>
+                <div>
+                    <h2>Graph Visualization</h2>
+                    <p>Interactive function call graph — node size = degree, color = centrality</p>
+                </div>
+            </div>
+            <div class="graph-container">
+                <div class="graph-controls">
+                    <button class="graph-btn" onclick="resetGraphZoom()">⟲ Reset</button>
+                    <button class="graph-btn" onclick="togglePhysics()">⚡ Physics</button>
+                </div>
+                <div id="graphCanvas" style="width:100%;height:100%"></div>
+            </div>
+        </div>
+
+        <!-- Columns: Features + File Info -->
+        <div class="columns">
+            <!-- Features -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon orange">🧬</div>
+                    <div>
+                        <h2>Extracted Features</h2>
+                        <p>36 features (10 topological + 26 spectral)</p>
+                    </div>
+                </div>
+                <div class="tab-header">
+                    <button class="tab-btn active" data-tab="topo" onclick="switchTab('topo')">Topological</button>
+                    <button class="tab-btn" data-tab="spec" onclick="switchTab('spec')">Spectral</button>
+                </div>
+                <div class="tab-content active" id="tab-topo">
+                    <table class="feature-table">
+                        <thead><tr><th>Feature</th><th>Value</th></tr></thead>
+                        <tbody id="topoFeatureBody"></tbody>
+                    </table>
+                </div>
+                <div class="tab-content" id="tab-spec">
+                    <table class="feature-table">
+                        <thead><tr><th>Feature</th><th>Value</th></tr></thead>
+                        <tbody id="specFeatureBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- File Metadata -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="icon purple">📋</div>
+                    <div>
+                        <h2>File Metadata</h2>
+                        <p>Binary details and analysis metadata</p>
+                    </div>
+                </div>
+                <div class="meta-grid">
+                    <div class="meta-item">
+                        <span class="meta-label">Filename</span>
+                        <span class="meta-value" id="metaFilename"></span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">File Size</span>
+                        <span class="meta-value" id="metaSize"></span>
+                    </div>
+                    <div class="meta-item" style="grid-column:1/-1">
+                        <span class="meta-label">SHA-256</span>
+                        <span class="meta-value" id="metaSha256"></span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Analyzed At</span>
+                        <span class="meta-value" id="metaTimestamp"></span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">Decompiler</span>
+                        <span class="meta-value">Radare2</span>
+                    </div>
+                </div>
+                <div style="margin-top:24px;padding:16px;background:var(--bg-secondary);border-radius:var(--radius-sm)">
+                    <h3 style="font-size:13px;color:var(--text-muted);margin-bottom:12px">PIPELINE</h3>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px">
+                        <span style="color:var(--accent-light)">Upload</span>
+                        <span style="color:var(--text-muted)">→</span>
+                        <span style="color:var(--accent-light)">Validate</span>
+                        <span style="color:var(--text-muted)">→</span>
+                        <span style="color:var(--accent-light)">Radare2</span>
+                        <span style="color:var(--text-muted)">→</span>
+                        <span style="color:var(--accent-light)">Features</span>
+                        <span style="color:var(--text-muted)">→</span>
+                        <span style="color:var(--accent-light)">Classify</span>
+                        <span style="color:var(--text-muted)">→</span>
+                        <span style="color:var(--success)">Result</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </section>
+
+</div>
+
+<script src="./app.js"></script>
+</body>
+</html>
