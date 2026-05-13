@@ -62,7 +62,7 @@ nohup.out
 *.toc
 
 # Documents and Reference Material
-*.pdf
+
 *.docx
 *.pptx
 proposal_text.txt
