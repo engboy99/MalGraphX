@@ -35,7 +35,7 @@ Instead of looking at what malware "looks like" on the surface, we look at **how
 |----|-----------|--------|
 | O1 | Compare 3 decompiler tools (Angr, Ghidra, Radare2) for stability | 🔄 CFG report ✅. FCG stability analysis running in tmux |
 | O2 | Extract and analyze graph-based features | ✅ Complete (36 features on MalNet-Tiny) |
-| O3 | Train ML classifiers (traditional + GNN) | Traditional ML ✅ (83.5%), GNN ✅ (**87.41%** — GCN/Ghidra/FCG) |
+| O3 | Train ML classifiers (traditional + GNN) | ✅ Baselines: 95.9% (XGBoost), GNN: 87.4% (GCN). Evaluation complete, Wilcoxon test done |
 | O4 | Explain model decisions using GNNExplainer | Pending |
 | O5 | Build a web prototype for binary analysis | Pending |
 
@@ -279,7 +279,7 @@ To enable a **fair comparison** across all 6 graph types, we computed the **inte
 | Zbot | 159 | 8.8% |
 | Locker | 146 | 8.1% |
 
-A labeled manifest (`data/common_graphs/common_manifest_labeled.txt`) maps each binary to its full raw path (which encodes the family label), matching the format expected by the dataset loader.
+A labeled manifest (`data/common_graphs/common_manifest_labeled.txt`) maps each binary to its full raw path (which encodes the family label), matching the format expected by the dataset loader. **Note:** This file must be generated locally by cross-referencing `common_manifest.txt` (hash-only) with `balanced_manifest.txt` (full paths with family names). Without it, the GNN dataset loader falls back to labeling everything as class 0 (Benign).
 
 ### Stability Analysis (`src/decompiler/stability_analysis.py`)
 
@@ -497,6 +497,25 @@ Fold 5: [train] [train] [train] [train] [TEST]
 - All models were trained on **5,000 samples** with **36 features** each
 - Results are saved to `results/classification_report/baseline_results.csv`
 
+#### PE Binary Baseline Results (1,800 common binaries, 6 classes)
+
+We re-ran the same 3 classifiers on the **1,800 common PE binaries** used for GNN training (6-class task across all 6 graph types):
+
+| Graph Type | Random Forest | SVM | XGBoost |
+|------------|:---:|:---:|:---:|
+| angr_cfg | 94.44% | 75.56% | **95.28%** |
+| angr_fcg | 94.94% | 83.56% | **95.17%** |
+| ghidra_cfg | 95.39% | 82.94% | **95.78%** |
+| ghidra_fcg | **95.39%** | 83.00% | 95.22% |
+| radare2_cfg | 95.50% | 80.50% | **95.94%** 🏆 |
+| radare2_fcg | **95.39%** | 83.44% | 95.11% |
+
+**Key findings on PE data:**
+- **XGBoost and RF both exceed 94%** on every graph type — much higher than the MalNet-Tiny results (83.5%)
+- **SVM remains weakest** (75–84%), consistent with MalNet results
+- **Graph type barely matters** for baselines — all tools/types give ~95% with RF/XGBoost
+- **Best overall: XGBoost on radare2_cfg → 95.94%** (F1=0.9414)
+
 ---
 
 ### 6.2 Track B: Graph Neural Networks (✅ Complete)
@@ -560,15 +579,68 @@ All 12 runs completed (RTX 5090, CUDA 13.0, PyTorch 2.11). Split: 70% train / 15
 
 ---
 
-### 6.4 Evaluation Script (`src/models/evaluate.py`)
+### 6.3 Phase 4 Evaluation Results (✅ Complete)
 
-This script generates evaluation artifacts for both baseline and GNN models:
+**File:** `src/models/evaluate.py`
 
-- **Confusion matrices** — Shows which classes get confused with each other
-- **ROC curves** (one-vs-rest) — Shows the tradeoff between true positives and false positives for each class
-- **Wilcoxon signed-rank test** — Statistical test to determine if GNNs are significantly better than baselines
+The evaluation pipeline generates all artifacts needed for the thesis. It runs baselines (5-fold CV) and evaluates GNN checkpoints, producing confusion matrices, ROC curves, and a statistical comparison.
 
-All outputs are saved to `results/evaluation/`.
+#### Evaluation Artifacts Generated
+
+| Artifact | Count | Location |
+|----------|------:|----------|
+| Confusion matrices | 30 | `results/evaluation/cm_*.png` |
+| ROC curves (one-vs-rest) | 30 | `results/evaluation/roc_*.png` |
+| Comparison bar chart | 1 | `results/evaluation/model_comparison_barchart.png` |
+| Full comparison report | 1 | `results/evaluation/evaluation_report.md` |
+| Combined results CSV | 1 | `results/evaluation/all_evaluation_results.csv` |
+
+#### Full 5-Model Comparison (All 6 Graph Types)
+
+| Model | angr CFG | angr FCG | ghidra CFG | ghidra FCG | radare2 CFG | radare2 FCG |
+|-------|:---:|:---:|:---:|:---:|:---:|:---:|
+| **XGBoost** | 95.28% | 95.17% | **95.78%** | 95.22% | **95.94%** 🏆 | 95.11% |
+| **Random Forest** | 94.44% | 94.94% | 95.39% | **95.39%** | 95.50% | **95.39%** |
+| **SVM** | 75.56% | 83.56% | 82.94% | 83.00% | 80.50% | 83.44% |
+| **GCN** | 76.30% | 81.85% | 83.70% | **87.41%** | 82.22% | 82.59% |
+| **GIN** | 40.74% ⚠️ | 38.89% ⚠️ | 43.33% ⚠️ | 62.96% | 40.74% ⚠️ | 85.56% |
+
+#### Accuracy Target Check (≥85%)
+
+✅ **14/30 models** meet the ≥85% target:
+- All 6 Random Forest models (94.4–95.5%)
+- All 6 XGBoost models (95.1–95.9%)
+- GCN on ghidra_fcg (87.41%)
+- GIN on radare2_fcg (85.56%)
+
+⚠️ **16/30 below target:** All SVM (75–84%), most GCN (76–84%), most GIN (39–63%)
+
+#### Wilcoxon Signed-Rank Test (GNN vs Baselines)
+
+To determine whether the performance difference between GNNs and traditional ML is statistically significant:
+
+| Graph Type | Best Baseline | Best GNN | Δ |
+|------------|:---:|:---:|:---:|
+| angr_cfg | 95.28% | 76.30% | −18.98% |
+| angr_fcg | 95.17% | 81.85% | −13.31% |
+| ghidra_cfg | 95.78% | 83.70% | −12.07% |
+| ghidra_fcg | 95.39% | 87.41% | −7.98% |
+| radare2_cfg | 95.94% | 82.22% | −13.72% |
+| radare2_fcg | 95.39% | 85.56% | −9.83% |
+
+- **Wilcoxon statistic:** 0.0
+- **p-value:** 0.031
+- **Result:** Baselines **significantly** outperform GNNs at α=0.05
+
+#### Why GNNs Underperform
+
+1. **Sparse node features:** Only 5 basic structural features per node (degree, clustering, is_leaf). No semantic information (opcodes, API calls). Baselines get 36 rich graph-level features including spectral properties.
+2. **GIN's `global_add_pool` is scale-dependent:** Sum pooling makes the output proportional to graph size. Since Benign binaries are larger, GIN learns to predict "Benign" for large graphs → collapses to ~40% accuracy (majority class).
+3. **Small dataset for deep learning:** Only 1,260 training graphs. GNNs typically need 10K+ samples.
+4. **No hyperparameter tuning:** Default architecture (3 layers, 64 hidden, lr=0.01) used for all runs.
+5. **3-hop bottleneck:** A 3-layer GNN can only capture local structure (3-hop neighborhood), while baselines get global features (eigenvalues, spectral signatures) in a single vector.
+
+> **Research significance:** This is a valuable finding — it shows that hand-crafted graph-level features (topological + spectral) outperform end-to-end GNN learning on small datasets with sparse node attributes. This directly answers RQ3 and contrasts with literature claims of GNN superiority.
 
 ---
 
@@ -639,7 +711,7 @@ malware-static-analysis/
 
 ## 8. What's Left To Do
 
-### In Progress (Updated May 12, 2026)
+### In Progress (Updated May 13, 2026)
 
 | Task | Status |
 |------|--------|
@@ -672,7 +744,9 @@ All 6 cells use the **same 1,800-binary common dataset** — results from GNN tr
 4. **Extracted 36 graph features** (10 topological + 26 spectral) from 5,000 MalNet-Tiny samples
 5. **Trained 3 baseline ML models** achieving up to **83.5% accuracy** on 5-class malware classification
 6. **Trained GCN + GIN** on all 6 graph type combinations (12 runs total). Best result: **GCN on Ghidra FCG → 87.41%** (6-class, 1,800 binaries). ✅ ≥85% target achieved
-7. **Built a 4-level stability framework** with metrics: failure rate, extraction time, address Jaccard, Wasserstein EMD, spectral distance, motif cosine similarity, and intra-tool consistency
-8. **CFG stability report** generated (`results/stability_report_cfg/`); FCG stability analysis running
-9. **Fixed critical bugs** in Radare2 (`offset` vs `addr` field compatibility), Ghidra (`JAVA_HOME` pointing to JDK 21.0.2), and batch runner (PATH propagation to worker processes)
-10. **GIN vs GCN finding**: GCN significantly outperforms GIN on this dataset due to sparse node features and scale-dependent sum pooling in GIN
+7. **Complete Phase 4 evaluation pipeline** — 30 confusion matrices, 30 ROC curves, model comparison table, bar chart, and Wilcoxon signed-rank test (p=0.031)
+8. **Traditional ML baselines outperform GNNs** — XGBoost (95.9%) significantly beats GCN (87.4%) with p=0.031. Key insight: engineered graph-level features (spectral + topological) are more effective than end-to-end GNN learning on small datasets with sparse node features
+9. **Built a 4-level stability framework** with metrics: failure rate, extraction time, address Jaccard, Wasserstein EMD, spectral distance, motif cosine similarity, and intra-tool consistency
+10. **CFG stability report** generated (`results/stability_report_cfg/`); FCG stability analysis running
+11. **Fixed critical bugs** in Radare2 (`offset` vs `addr` field compatibility), Ghidra (`JAVA_HOME` pointing to JDK 21.0.2), batch runner (PATH propagation), and labeled manifest (missing family labels causing GNN mislabeling)
+12. **GIN vs GCN finding**: GCN significantly outperforms GIN on this dataset due to sparse node features and scale-dependent sum pooling in GIN (GIN collapses to majority-class prediction on 4/6 graph types)

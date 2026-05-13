@@ -1,7 +1,7 @@
 # FYP Task List — Static Malware Binary Analysis
 
 > Track progress by marking: `[ ]` → `[x]`
-> **Last Updated: May 12, 2026**
+> **Last Updated: May 13, 2026 (15:36)**
 
 ---
 
@@ -65,10 +65,10 @@
 - [x] **Level 2b:** Spectral distance (Laplacian eigenvalue comparison) ✅
 - [x] **Level 2c:** Motif frequency cosine similarity ✅
 - [x] **Generate CFG stability report** → `results/stability_report_cfg/stability_report.md`
-- [ ] 🔄 **Re-run CFG + FCG stability on 1800 common binaries with family labels** — running in background (`results/stability_all.log`)
-- [ ] **Generate per-family breakdown** (was "Unknown" — will be correct after re-run completes)
-- [ ] **Generate FCG stability report** → `results/stability_report_fcg/stability_report.md`
-- [ ] **Level 2d:** Feature CV across tools (`feature_stability.py`) — script not yet written
+- [x] **Re-run CFG + FCG stability on 1800 common binaries with family labels** → reports generated with per-family breakdowns
+- [x] **Generate per-family breakdown** — present in both CFG and FCG stability reports (6 families)
+- [x] **Generate FCG stability report** → `results/stability_report_fcg/stability_report.md`
+- [x] **Level 2d:** Feature CV across tools (`feature_stability.py`) — script written + `feature_cv.csv` generated for both CFG and FCG
 - [ ] **Level 3:** Downstream classification impact (Phase 4b) — covered by GNN training results
 
 ---
@@ -88,18 +88,22 @@
   - [x] Heat Kernel Signature (HKS)
   - [x] Wave Kernel Signature (WKS)
 - [x] Write `src/features/feature_pipeline.py`
-- [ ] Extract features from MalNet-Tiny graphs
-- [ ] Run feature importance analysis (correlation, mutual info)
-- [ ] Generate feature correlation heatmap
-- [ ] Generate feature distribution plots per malware family
-- [ ] Write O2 feature importance report
+- [x] Write `src/features/pe_feature_pipeline.py` (Phase 3 pipeline for PE common graphs)
+- [x] Extract features from common graph dataset (all 6 graph types, 1,800 binaries each) → `results/feature_report_pe/feature_matrix_*.csv`
+- [x] Run feature importance analysis (MI + Pearson) → `feature_importance_mi_*.csv`, `feature_importance_pearson_*.csv`
+- [x] Generate feature correlation heatmap → `feature_correlation_heatmap_*.png` (all 6 graph types)
+- [x] Generate feature distribution plots per malware family → `feature_distributions_violin_*.png` + `spectral_distributions_boxplot_*.png`
+- [x] Write O2 feature importance report → `feature_report_*.md` (6 reports, one per graph type)
 
 ### Feature Ablation — RQ2 Sub-Experiment
 > Directly answers which features "most effectively" discriminate (RQ2).
-- [ ] Run feature ablation: train XGBoost on **topological-only** features → record accuracy/F1
-- [ ] Run feature ablation: train XGBoost on **spectral-only** features → record accuracy/F1
-- [ ] Run feature ablation: train XGBoost on **combined** features → record accuracy/F1
-- [ ] Generate ablation comparison table
+- [x] Run feature ablation: train XGBoost on **topological-only** features → recorded accuracy/F1
+- [x] Run feature ablation: train XGBoost on **spectral-only** features → recorded accuracy/F1
+- [x] Run feature ablation: train XGBoost on **combined** features → recorded accuracy/F1
+- [x] Generate ablation comparison table → `ablation_results_all.csv`
+  - Best: Ghidra CFG topo-only → **95.94% accuracy**
+  - Topo-only consistently outperforms spectral-only (93–96% vs 81–94%)
+  - Combined does not improve over topo-only (marginal difference)
 - [ ] (Optional) Repeat ablation for CFG-derived vs FCG-derived features
 
 ---
@@ -108,11 +112,13 @@
 
 ### Track A: Traditional ML (Baselines)
 - [x] Write `src/models/baseline_classifiers.py`
-- [ ] Train Random Forest classifier
-- [ ] Train SVM classifier
-- [ ] Train XGBoost classifier
-- [ ] Run 5-fold cross-validation for all baselines
-- [ ] Record accuracy, precision, recall, F1 per model → saved to `results/classification_report/baseline_results.csv`
+- [x] Train Random Forest classifier (5-fold CV on all 6 graph types)
+- [x] Train SVM classifier (5-fold CV on all 6 graph types)
+- [x] Train XGBoost classifier (5-fold CV on all 6 graph types)
+- [x] Run 5-fold cross-validation for all baselines → `results/evaluation/all_evaluation_results.csv`
+- [x] Record accuracy, precision, recall, F1 per model
+  - Best: XGBoost on radare2_cfg → **95.94%** accuracy, F1=0.9414
+  - RF range: 94.4%–95.5% | XGBoost range: 95.1%–95.9% | SVM range: 75.6%–83.6%
 
 ### Track B: Graph Neural Networks
 - [x] Write `src/models/gnn_models.py` (GIN + GCN)
@@ -133,15 +139,24 @@
 - [x] [11/12] GIN on ghidra FCG — **62.96%** ✅
 - [x] [12/12] GIN on radare2 FCG — **85.56%** ✅
 - [ ] Hyperparameter tuning (hidden_channels, num_layers, lr, dropout)
-- [ ] Compare GNN vs traditional ML (RF/XGB) on the same PE data
+- [x] Compare GNN vs traditional ML (RF/XGB) on the same PE data → baselines win (p=0.031)
 
 ### Evaluation
-- [x] Write `src/models/evaluate.py`
-- [ ] Generate confusion matrices for each model
-- [ ] Generate ROC curves (one-vs-rest)
-- [ ] Create model comparison table (RF vs SVM vs XGB vs GCN vs GIN)
-- [ ] Verify ≥85% accuracy achieved
-- [ ] Run Wilcoxon signed-rank test (GNN vs baselines)
+- [x] Write `src/models/evaluate.py` (rewritten to use PE common graph data)
+- [x] 🔴 **Fixed missing labeled manifest** — `data/common_graphs/common_manifest_labeled.txt` was not transferred from server; all 1,800 graphs were mislabeled as Benign. Generated from `balanced_manifest.txt` cross-reference.
+- [x] Generate confusion matrices for each model → `results/evaluation/cm_*.png` (18 baseline + 12 GNN = **30 plots**)
+- [x] Generate ROC curves (one-vs-rest) → `results/evaluation/roc_*.png` (18 baseline + 12 GNN = **30 plots**)
+- [x] Create model comparison table (RF vs SVM vs XGB vs GCN vs GIN) → `results/evaluation/evaluation_report.md`
+- [x] Verify ≥85% accuracy achieved → ✅ **14/30 models** meet target (all RF + XGBoost + GCN ghidra_fcg + GIN radare2_fcg)
+- [x] Generate model comparison bar chart → `results/evaluation/model_comparison_barchart.png`
+- [x] Run Wilcoxon signed-rank test (GNN vs baselines) → **p=0.031**, baselines significantly outperform GNNs
+
+#### Key Evaluation Findings
+- **Overall best:** XGBoost on radare2_cfg → **95.94%** accuracy, F1=0.9414
+- **Best GNN:** GCN on ghidra_fcg → **87.41%**
+- **GIN collapsed** on 4/6 graph types (angr CFG/FCG, ghidra CFG, radare2 CFG) → predicts only "Benign" (~40% accuracy). Root cause: `global_add_pool` makes output scale-dependent on graph size.
+- **Baselines dominate:** RF/XGBoost (94–96%) consistently outperform GCN (76–87%) and GIN (39–86%)
+- **Wilcoxon p=0.031:** statistically significant difference at α=0.05
 
 ### Generalization Assessment — RQ3
 > Addresses "generalization to unseen variants" from RQ3.
@@ -164,7 +179,7 @@
 
 ### Experiment
 - [x] Write `src/models/decompiler_impact_experiment.py`
-- [x] 🔄 GNN training on common graphs (all 3 tools × CFG/FCG × GCN/GIN) — running in tmux
+- [x] 🟢 GNN training on common graphs (all 3 tools × CFG/FCG × GCN/GIN) — **complete** (12/12 runs)
 - [ ] Generate confusion matrices & ROC curves per decompiler
 - [ ] Run statistical significance test (paired t-test or Wilcoxon)
 - [ ] Write O1+O3 decompiler impact report with recommendation
@@ -261,14 +276,14 @@
 - [ ] Write `src/utils/graph_utils.py` (NetworkX ↔ PyG conversion)
 - [ ] Write `src/utils/visualization.py` (graph plotting)
 - [ ] Write `src/utils/data_loader.py` (dataset loaders)
-- [ ] Write unit tests (`tests/test_extractors.py`)
+- [x] Write unit tests (`tests/test_extractors.py`)
 - [ ] Write unit tests (`tests/test_features.py`)
 - [ ] Write unit tests (`tests/test_models.py`)
-- [ ] Set up `.gitignore` for data, checkpoints, venv
+- [x] Set up `.gitignore` for data, checkpoints, venv
 
 ---
 
-## Current Status Summary (May 12, 2026)
+## Current Status Summary (May 13, 2026)
 
 | Item | Status |
 |------|--------|
@@ -277,9 +292,29 @@
 | **Graph extraction** | ✅ All 6 types complete (3 tools × CFG/FCG) |
 | **Common dataset** | ✅ 1,800 binaries across all 6 graph types |
 | **Family distribution** | Benign: 831, Mediyes: 331, Winwebsec: 167, Zeroaccess: 166, Zbot: 159, Locker: 146 |
-| **Stability report (CFG)** | ✅ Generated |
+| **Stability (CFG)** | ✅ Full report with per-family breakdown (1,800 binaries) |
+| **Stability (FCG)** | ✅ Full report with per-family breakdown (1,800 binaries) |
+| **Feature CV (Level 2d)** | ✅ Generated for both CFG and FCG |
+| **Feature extraction** | ✅ All 6 graph types — 36 features each (10 topo + 26 spectral) |
+| **Feature importance** | ✅ MI + Pearson analysis for all 6 graph types |
+| **Feature ablation** | ✅ XGBoost 5-fold CV — topo-only vs spectral-only vs combined |
 | **GNN training** | ✅ **Complete** — 12/12 runs finished |
-| **Best result** | 🏆 GCN on Ghidra FCG → **87.41% test accuracy** (6-class) |
+| **Best GNN result** | 🏆 GCN on Ghidra FCG → **87.41% test accuracy** (6-class) |
+| **Best XGBoost result** | 🏆 Ghidra CFG topo-only → **95.94% accuracy** (5-fold CV) |
 | **GCN range** | 76.3% (angr CFG) — 87.4% (ghidra FCG) |
-| **GIN range** | 38.9% (angr FCG) — 85.6% (radare2 FCG). Most runs hit early stopping due to sparse features + sum pooling mismatch |
+| **GIN range** | 38.9% (angr FCG) — 85.6% (radare2 FCG) |
 
+### Completion by Phase
+
+| Phase | Progress |
+|-------|----------|
+| Phase 1: Environment & Setup | **12/12** ✅ |
+| Phase 2: Decompiler Stability | **30/31** (Level 3 remaining) |
+| Phase 3: Feature Extraction | **14/15** (optional CFG vs FCG ablation) |
+| Phase 4: ML Classification | **16/28** |
+| Phase 4b: Decompiler Impact | **7/10** |
+| Phase 4c: Graph Representation | **3/8** |
+| Phase 5: Explainability | **0/17** |
+| Phase 6: Web Prototype | **0/12** |
+| Phase 7: Thesis & Defense | **0/12** |
+| Utilities | **2/6** |
