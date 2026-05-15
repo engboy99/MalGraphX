@@ -3,7 +3,7 @@
  * Frontend Application Logic
  */
 
-const API_BASE = 'http://127.0.0.1:9000';
+const API_BASE = 'http://127.0.0.1:8000';
 
 // ── State ──
 let selectedFile = null;
@@ -106,6 +106,9 @@ async function startAnalysis() {
     try {
         const formData = new FormData();
         formData.append('file', selectedFile);
+        formData.append('decompiler', document.getElementById('decompilerSelect').value);
+        formData.append('graph_type', document.getElementById('graphTypeSelect').value);
+        formData.append('model', document.getElementById('modelSelect').value);
 
         const response = await fetch(API_BASE + '/api/analyze', {
             method: 'POST',
@@ -141,6 +144,11 @@ async function startAnalysis() {
 
 // ── Render Results ──
 function renderResults(data) {
+    // Restore normal visibility and remove any previous error banner
+    Array.from(resultsSection.children).forEach(c => c.style.display = '');
+    const prevError = resultsSection.querySelector('.analysis-error');
+    if (prevError) prevError.remove();
+
     const cls = data.classification;
     const isBenign = cls && cls.predicted_class === 'Benign';
     const verdictClass = isBenign ? 'benign' : 'malware';
@@ -175,6 +183,7 @@ function renderResults(data) {
     document.getElementById('metaTimestamp').textContent = data.timestamp
         ? new Date(data.timestamp).toLocaleString()
         : '';
+    document.getElementById('metaDecompiler').textContent = data.decompiler || 'Radare2';
 
     // Features
     if (data.features) renderFeatures(data.features);
@@ -343,11 +352,21 @@ function showError(msg) {
 }
 
 function showErrorResult(data) {
-    resultsSection.innerHTML = `
-        <div class="error-banner">
-            <h3>⚠️ Analysis Failed</h3>
-            <p>${data.error || 'Unknown error occurred during analysis.'}</p>
-        </div>`;
+    // Hide normal result elements
+    Array.from(resultsSection.children).forEach(c => c.style.display = 'none');
+    
+    // Remove any previous error banner
+    const prevError = resultsSection.querySelector('.analysis-error');
+    if (prevError) prevError.remove();
+
+    // Add new error banner
+    const errDiv = document.createElement('div');
+    errDiv.className = 'error-banner analysis-error';
+    errDiv.innerHTML = `
+        <h3>⚠️ Analysis Failed</h3>
+        <p>${data.error || 'Unknown error occurred during analysis.'}</p>
+    `;
+    resultsSection.appendChild(errDiv);
     resultsSection.classList.add('visible');
 }
 

@@ -30,7 +30,7 @@ from pathlib import Path
 from datetime import datetime
 from typing import Optional
 
-from fastapi import FastAPI, UploadFile, File, HTTPException, Request
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
@@ -118,30 +118,44 @@ def _compute_file_hash(filepath: Path) -> str:
     return sha256.hexdigest()
 
 
-def _extract_graph(binary_path: str, graph_type: str = "fcg"):
+def _extract_graph(binary_path: str, graph_type: str = "fcg", decompiler: str = "radare2"):
     """
-    Extract a graph from a PE binary using Radare2.
+    Extract a graph from a PE binary using the specified decompiler.
 
-    Radare2 is the fastest and most reliable extractor (0% failure rate).
-    Falls back to a minimal graph on failure.
+    Supported decompilers: radare2 (fastest), angr (detailed), ghidra (best for GNNs).
+    Falls back to None on failure.
     """
     try:
-        from src.decompiler.radare2_extractor import Radare2Extractor
-        extractor = Radare2Extractor(binary_path)
-
-        if graph_type == "cfg":
-            graph = extractor.extract_cfg()
-        else:
-            graph = extractor.extract_cg()
+        if decompiler == "angr":
+            from src.decompiler.angr_extractor import AngrExtractor
+            extractor = AngrExtractor(binary_path)
+            if graph_type == "cfg":
+                graph = extractor.extract_cfg()
+            else:
+                graph = extractor.extract_cg()
+        elif decompiler == "ghidra":
+            from src.decompiler.ghidra_extractor import GhidraExtractor
+            extractor = GhidraExtractor(binary_path)
+            if graph_type == "cfg":
+                graph = extractor.extract_cfg()
+            else:
+                graph = extractor.extract_cg()
+        else:  # radare2 (default)
+            from src.decompiler.radare2_extractor import Radare2Extractor
+            extractor = Radare2Extractor(binary_path)
+            if graph_type == "cfg":
+                graph = extractor.extract_cfg()
+            else:
+                graph = extractor.extract_cg()
 
         if graph is None:
-            logger.warning(f"Radare2 returned None for {binary_path}")
+            logger.warning(f"{decompiler} returned None for {binary_path}")
             return None
 
         return graph
 
     except Exception as e:
-        logger.error(f"Graph extraction failed: {e}")
+        logger.error(f"Graph extraction failed ({decompiler}): {e}")
         return None
 
 
@@ -466,7 +480,12 @@ async def list_models():
 
 
 @app.post("/api/analyze")
-async def analyze_binary(file: UploadFile = File(...)):
+async def analyze_binary(
+    file: UploadFile = File(...),
+    decompiler: str = Form("radare2"),
+    graph_type: str = Form("cfg"),
+    model: str = Form("xgboost"),
+):
     """
     Main analysis endpoint.
 
@@ -484,6 +503,13 @@ async def analyze_binary(file: UploadFile = File(...)):
     start_time = datetime.now()
 
     logger.info(f"[{analysis_id}] Analysis request: {file.filename} ({file.size} bytes)")
+
+    # Validate config options
+    decompiler = decompiler if decompiler in ("angr", "ghidra", "radare2") else "radare2"
+    graph_type = graph_type if graph_type in ("cfg", "fcg") else "cfg"
+    model = model if model in ("xgboost", "random_forest", "svm") else "xgboost"
+
+    logger.info(f"[{analysis_id}] Config: decompiler={decompiler}, graph={graph_type}, model={model}")
 
     # ── Step 1: Validate ──
     _validate_file(file.filename, file.size or 0)
@@ -514,50 +540,35 @@ async def analyze_binary(file: UploadFile = File(...)):
         "sha256": file_hash,
         "timestamp": start_time.isoformat(),
         "status": "processing",
+        "decompiler": decompiler.capitalize(),
+        "graph_type": graph_type.upper(),
+        "model_name": model,
     }
 
-    # Extract FCG (Function Call Graph) — primary
-    fcg_graph = None
-    cfg_graph = None
+    # Extract the user-selected graph type with the user-selected decompiler
+    primary_graph = None
     graph_data = None
     graph_stats = {}
 
     try:
-        logger.info(f"[{analysis_id}] Extracting FCG with Radare2...")
-        fcg_graph = _extract_graph(str(sandbox_path), graph_type="fcg")
+        logger.info(f"[{analysis_id}] Extracting {graph_type.upper()} with {decompiler}...")
+        primary_graph = _extract_graph(str(sandbox_path), graph_type=graph_type, decompiler=decompiler)
 
-        if fcg_graph is not None:
-            graph_stats["fcg"] = {
-                "nodes": fcg_graph.number_of_nodes(),
-                "edges": fcg_graph.number_of_edges(),
+        if primary_graph is not None:
+            graph_stats[graph_type] = {
+                "nodes": primary_graph.number_of_nodes(),
+                "edges": primary_graph.number_of_edges(),
             }
-            graph_data = _graph_to_vis_data(fcg_graph)
-            logger.info(f"[{analysis_id}] FCG: {fcg_graph.number_of_nodes()} nodes, "
-                       f"{fcg_graph.number_of_edges()} edges")
+            graph_data = _graph_to_vis_data(primary_graph)
+            logger.info(f"[{analysis_id}] {graph_type.upper()}: {primary_graph.number_of_nodes()} nodes, "
+                       f"{primary_graph.number_of_edges()} edges")
         else:
-            logger.warning(f"[{analysis_id}] FCG extraction returned None")
+            logger.warning(f"[{analysis_id}] {graph_type.upper()} extraction returned None")
 
     except Exception as e:
-        logger.error(f"[{analysis_id}] FCG extraction failed: {e}")
+        logger.error(f"[{analysis_id}] {graph_type.upper()} extraction failed: {e}")
 
-    # Try CFG as well
-    try:
-        logger.info(f"[{analysis_id}] Extracting CFG with Radare2...")
-        cfg_graph = _extract_graph(str(sandbox_path), graph_type="cfg")
-
-        if cfg_graph is not None:
-            graph_stats["cfg"] = {
-                "nodes": cfg_graph.number_of_nodes(),
-                "edges": cfg_graph.number_of_edges(),
-            }
-            logger.info(f"[{analysis_id}] CFG: {cfg_graph.number_of_nodes()} nodes, "
-                       f"{cfg_graph.number_of_edges()} edges")
-
-    except Exception as e:
-        logger.error(f"[{analysis_id}] CFG extraction failed: {e}")
-
-    # Use whichever graph succeeded for features
-    analysis_graph = fcg_graph or cfg_graph
+    analysis_graph = primary_graph
 
     if analysis_graph is None:
         # ── No graph could be extracted ──

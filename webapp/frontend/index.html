@@ -46,6 +46,33 @@
         </div>
         <input type="file" id="fileInput" accept=".exe,.dll">
 
+        <!-- Decompiler & Graph Type Selection -->
+        <div class="config-row" id="configRow">
+            <div class="config-group">
+                <label for="decompilerSelect">🔧 Decompiler</label>
+                <select id="decompilerSelect">
+                    <option value="radare2" selected>Radare2 (fastest, 0.4s)</option>
+                    <option value="angr">Angr (detailed, 3.7s)</option>
+                    <option value="ghidra">Ghidra (best for GNNs, 13.1s)</option>
+                </select>
+            </div>
+            <div class="config-group">
+                <label for="graphTypeSelect">🕸️ Graph Type</label>
+                <select id="graphTypeSelect">
+                    <option value="cfg" selected>CFG (Control Flow Graph)</option>
+                    <option value="fcg">FCG (Function Call Graph)</option>
+                </select>
+            </div>
+            <div class="config-group">
+                <label for="modelSelect">🤖 Classifier</label>
+                <select id="modelSelect">
+                    <option value="xgboost" selected>XGBoost (95.94%)</option>
+                    <option value="random_forest">Random Forest (95.50%)</option>
+                    <option value="svm">SVM (83.44%)</option>
+                </select>
+            </div>
+        </div>
+
         <div class="file-preview" id="filePreview">
             <div class="file-icon">📄</div>
             <div class="file-details">
@@ -196,7 +223,7 @@
                     </div>
                     <div class="meta-item">
                         <span class="meta-label">Decompiler</span>
-                        <span class="meta-value">Radare2</span>
+                        <span class="meta-value" id="metaDecompiler">Radare2</span>
                     </div>
                 </div>
                 <div style="margin-top:24px;padding:16px;background:var(--bg-secondary);border-radius:var(--radius-sm)">
