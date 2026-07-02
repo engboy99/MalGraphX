@@ -1,0 +1,62 @@
+{
+  "GCN_angr_fcg": {
+    "model": "GCN",
+    "tool": "angr",
+    "graph_type": "fcg",
+    "hidden_channels": 128,
+    "num_layers": 3,
+    "best_val_acc": 0.9148148148148149,
+    "test_accuracy": 0.8555555555555555,
+    "checkpoint": "models/checkpoints/best_gcn_angr_fcg_binary.pt"
+  },
+  "GCN_ghidra_fcg": {
+    "model": "GCN",
+    "tool": "ghidra",
+    "graph_type": "fcg",
+    "hidden_channels": 128,
+    "num_layers": 3,
+    "best_val_acc": 0.9,
+    "test_accuracy": 0.8666666666666667,
+    "checkpoint": "models/checkpoints/best_gcn_ghidra_fcg_binary.pt"
+  },
+  "GCN_radare2_fcg": {
+    "model": "GCN",
+    "tool": "radare2",
+    "graph_type": "fcg",
+    "hidden_channels": 128,
+    "num_layers": 3,
+    "best_val_acc": 0.9037037037037037,
+    "test_accuracy": 0.8629629629629629,
+    "checkpoint": "models/checkpoints/best_gcn_radare2_fcg_binary.pt"
+  },
+  "GIN_angr_fcg": {
+    "model": "GIN",
+    "tool": "angr",
+    "graph_type": "fcg",
+    "hidden_channels": 128,
+    "num_layers": 3,
+    "best_val_acc": 0.9666666666666667,
+    "test_accuracy": 0.9592592592592593,
+    "checkpoint": "models/checkpoints/best_gin_angr_fcg_binary.pt"
+  },
+  "GIN_ghidra_fcg": {
+    "model": "GIN",
+    "tool": "ghidra",
+    "graph_type": "fcg",
+    "hidden_channels": 128,
+    "num_layers": 3,
+    "best_val_acc": 0.9592592592592593,
+    "test_accuracy": 0.9444444444444444,
+    "checkpoint": "models/checkpoints/best_gin_ghidra_fcg_binary.pt"
+  },
+  "GIN_radare2_fcg": {
+    "model": "GIN",
+    "tool": "radare2",
+    "graph_type": "fcg",
+    "hidden_channels": 128,
+    "num_layers": 3,
+    "best_val_acc": 0.9518518518518518,
+    "test_accuracy": 0.9222222222222223,
+    "checkpoint": "models/checkpoints/best_gin_radare2_fcg_binary.pt"
+  }
+}

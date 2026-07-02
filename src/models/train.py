@@ -47,13 +47,18 @@ def main():
     parser.add_argument('--model', type=str, default='GCN', choices=['GCN', 'GIN'])
     parser.add_argument('--epochs', type=int, default=100)
     parser.add_argument('--batch_size', type=int, default=64)
-    parser.add_argument('--lr', type=float, default=0.01)
+    parser.add_argument('--lr', type=float, default=0.001)
     parser.add_argument('--patience', type=int, default=20)
     parser.add_argument('--tool', type=str, required=True, choices=['angr', 'ghidra', 'radare2'])
     parser.add_argument('--graph-type', type=str, default='fcg', choices=['fcg', 'cfg'])
     parser.add_argument('--processed-dir', type=str, default='data/processed')
     parser.add_argument('--manifest', type=str, default='data/processed/balanced_manifest.txt')
     parser.add_argument('--output-json', type=str, default='results/classification_report/gnn_results.json')
+    parser.add_argument('--weight-decay', type=float, default=1e-4)
+    parser.add_argument('--binary', action='store_true')
+    parser.add_argument('--hidden-channels', type=int, default=64)
+    parser.add_argument('--num-layers', type=int, default=3)
+    parser.add_argument('--checkpoint-suffix', type=str, default='')
     args = parser.parse_args()
 
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -65,34 +70,46 @@ def main():
         tool=args.tool,
         graph_type=args.graph_type,
         manifest_path=args.manifest,
-        batch_size=args.batch_size
+        batch_size=args.batch_size,
+        binary_mode=args.binary,
     )
 
     num_features = dataset.num_node_features
     num_classes = dataset.num_classes
 
     if args.model == 'GCN':
-        model = GCN(num_node_features=num_features, num_classes=num_classes).to(device)
+        model = GCN(num_node_features=num_features, num_classes=num_classes,
+                    hidden_channels=args.hidden_channels,
+                    num_layers=args.num_layers).to(device)
     else:
-        model = GIN(num_node_features=num_features, num_classes=num_classes).to(device)
+        model = GIN(num_node_features=num_features, num_classes=num_classes,
+                    hidden_channels=args.hidden_channels,
+                    num_layers=args.num_layers).to(device)
 
-    optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
+    optimizer = torch.optim.Adam(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(
+        optimizer, mode='min', factor=0.5, patience=10, min_lr=1e-6)
 
     best_val_loss = float('inf')
+    best_val_acc = 0.0
     patience_counter = 0
     os.makedirs('models/checkpoints', exist_ok=True)
-    save_path = f'models/checkpoints/best_{args.model.lower()}_{args.tool}_{args.graph_type}.pt'
+    binary_suffix = '_binary' if args.binary else ''
+    save_path = (f'models/checkpoints/best_{args.model.lower()}_{args.tool}'
+                 f'_{args.graph_type}{binary_suffix}{args.checkpoint_suffix}.pt')
 
     print(f"Starting training {args.model} for {args.epochs} epochs...")
     for epoch in range(1, args.epochs + 1):
         train_loss, train_acc = train(model, train_loader, optimizer, device)
         val_loss, val_acc = test(model, val_loader, device)
+        scheduler.step(val_loss)
 
         print(f"Epoch: {epoch:03d}, Train Loss: {train_loss:.4f}, Train Acc: {train_acc:.4f}, "
               f"Val Loss: {val_loss:.4f}, Val Acc: {val_acc:.4f}")
 
         if val_loss < best_val_loss:
             best_val_loss = val_loss
+            best_val_acc = val_acc
             patience_counter = 0
             torch.save(model.state_dict(), save_path)
         else:
@@ -114,6 +131,10 @@ def main():
         'graph_type': args.graph_type,
         'test_accuracy': test_acc,
         'best_val_loss': best_val_loss,
+        'best_val_acc': best_val_acc,
+        'binary_mode': args.binary,
+        'hidden_channels': args.hidden_channels,
+        'num_layers': args.num_layers,
         'epochs_trained': epoch
     }
     

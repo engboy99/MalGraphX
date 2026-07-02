@@ -1,0 +1,14 @@
+[
+  {
+    "model": "GCN",
+    "tool": "angr",
+    "graph_type": "fcg",
+    "test_accuracy": 0.8555555555555555,
+    "best_val_loss": 0.30210629215946905,
+    "best_val_acc": 0.9148148148148149,
+    "binary_mode": true,
+    "hidden_channels": 128,
+    "num_layers": 3,
+    "epochs_trained": 50
+  }
+]

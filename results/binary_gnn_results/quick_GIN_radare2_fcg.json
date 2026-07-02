@@ -1,0 +1,14 @@
+[
+  {
+    "model": "GIN",
+    "tool": "radare2",
+    "graph_type": "fcg",
+    "test_accuracy": 0.9222222222222223,
+    "best_val_loss": 0.14904605724193432,
+    "best_val_acc": 0.9518518518518518,
+    "binary_mode": true,
+    "hidden_channels": 128,
+    "num_layers": 3,
+    "epochs_trained": 49
+  }
+]

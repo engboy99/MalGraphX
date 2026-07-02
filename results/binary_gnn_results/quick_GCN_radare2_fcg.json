@@ -1,0 +1,14 @@
+[
+  {
+    "model": "GCN",
+    "tool": "radare2",
+    "graph_type": "fcg",
+    "test_accuracy": 0.8629629629629629,
+    "best_val_loss": 0.28259447272177096,
+    "best_val_acc": 0.9037037037037037,
+    "binary_mode": true,
+    "hidden_channels": 128,
+    "num_layers": 3,
+    "epochs_trained": 50
+  }
+]

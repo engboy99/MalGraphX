@@ -1,0 +1,14 @@
+[
+  {
+    "model": "GCN",
+    "tool": "ghidra",
+    "graph_type": "fcg",
+    "test_accuracy": 0.8666666666666667,
+    "best_val_loss": 0.2809240620445322,
+    "best_val_acc": 0.9,
+    "binary_mode": true,
+    "hidden_channels": 128,
+    "num_layers": 3,
+    "epochs_trained": 50
+  }
+]
