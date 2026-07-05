@@ -47,7 +47,9 @@ Static analysis on a fixed corpus **cannot prove literal zero-day detection** (t
 
 > **We will claim:** the GNN detector, trained without family X, still detects X samples at R% (measured for all 5 families); the deployed system flags low-confidence samples as *Unknown (possible novel malware)* with a threshold calibrated on validation data only.
 >
-> **We will not claim:** detection of true in-the-wild zero-days, resistance to adversarial evasion, or generalization beyond Windows PE malware of the studied era.
+> **We will claim (robustness, Phase G):** evaluated resilience to *structural, semantics-preserving* graph-evasion attacks, with calibrated confidence and multi-decompiler fusion.
+>
+> **We will not claim:** detection of true in-the-wild zero-days; resistance to gradient/feature-space adversarial ML or an adaptive attacker who knows our model; or generalization beyond Windows PE malware of the studied era.
 
 ---
 
@@ -262,6 +264,55 @@ Step 3 is the money shot — it demonstrates, live, exactly what the panel asked
 
 ---
 
+## 8a. Phase G — Robustness & Next-Level System (second research pillar)
+
+The zero-day track (Workstream 2) makes the system *detect* novel malware; Phase G makes it *robust* — it holds up when (a) an adversary actively tries to evade it, (b) it must quantify its own uncertainty honestly, and (c) a component fails. This is the second research pillar and is fully parallelizable across the 4-member team. G1–G3 are **greenfield** — a code audit confirmed no adversarial, calibration, or ensemble code exists in the repo, so these are genuine novel contributions, not re-implementations.
+
+### G1 — Adversarial graph-space evasion attack ⭐ headline robustness result
+
+**Question answered:** *Can an attacker evade the detector by structurally perturbing a malware's function-call graph without changing its behaviour?*
+
+**Attack model — semantics-preserving, add-only perturbations** a real packer/obfuscator could produce:
+- **Dead-function / node injection** — add unreachable functions (nodes) with plausible edges.
+- **Call-edge insertion** — wire in calls to opaque predicates / junk routines.
+- **Wrapper / indirection** — split one real call into a chain of wrapper calls.
+
+Constraint: only *add* structure, never remove real calls — this preserves behaviour and models the realistic evasion direction (attackers bloat, they don't break their own malware).
+
+**Method:** implement as post-extraction transforms on the NetworkX FCG (before the PyG dataset is built), parameterised by a **perturbation budget** (+5 / 10 / 20 / 40 % nodes). New `src/features/graph_perturbations.py` + `scripts/adversarial_attack.py`. Re-run the trained binary GIN/GCN on perturbed graphs; plot **detection rate vs budget**.
+
+**The payoff — this validates the project's central claim.** Run the *same* attack against an import/string-feature baseline and compare degradation. If the topology-only features degrade more gracefully, it **empirically proves** the "obfuscation-resistant" property that is currently only hypothesised (vs Gao et al.'s text embeddings). Also compare across the 3 decompilers — does one produce graphs inherently more robust to perturbation?
+
+**Metrics:** detection rate at each budget, attack success rate, robustness gap vs baseline. → `results/robustness/adversarial_report.md` + curves. Pairs with the lighter UPX test (Completion Plan F6): present UPX as "real-world packing", G1 as "worst-case structural attack". **Effort:** ~1 week, 1–2 members.
+
+### G2 — Confidence calibration & trustworthy uncertainty
+
+**Why it matters here specifically:** the zero-day "Unknown" threshold τ (Z2) is only meaningful if model confidence is calibrated. An uncalibrated 0.9 that is really 0.6 makes the whole rejection mechanism unreliable — so calibration directly hardens the centerpiece.
+
+**Method:** **temperature scaling** — fit a scalar T on the *validation* logits by minimising NLL, then serve `softmax(logits/T)`. Drops in with zero architecture change (the models already emit raw logits; training already uses `cross_entropy`). Add **reliability diagrams + ECE / Brier** before vs after. `scripts/calibrate_model.py`, persisting T next to each checkpoint. Also finally **dump the per-sample CSV** (`y_true, y_pred, proba`) from `evaluate.py` — those arrays are already computed for the ROC curves but never saved, and reliability plots need them.
+
+**Feeds the webapp:** calibrated probabilities + calibrated τ replace the raw softmax in `_classify_features`, making the demo's Unknown verdict defensible ("confidence is calibrated; ECE dropped from X to Y"). → `results/robustness/calibration_report.md` + reliability diagrams. **Effort:** ~2–3 days, 1 member.
+
+### G3 — Multi-decompiler ensemble / fusion (robustness via redundancy)
+
+**The unique angle:** the project already extracts every binary with 3 decompilers — turn that *comparison study* into a *robustness mechanism*. If one decompiler fails on a sample (extraction has a real failure rate) or is evaded, the others cover.
+
+**Method:** late fusion of the per-decompiler models — **soft-voting** (average calibrated probabilities across angr/ghidra/radare2 FCG models) and a **stacking meta-classifier**. Compare fused vs best-single-decompiler. New `src/models/ensemble.py` + eval hook. **Key experiment: re-run G1's attack against the *ensemble*** — an attacker must now fool graphs from three different decompilers simultaneously, so fusion should resist evasion better than any single model.
+
+**Metrics:** fused vs single-best accuracy/F1/AUC; robustness-under-attack of ensemble vs single; failure-coverage (fraction of samples where ≥1 decompiler succeeded). → `results/robustness/ensemble_report.md`. **Effort:** ~3–4 days, 1 member. Greenfield.
+
+### G4 — System hardening (protects the live demo; lighter, do alongside)
+
+Not the research focus, but a "robust system" must not fall over on stage. All in `webapp/backend/app.py`, all cheap:
+- **PE magic-byte validation** in `_validate_file` — check `MZ` / `PE\0\0`, not just the extension, so a renamed non-PE is rejected cleanly instead of failing deep in extraction.
+- **Decompilation timeout** on the `/api/analyze` path — there is no wall-clock limit today, so a hung radare2 would freeze the demo indefinitely. Bound it.
+- **Decompiler fallback chain** in `_extract_graph` — if the requested decompiler returns `None`, try the next one. Directly turns the multi-decompiler design into uptime.
+- **Reproducibility (optional, if a member is free):** pin `requirements.txt` versions (the `>=` ranges plus `evaluate.py`'s own PyG train/eval-mismatch comment are a real risk), add `environment.yml` + a minimal `Dockerfile`, and convert `tests/test_extractors.py` (Linux-only smoke script) into a small cross-platform pytest. Recommended, not gating.
+
+**Team split (all of Phase G runs in Weeks 2–3, after base models exist; freeze in Week 4):** G1 → 1–2 members; G2 → 1; G3 → 1; G4 → shared/rotating.
+
+---
+
 ## 9. Deliverables Checklist & Evaluation-Day Storyline
 
 | Artifact | Serves | Week |
@@ -274,16 +325,20 @@ Step 3 is the money shot — it demonstrates, live, exactly what the panel asked
 | `results/zero_day/anomaly_baseline.md` | P1 rigor | 2 |
 | `results/evaluation_v2/`, `results/feature_report_pe_v2/` | O2, O3 | 3 |
 | `results/rigor/` (multi-seed, dedup, significance, cross-decompiler) | O3 | 2–3 |
-| Webapp with real model + Unknown verdict | O5 + P1 | 3 |
-| `docs/FYP_Final_Report.md` incl. Zero-Day chapter | all | 4 |
+| `results/robustness/adversarial_report.md` + curves | **Phase G1** | 2–3 |
+| `results/robustness/calibration_report.md` + reliability diagrams | **Phase G2** | 2–3 |
+| `results/robustness/ensemble_report.md` | **Phase G3** | 2–3 |
+| Webapp with real model + Unknown verdict + hardening (PE-validate, timeout, fallback) | O5 + P1 + G4 | 3 |
+| `docs/FYP_Final_Report.md` incl. Zero-Day **and Robustness** chapters | all | 4 |
 
 **10-minute presentation storyline:**
 1. *Problem & objectives* (1 min) — five supervisor objectives + panel's zero-day requirement.
 2. *Pipeline* (1 min) — 3 decompilers × 2 graphs, shared manifest, balanced expanded dataset.
 3. *O1–O3 results* (2 min) — stability finding; balanced 6-class results with mean±std; graphs beat the non-graph baseline.
 4. *O4* (2 min) — per-family structural signatures: stats + t-SNE + explainer subgraphs.
-5. *Zero-day* (3 min) — LOFO table, open-set curve, **live demo step 3: unseen family → Unknown/HIGH**.
-6. *Limitations & future work* (1 min) — dataset era, sampled families, adversarial robustness — stated *before* the panel asks.
+5. *Zero-day* (2 min) — LOFO table, open-set curve, **live demo: unseen family → Unknown/HIGH**.
+6. *Robustness* (2 min) — "we attacked our own model and it degraded gracefully (G1); our confidence is calibrated, ECE X→Y (G2); fusing 3 decompilers resists evasion (G3)."
+7. *Limitations & future work* (1 min) — dataset era, sampled families, structural-only evasion scope — stated *before* the panel asks.
 
 ---
 
@@ -297,6 +352,7 @@ Step 3 is the money shot — it demonstrates, live, exactly what the panel asked
 | Live-malware handling | Raw binaries on HPC only; `.gitignore` already blocks binaries/data; webapp demo uses archived samples locally, never fresh downloads on the presentation machine |
 | Threshold τ overfits to known unknowns | Calibrate on validation knowns only; report sensitivity of results to τ ± 20% |
 | MalwareBazaar stretch goal slips | It's a stretch for a reason — Z1+Z2 on figshare families fully satisfy P1 without it |
+| Adversarial attack (G1) shows the model *is* easily evaded | That is still a publishable, honest finding ("topology alone is insufficient under structural attack; fusion + calibration partially recover") — frame as a result, not a failure. Report it either way |
 | Timeline slip | Priority order is fixed: Phases A–E → Z1@1,800 → v2 dataset → Z1/Z2@v2 → webapp → stretch. **Z1 on the 1,800 set alone already answers the panel's requirement** — everything after amplifies it |
 
 ---
