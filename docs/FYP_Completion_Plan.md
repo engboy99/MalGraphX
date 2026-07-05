@@ -1,6 +1,8 @@
 # FYP Completion Plan
 ## Static Analysis of Malware Binary Files — All Supervisor Requirements
 
+> **Extended by [`Final_Evaluation_Master_Plan.md`](Final_Evaluation_Master_Plan.md)** — the one-month master plan covering the balanced dataset expansion, the panel-requested zero-day identification track, and the final-evaluation demo. Phases A–F below remain the base work it builds on.
+
 **Supervisor:** Dr. Kaveen Liyanage (kaveen.l@eie.ruh.ac.lk)
 **Date:** 2026-07-01
 
@@ -233,6 +235,126 @@ No architecture changes needed — the inference pipeline already exists.
 
 ---
 
+## Phase F — Research Rigor Upgrades (Recommended)
+
+Phases A–E complete the supervisor requirements. Phase F is what lifts the work from
+"solid FYP" to "research-grade": the gaps below are about *rigor of evidence*, not
+missing features. Ordered by value-per-effort.
+
+### Tier 1 — Cheap fixes that harden the science (do before submission)
+
+#### F1 — Multi-seed GNN results (variance, not single numbers)
+
+**Problem:** GNN results come from a single train/test split. One seed's 95.93% is
+fragile evidence, and the asymmetry with the baselines (which use 5-fold CV) will be
+noticed by examiners.
+
+**Action:** Re-run each reported GNN config with 3–5 random seeds; report **mean ± std**
+for every headline number. Costs only compute — add a `--seed` sweep around existing
+`train.py` calls (script: `scripts/run_multiseed_gnn.py`).
+
+**Output:** `results/rigor/multiseed_gnn_results.csv` + updated tables in the final report.
+
+#### F2 — Near-duplicate / leakage check
+
+**Problem:** Malware corpora are full of repacked variants of the same binary. If
+near-identical samples land in both train and test, the 95%+ numbers are partly inflated.
+
+**Action** (script: `scripts/dedup_check.py`):
+- Compute a **Weisfeiler-Lehman graph hash** per FCG (`networkx.weisfeiler_lehman_graph_hash`)
+- Count exact-duplicate graphs within and across the train/test split
+- Re-evaluate the best model on a deduplicated split; report both numbers
+
+**Key point:** even if accuracy drops after dedup, *showing the check was done* is worth
+more than the higher number. Report honestly.
+
+**Output:** `results/rigor/dedup_report.md` — duplicate counts + before/after accuracy.
+
+#### F3 — Non-graph baseline
+
+**Problem:** Every current model uses graphs, so the project can claim graphs *work*
+but not that they *help*.
+
+**Action:** Add one trivial baseline — PE-level features (file size, entropy, section
+count, import count) into the same RF/XGBoost harness, same manifest, same folds.
+If graph features beat it, the central premise is proven; if not, that is an honest
+and interesting finding.
+
+**Output:** one extra row per graph-type table in `results/evaluation/`.
+
+#### F4 — Statistical significance of model/decompiler comparisons
+
+**Problem:** Differences like XGBoost 95.94% (radare2_cfg) vs 95.39% (ghidra_fcg) may
+not be significant; the report currently implies rankings it cannot support.
+
+**Action:** McNemar's test (or paired t-test across folds) for the key comparisons:
+best model per graph type, and best graph type per model. State explicitly when
+differences are **not** significant — "decompiler choice does not significantly affect
+accuracy, but does affect extraction success rate and speed" is itself a strong finding.
+
+**Output:** `results/rigor/significance_tests.md`.
+
+### Tier 2 — Experiments that make the research distinctive
+
+#### F5 — Cross-decompiler generalization matrix ⭐ highest value
+
+**Idea:** Train on one decompiler's graphs, test on another's (all 3×3 pairings, FCG).
+This directly connects O1 (stability) to O3 (classification): if a model transfers
+across decompilers, the learned structures are real malware properties, not decompiler
+artifacts. **No project with a single decompiler can run this experiment** — it is the
+one this project is uniquely positioned to do, and needs no new infrastructure (all six
+graph sets share the same manifest).
+
+**Script to create:** `scripts/cross_decompiler_eval.py` — load checkpoint trained on
+tool A, evaluate on tool B's graphs for the same manifest samples.
+
+**Output:** `results/rigor/cross_decompiler_matrix.png` (3×3 heatmap) + summary table.
+
+#### F6 — Obfuscation-robustness test (validates the topology-only claim) ⭐
+
+**Problem:** The claim that topology-only node features are obfuscation-resistant
+(vs Gao et al.'s text embeddings) is currently a *hypothesis*, stated but never tested.
+
+**Action:**
+- Pack a subset (~50–100) of test binaries with **UPX**
+- Re-extract FCGs (radare2 — fastest), re-run inference with existing checkpoints
+- Report accuracy on packed vs unpacked versions of the same samples
+- Optionally contrast with an import/string-feature baseline to show it degrades more
+
+**Output:** `results/rigor/obfuscation_robustness.md`. ~1–2 days total; the whole
+extraction pipeline already exists.
+
+#### F7 — Node-feature ablation
+
+**Action:** Add one middle option between the current 5 topology features and Gao
+et al.'s 384-dim text embeddings — e.g. API/import names on FCG nodes or
+opcode-category histograms on CFG blocks — and quantify the accuracy-vs-robustness
+trade-off. Turns a design decision into an experiment.
+
+**Output:** ablation table in the final report.
+
+### Tier 3 — Stretch goals (only if time allows)
+
+- **F8 — Modern dataset validation:** current families are ~2013-era (Malicia).
+  BODMAS request already drafted (`docs/bodmas_access_request.md`); even a small
+  held-out evaluation on newer samples answers the inevitable "does this work on
+  modern malware?" question. Frame dataset age as a limitation regardless.
+- **F9 — Validate explanations, don't just show them:** when running Phase B3, report
+  **fidelity/sparsity metrics** (PyG's `Explainer` supports these), not only subgraph
+  pictures. "The top-10-edge subgraph alone retains 80% of prediction confidence" is
+  evidence; a picture is an illustration.
+- **F10 — Workshop paper:** with Tier 1 + one Tier 2 item done, the work is plausibly
+  submittable (IEEE regional conference / security workshop). Framing: *"How does
+  decompiler choice affect graph-based malware classification?"* — a question with no
+  good published answer; use the Gao et al. differentiation table below as the skeleton.
+
+**Recommended Phase F priority if only 2–3 extra days exist:**
+F1 (multi-seed) → F2 (dedup) → F5 (cross-decompiler) → F6 (UPX robustness).
+F5 and F6 are the two that transform "we built a pipeline and got 95%" into
+"we answered a research question."
+
+---
+
 ## Execution Timeline
 
 | Phase | Task | Est. Compute | Est. Coding | When |
@@ -245,8 +367,14 @@ No architecture changes needed — the inference pipeline already exists.
 | C | decompiler_impact_matrix.py | instant | 1 hr | Today |
 | D | Fix /api/analyze response | 30 min | 2 hrs | Tomorrow |
 | E | FYP_Final_Report.md | — | 4 hrs | After all results |
+| F1 | Multi-seed GNN reruns | 6–12 hrs | 1 hr | Overnight, with Phase A |
+| F2 | Dedup / leakage check | 30 min | 2 hrs | Any time |
+| F3 | Non-graph baseline | 20 min | 2 hrs | Any time |
+| F4 | Significance tests | instant | 1–2 hrs | After F1 |
+| F5 | Cross-decompiler matrix | 1 hr | 2–3 hrs | After Phase A |
+| F6 | UPX robustness test | 2–4 hrs | 3–4 hrs | If time allows |
 
-**Total remaining:** ~2–3 focused days
+**Total remaining:** ~2–3 focused days for Phases A–E; +2–3 days for Phase F Tiers 1–2
 
 ---
 
@@ -261,6 +389,11 @@ No architecture changes needed — the inference pipeline already exists.
 | `results/unique_structures/explainer/subgraph_{family}.png` × 5 | O4 |
 | `results/unique_structures/decompiler_impact_heatmap.png` | O1+O3 |
 | `docs/FYP_Final_Report.md` | All 5 |
+| `results/rigor/multiseed_gnn_results.csv` | F1 — result robustness |
+| `results/rigor/dedup_report.md` | F2 — leakage check |
+| `results/rigor/significance_tests.md` | F4 — honest rankings |
+| `results/rigor/cross_decompiler_matrix.png` | F5 — O1↔O3 link |
+| `results/rigor/obfuscation_robustness.md` | F6 — validates topology-only claim |
 
 ---
 
