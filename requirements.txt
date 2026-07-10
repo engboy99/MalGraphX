@@ -1,5 +1,6 @@
 # ============================================
 # Static Malware Binary Analysis - Dependencies
+# Updated: Phase 2 (Zero-Day / Open-Set Detection)
 # ============================================
 
 # --- Core ---
@@ -25,8 +26,16 @@ xgboost>=1.7
 torch>=2.0
 torch-geometric>=2.4
 
-# --- Explainability ---
+# --- Explainability (Phase 3) ---
 captum>=0.6
+
+# --- Phase 2: Zero-Day / Open-Set Detection ---
+# Deep SVDD — uses torch (already listed above)
+# MC Dropout — uses torch (already listed above)
+# Mahalanobis — uses numpy/scipy (already listed above)
+hdbscan>=0.8.33          # Novel family clustering (Phase 2f)
+umap-learn>=0.5.3        # UMAP dimensionality reduction (Phase 2f)
+plotly>=5.15             # Interactive UMAP HTML output (Phase 2f)
 
 # --- Web Prototype ---
 fastapi>=0.100
