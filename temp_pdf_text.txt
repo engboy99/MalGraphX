@@ -1,0 +1,219 @@
+Static Analysis of 
+Malware Binaries 
+Using Graph-Based 
+Machine Learning
+Progress Evaluation
+Members:
+Kavinda S.O               EG/2021/4608
+Kodikara A.W             EG/2021/4613
+Manthilaka M.M.P.L  EG/2021/4671
+Senavirathna P.U.S    EG/2021/4805
+
+Introduction & Motivation
+Graph-based static malware analysis framework 
+for malware family classification using CFG/FCG representations and ML/GNN models.
+Growing Malware Threat
+450,000+ 
+New malware samples detected daily 
+Rapid malware evolution
+Zero-day attacks increasingSignature-based
+Signature-based systems fail
+against polymorphic/Zero-day
+threatsOur  Approach
+Static structural analysis
+via graph ML 
+2
+
+CFG FCG
+low-level high-level
+detailed compact
+execution flow behavior flowControl Flow Graph (CFG)CFG vs FCG Explanation
+01
+        Start
+           |
+      [Condition]
+       /      \
+   True           False
+     |           |
+ [Block A]      [Block B]
+      \       /
+          End
+• Instruction-level execution representation
+• Nodes = basic blocks
+• Edges = control transfers
+• Detects low-level behavioral patterns
+• Instruction-level execution representation
+• Nodes = basic blocks
+• Edges = control transfers
+• Detects low-level behavioral patterns
+Function Call Graph (FCG)
+• High-level inter-function relationships
+• Nodes = functions
+• Edges = function calls
+• Captures malware behavior structure
+• High-level inter-function relationships
+• Nodes = functions
+• Edges = function calls
+• Captures malware behavior structure02
+         main()
+         /    |       \
+ encrypt()     send()     delete()
+                 |
+              network()
+3
+
+Architecture Flow Diagram
+4
+
+Milestones Achieved Since Proposal
+PHASE 1 — Decompilation Pipeline
+• Multi-decompiler CFG/FCG extraction using Angr, Ghidra, and Radare2
+• Automated graph generation pipeline completed across PE malware binaries
+PHASE 2 — Stability Analysis
+• Inter-tool graph consistency evaluated using similarity and spectral metrics
+• Deterministic graph reconstruction verified across repeated executions
+PHASE 3 — Feature Extraction
+• 36 structural and spectral graph features extracted from CFG/FCG representations
+• Feature importance and distribution analysis completed for malware classification
+PHASE 4 — Classification & Evaluation
+• 30 ML/GNN configurations trained and evaluated across multiple graph types
+• Best model achieved 95.94% malware family classification accuracy
+5
+
+Tool Node Jaccard Edge Jaccard Result
+Angr 1 1 100% Deterministic
+Ghidra 1 1 100% Deterministic
+Radare2 1 1 100% Deterministic
+Intra-Tool Determinism
+All three tools achieve perfect determinism across 3 repeated runs.
+Any differences between tools are algorithmic, not random.
+6
+
+Tool TechniqueMedian
+FCG  
+TimeFCG Failure  
+RateAvg FCG
+NodesMedian
+CFG TimeCFG Failure
+RateAvg CFG
+Nodes
+AngrSymbolic
+execution8.0s 2.7% 983 3.7s 3.40% 7,853
+GhidraP-Code IR
+(headless)27.1s 0.9% 486 13.1s 1.20% 4,089
+Radare2Linear
+sweep
+(r2pipe)0.3s 2.2% 339 0.4s 0.10% 3,283
+Decompiler Stability Analysis
+7
+FCG Failure rate CFG  Failure rate
+
+Pair Addr Jaccard Degree EMD Spectral Dist Motif Cosine Node Diff
+Ghidra - R2 0.632 0.56 0.025 0.976 151
+Angr - Ghidra 0.139 0.8 0.057 0.863 499
+Angr - R2 0.117 0.91 0.063 0.864 644
+Inter-Tool Structural Similarity
+8
+
+ Feature Extraction & Ablation
+10 Topological Features:
+num_nodes, num_edges, density, avg_degree, max_degree,
+clustering_coefficient, connected_components, betweenness,
+degree_assortativity, num_cycles
+26 Spectral Features:
+20 Laplacian eigenvalues + 3 HKS (t=1,5,10) + 3 WKS (e=1,2,5)
+9
+
+Graph Type Topo Only (10) Spectral Only (26) Combined (36)
+Ghidra CFG 95.94% 88.72% 95.67%
+Ghidra FCG 94.83% 93.72% 95.28%
+Radare2 CFG 95.78% 88.06% 95.78%
+Radare2 FCG 95.39% 93.17% 95.17%
+Angr CFG 95.17% 81.33% 95.11%
+Angr FCG 95.22% 85.72% 94.94% Feature Ablation
+How much does each feature group contribute? 
+Key Findings:
+10 topological features alone -> ~95%
+10
+
+Phase 4 — Traditional ML Classification 
+ XGBoost and Random Forest are both excellent — achieving 94–96% accuracy on every graph type. The difference between them is marginal.
+ Graph type barely matters for tree-based models — all tools and graph types produce nearly identical results (94–96%).
+Overall best: XGBoost on radare2_cfg → 95.94% 
+1 1
+
+Best Baseline: XGBoost on radare2_cfg
+1 2
+
+Graph Neural Network Results
+ GCN outperforms GIN on 5 out of 6 graph typesKey Findings :
+FCG consistently beats CFG for GCN - This confirms that function-level structure is more informative than basic-block-level structure for GNNs.
+ Ghidra produces the best graphs for GNN classification — the top GCN result uses Ghidra graphs.
+Only 2 GNN models meet the ≥ 85% target (GCN ghidra_fcg: 87.41%, GIN radare2_fcg: 85.56%)1 3
+
+Full 5-Model Comparison & Statistical Test
+1 4
+
+UI Prototype Demonstration
+Interactive Malware Analysis Interface1 5
+
+Engineered features > GNNs on small datasets
+XGBoost 95.9% vs GCN 87.4% (p=0.031)
+Engineered features > GNNs on small datasets
+XGBoost 95.9% vs GCN 87.4% (p=0.031)10 topological features achieve ~95% alone
+Density is the single most informative feature
+10 topological features achieve ~95% alone
+Density is the single most informative featureAll decompilers are perfectly deterministic
+Intra-tool Jaccard = 1.0 on all runs
+All decompilers are perfectly deterministic
+Intra-tool Jaccard = 1.0 on all runs
+Recommended Decompiler for GNN models: Ghidra
+Ghidra FCG & GCN
+Recommended Decompiler for GNN models: Ghidra
+Ghidra FCG & GCNKey Research Findings
+1 6
+
+C h a l l e n g e S o l u t i o n
+Dealing and storing malwares Dedicated storage device + VM
+GIN collapsed to ~40% accuracy on most graphsIdentified root cause: global_add_pool size bias;
+fix documented (switch to mean pool)
+Decompiler failures on packed binariesFilter failed extractions; use intersection
+of 1,800 common binaries for fair comparison
+Large-scale batch processing (59K+ extractions)Parallel processing with multiprocessing;
+Radare2 selected for speed (0.4s median)
+GNN training on small dataset (1,260 train)Documented as limitation;
+traditional ML confirmed as better approachChallenges & Solutions
+17
+
+Upcoming Work 
+01 Identifying new malware and families
+through graph structural patterns
+Identifying new malware and families
+through graph structural patterns
+03
+04Fix GIN Pooling
+ Fix GIN Pooling
+Improve web prototype
+ Improve web prototype02 GNN Explainer
+ GNN Explainer
+1 8
+
+01
+03
+05
+0602
+04Built complete pipeline: Binary → Graph → Features → Classification
+ Built complete pipeline: Binary → Graph → Features → Classification
+Proved all 3 decompilers are 100% deterministic
+ Proved all 3 decompilers are 100% deterministic
+Statistical evidence: baselines > GNNs on small datasets (p=0.031)
+ Statistical evidence: baselines > GNNs on small datasets (p=0.031)Achieved 95.94% accuracy (exceeds 85% target by ~11 points)
+ Achieved 95.94% accuracy (exceeds 85% target by ~11 points)
+Trained 30 models across 5 architectures × 6 graph types
+ Trained 30 models across 5 architectures × 6 graph types
+Key insight: 10 topological features alone achieve ~95% accuracy
+ Key insight: 10 topological features alone achieve ~95% accuracySummary & Contribution
+1 9
+
+Thank You
+2 0
