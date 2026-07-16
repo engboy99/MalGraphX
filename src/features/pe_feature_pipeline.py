@@ -30,6 +30,7 @@ import argparse
 import logging
 from pathlib import Path
 from collections import Counter
+from multiprocessing import Pool
 
 import numpy as np
 import pandas as pd
@@ -126,25 +127,32 @@ def load_graphs_for_type(data_dir, tool, graph_type, binary_to_family):
 # Feature Extraction
 # ─────────────────────────────────────────────
 
-def extract_features(samples):
+def _extract_one(sample):
+    graph = sample['graph']
+    try:
+        topo = extract_topological_features(graph)
+    except Exception:
+        topo = {}
+    try:
+        spec = extract_spectral_features(graph, num_eigenvalues=20,
+                                         hks_t=[1.0, 5.0, 10.0],
+                                         wks_e=[1.0, 2.0, 5.0])
+    except Exception:
+        spec = {}
+    row = {**topo, **spec}
+    row['label'] = sample['label']
+    row['binary'] = sample['binary']
+    return row
+
+
+def extract_features(samples, workers=1):
     """Extract topological + spectral features for all samples."""
-    rows = []
-    for sample in tqdm(samples, desc="    Extracting features", ncols=80):
-        graph = sample['graph']
-        try:
-            topo = extract_topological_features(graph)
-        except Exception:
-            topo = {}
-        try:
-            spec = extract_spectral_features(graph, num_eigenvalues=20,
-                                             hks_t=[1.0, 5.0, 10.0],
-                                             wks_e=[1.0, 2.0, 5.0])
-        except Exception:
-            spec = {}
-        row = {**topo, **spec}
-        row['label'] = sample['label']
-        row['binary'] = sample['binary']
-        rows.append(row)
+    if workers <= 1:
+        rows = [_extract_one(s) for s in tqdm(samples, desc="    Extracting features", ncols=80)]
+    else:
+        with Pool(workers) as pool:
+            rows = list(tqdm(pool.imap(_extract_one, samples, chunksize=8),
+                             total=len(samples), desc="    Extracting features", ncols=80))
     return pd.DataFrame(rows)
 
 
@@ -382,6 +390,8 @@ def main():
                         help='Labeled manifest (full paths with family in path)')
     parser.add_argument('--output',    default='results/feature_report_pe',
                         help='Output directory')
+    parser.add_argument('--workers', type=int, default=1,
+                        help='Parallel workers for feature extraction (default: 1, no multiprocessing)')
     parser.add_argument('--graph-types', nargs='+', default=None,
                         help='Specific graph types to run, e.g. angr_cfg ghidra_fcg '
                              '(default: all 6)')
@@ -426,7 +436,7 @@ def main():
         logger.info(f"  Family distribution: {dict(sorted(fam_dist.items()))}")
 
         # Step 2: Extract features
-        df = extract_features(samples)
+        df = extract_features(samples, workers=args.workers)
         csv_path = output_dir / f'feature_matrix_{tag}.csv'
         df.to_csv(csv_path, index=False)
         logger.info(f"  Feature matrix: {df.shape} → {csv_path.name}")
