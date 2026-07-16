@@ -46,7 +46,7 @@ def main():
     args = parser.parse_args()
 
     lines = read_manifest(args.manifest)
-    names = [Path(l).name for l in lines]
+    names = [Path(l).stem for l in lines]  # .stem matches '<stem>_run1.pkl'
     families = [family_of(l) for l in lines]
     cluster_map = load_cluster_map(args.cluster_map)
     clusters = [cluster_for(n, cluster_map) for n in names]

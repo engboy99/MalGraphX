@@ -294,7 +294,7 @@ def load_graphs(processed_dir, graph_type='fcg', manifest_path=None):
         allowed_binaries = set()
         FAMILIES = {'Benign', 'Locker', 'Mediyes', 'Winwebsec', 'Zbot', 'Zeroaccess'}
         for line in manifest_lines:
-            bname = Path(line).name  # .name (not .stem) to match '<name>_run1.pkl'
+            bname = Path(line).stem  # .stem matches batch_runner's '<stem>_run1.pkl'
             allowed_binaries.add(bname)
             for fam in FAMILIES:
                 if fam in line:

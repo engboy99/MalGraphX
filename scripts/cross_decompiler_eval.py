@@ -34,7 +34,7 @@ TOOLS = ['angr', 'ghidra', 'radare2']
 def shared_test_names(manifest, cluster_map_path, seed):
     """Deterministic group-aware test-split names (tool-independent)."""
     lines = read_manifest(manifest)
-    names = [Path(l).name for l in lines]
+    names = [Path(l).stem for l in lines]  # .stem matches '<stem>_run1.pkl'
     families = [family_of(l) for l in lines]
     cmap = load_cluster_map(cluster_map_path) if Path(cluster_map_path).exists() else {}
     _, _, test = make_group_aware_split(names, families, cmap, seed=seed)

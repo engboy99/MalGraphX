@@ -2,9 +2,10 @@
 Shared helpers for the balanced-dataset construction scripts
 (select_delta_extraction.py, build_balanced_manifest.py).
 
-Keying convention: binaries are keyed on Path(path).name — the graph pickles
-are named '<name>_run1.pkl', so .name (not .stem) round-trips filenames that
-contain dots.
+Keying convention: binaries are keyed on Path(path).stem — batch_runner.py
+names pickles '<stem>_run1.pkl' (extension stripped), e.g. raw '8a6d...09.exe'
+-> '8a6d...09_run1.pkl'. Multi-dot names keep their inner dots (.stem only
+strips the last suffix), matching batch_runner exactly.
 """
 
 import os
@@ -31,10 +32,11 @@ def family_from_path(path, raw_root):
 
 def find_raw_binaries(raw_root):
     """
-    Walk the raw dataset, returning {name: (full_path, family)}.
+    Walk the raw dataset, returning {stem: (full_path, family)}.
 
-    On duplicate names, paths containing 'Dataset' win (the curated corpus
-    directory) so stray copies elsewhere don't shadow it.
+    Keys are Path(fname).stem to match batch_runner's '<stem>_run1.pkl'
+    pickle naming. On duplicate stems, paths containing 'Dataset' win (the
+    curated corpus directory) so stray copies elsewhere don't shadow it.
     """
     raw_root = Path(raw_root)
     binaries = {}
@@ -47,9 +49,10 @@ def find_raw_binaries(raw_root):
             fam = family_from_path(full, raw_root)
             if fam == 'Unknown':
                 continue
-            if fname in binaries and 'Dataset' not in full:
+            stem = Path(fname).stem
+            if stem in binaries and 'Dataset' not in full:
                 continue
-            binaries[fname] = (full, fam)
+            binaries[stem] = (full, fam)
     return binaries
 
 

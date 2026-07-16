@@ -5,8 +5,8 @@ Implements the leakage-prevention contract from docs/decompiler_comparison_plan.
 every WL-hash duplicate cluster must land wholly inside one split (or CV fold),
 so no model is ever tested on a graph structurally identical to a training graph.
 
-Keying convention: binaries are keyed on Path(line).name (matches the
-'<name>_run1.pkl' pickle naming). Cluster maps come from
+Keying convention: binaries are keyed on Path(line).stem (matches
+batch_runner's '<stem>_run1.pkl' pickle naming). Cluster maps come from
 scripts/build_balanced_manifest.py (data/processed/cluster_map.csv).
 
 Used by malware_graph_dataset.get_group_aware_loaders, scripts/make_cv_folds.py,
@@ -74,7 +74,7 @@ def make_group_aware_split(names, families, cluster_map,
 
     Parameters
     ----------
-    names : list[str]           binary names (Path(line).name)
+    names : list[str]           binary names (Path(line).stem)
     families : list[str]        family per name (same order)
     cluster_map : dict          name -> cluster_id
     Returns
