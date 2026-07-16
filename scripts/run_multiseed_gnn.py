@@ -119,6 +119,10 @@ def main():
     parser.add_argument('--manifest',
                         default='data/processed/balanced_family_manifest_v2.txt')
     parser.add_argument('--cluster-map', default='data/processed/cluster_map.csv')
+    parser.add_argument('--retries', type=int, default=2,
+                        help='re-run a failed job this many times; crashes on '
+                             'this box are transient hardware faults (i9-14900K '
+                             'Raptor Lake instability), not code bugs')
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--smoke', action='store_true',
                         help='one quick run (5 epochs) to validate the pipeline')
@@ -150,12 +154,17 @@ def main():
             print(f'[{i}/{len(jobs)}] skip {m}_{t}_{g}_seed{s} (exists)')
             continue
         print(f'[{i}/{len(jobs)}] run {m}_{t}_{g}_seed{s}')
-        rc = subprocess.run(cmd, cwd=str(PROJECT_ROOT)).returncode
+        rc = 1
+        for attempt in range(1, args.retries + 2):
+            rc = subprocess.run(cmd, cwd=str(PROJECT_ROOT)).returncode
+            if rc == 0:
+                break
+            print(f'  attempt {attempt} FAILED (rc={rc})'
+                  + (' — retrying' if attempt <= args.retries else ''))
         if rc == 0:
             done += 1
         else:
             failed += 1
-            print(f'  FAILED (rc={rc})')
 
     if not args.dry_run:
         print(f'\ndone={done} skipped={skipped} failed={failed}')
