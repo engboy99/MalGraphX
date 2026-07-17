@@ -1,0 +1,47 @@
+{
+  "seed": 42,
+  "mode": "cluster-aware",
+  "target": 279,
+  "cap": 300,
+  "dedup_basis": "angr_fcg",
+  "wl_iterations": 3,
+  "families": {
+    "Benign": {
+      "complete": 831,
+      "unique_structures": 795,
+      "selected": 279,
+      "duplicate_rate": 0.0433
+    },
+    "Locker": {
+      "complete": 279,
+      "unique_structures": 166,
+      "selected": 279,
+      "duplicate_rate": 0.405
+    },
+    "Mediyes": {
+      "complete": 441,
+      "unique_structures": 191,
+      "selected": 279,
+      "duplicate_rate": 0.5669
+    },
+    "Winwebsec": {
+      "complete": 300,
+      "unique_structures": 244,
+      "selected": 279,
+      "duplicate_rate": 0.1867
+    },
+    "Zbot": {
+      "complete": 290,
+      "unique_structures": 211,
+      "selected": 279,
+      "duplicate_rate": 0.2724
+    },
+    "Zeroaccess": {
+      "complete": 300,
+      "unique_structures": 286,
+      "selected": 279,
+      "duplicate_rate": 0.0467
+    }
+  },
+  "total_selected": 1674
+}

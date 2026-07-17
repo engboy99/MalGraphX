@@ -1,0 +1,252 @@
+[
+  {
+    "question": "RQ2a_baseline",
+    "model": "Random Forest",
+    "graph_type": "cfg",
+    "friedman_stat": 19.519999999999982,
+    "friedman_p": 5.771462213521085e-05,
+    "avg_ranks": {
+      "angr": 2.32,
+      "ghidra": 1.28,
+      "radare2": 2.4
+    },
+    "means": {
+      "angr": 0.9096020251697938,
+      "ghidra": 0.9298251344768186,
+      "radare2": 0.8998501586493152
+    },
+    "posthoc_kind": "nemenyi",
+    "posthoc": {
+      "angr_vs_ghidra": 0.0006905718666727623,
+      "angr_vs_radare2": 0.9568593556551279,
+      "ghidra_vs_radare2": 0.00022136120444649077
+    },
+    "winner_if_significant": "ghidra",
+    "low_power": false
+  },
+  {
+    "question": "RQ2a_baseline",
+    "model": "Random Forest",
+    "graph_type": "fcg",
+    "friedman_stat": 7.28000000000003,
+    "friedman_p": 0.026252343965687572,
+    "avg_ranks": {
+      "angr": 2.24,
+      "ghidra": 1.56,
+      "radare2": 2.2
+    },
+    "means": {
+      "angr": 0.909989020929785,
+      "ghidra": 0.923502050141463,
+      "radare2": 0.9117503985965082
+    },
+    "posthoc_kind": "nemenyi",
+    "posthoc": {
+      "angr_vs_ghidra": 0.04282462616143046,
+      "angr_vs_radare2": 0.9890344528025087,
+      "ghidra_vs_radare2": 0.06116000145810141
+    },
+    "winner_if_significant": "ghidra",
+    "low_power": false
+  },
+  {
+    "question": "RQ2a_baseline",
+    "model": "SVM",
+    "graph_type": "cfg",
+    "friedman_stat": 42.56,
+    "friedman_p": 5.73077589002139e-10,
+    "avg_ranks": {
+      "angr": 2.96,
+      "ghidra": 1.12,
+      "radare2": 1.92
+    },
+    "means": {
+      "angr": 0.7359114227796237,
+      "ghidra": 0.8226778562402544,
+      "radare2": 0.7804298979313182
+    },
+    "posthoc_kind": "nemenyi",
+    "posthoc": {
+      "angr_vs_ghidra": 2.3245805280680543e-10,
+      "angr_vs_radare2": 0.0006905718666727623,
+      "ghidra_vs_radare2": 0.012987661373194292
+    },
+    "winner_if_significant": "ghidra",
+    "low_power": false
+  },
+  {
+    "question": "RQ2a_baseline",
+    "model": "SVM",
+    "graph_type": "fcg",
+    "friedman_stat": 34.879999999999995,
+    "friedman_p": 2.6662706719135086e-08,
+    "avg_ranks": {
+      "angr": 2.96,
+      "ghidra": 1.6,
+      "radare2": 1.44
+    },
+    "means": {
+      "angr": 0.7322344580640194,
+      "ghidra": 0.7914131501922205,
+      "radare2": 0.7886537633546437
+    },
+    "posthoc_kind": "nemenyi",
+    "posthoc": {
+      "angr_vs_ghidra": 4.547428659629205e-06,
+      "angr_vs_radare2": 2.3068383059321462e-07,
+      "ghidra_vs_radare2": 0.838361062141111
+    },
+    "winner_if_significant": "radare2",
+    "low_power": false
+  },
+  {
+    "question": "RQ2a_baseline",
+    "model": "XGBoost",
+    "graph_type": "cfg",
+    "friedman_stat": 11.759999999999991,
+    "friedman_p": 0.0027947852750368567,
+    "avg_ranks": {
+      "angr": 2.28,
+      "ghidra": 1.44,
+      "radare2": 2.28
+    },
+    "means": {
+      "angr": 0.9120017108620081,
+      "ghidra": 0.9284300803425275,
+      "radare2": 0.9118552799750504
+    },
+    "posthoc_kind": "nemenyi",
+    "posthoc": {
+      "angr_vs_ghidra": 0.008375869035411765,
+      "angr_vs_radare2": 1.0,
+      "ghidra_vs_radare2": 0.008375869035411765
+    },
+    "winner_if_significant": "ghidra",
+    "low_power": false
+  },
+  {
+    "question": "RQ2a_baseline",
+    "model": "XGBoost",
+    "graph_type": "fcg",
+    "friedman_stat": 4.560000000000002,
+    "friedman_p": 0.10228420671553735,
+    "avg_ranks": {
+      "angr": 2.28,
+      "ghidra": 1.68,
+      "radare2": 2.04
+    },
+    "means": {
+      "angr": 0.9083239998965331,
+      "ghidra": 0.9200831934940379,
+      "radare2": 0.9138169569814092
+    },
+    "posthoc_kind": "nemenyi",
+    "posthoc": {
+      "angr_vs_ghidra": 0.08554257165495804,
+      "angr_vs_radare2": 0.6727656629099583,
+      "ghidra_vs_radare2": 0.4105912332739039
+    },
+    "winner_if_significant": null,
+    "low_power": false
+  },
+  {
+    "question": "RQ2b_gnn",
+    "model": "GCN",
+    "graph_type": "cfg",
+    "friedman_stat": 10.0,
+    "friedman_p": 0.006737946999085468,
+    "avg_ranks": {
+      "angr": 3.0,
+      "ghidra": 1.0,
+      "radare2": 2.0
+    },
+    "means": {
+      "angr": 0.4181818867987711,
+      "ghidra": 0.6993691928126607,
+      "radare2": 0.5516429457848966
+    },
+    "posthoc_kind": "nemenyi",
+    "posthoc": {
+      "angr_vs_ghidra": 0.004463515591762057,
+      "angr_vs_radare2": 0.2537844874823234,
+      "ghidra_vs_radare2": 0.2537844874823234
+    },
+    "winner_if_significant": "ghidra",
+    "low_power": true
+  },
+  {
+    "question": "RQ2b_gnn",
+    "model": "GCN",
+    "graph_type": "fcg",
+    "friedman_stat": 5.200000000000003,
+    "friedman_p": 0.0742735782143338,
+    "avg_ranks": {
+      "angr": 2.8,
+      "ghidra": 1.8,
+      "radare2": 1.4
+    },
+    "means": {
+      "angr": 0.59036590245253,
+      "ghidra": 0.6241660392457847,
+      "radare2": 0.6806895739613159
+    },
+    "posthoc_kind": "nemenyi",
+    "posthoc": {
+      "angr_vs_ghidra": 0.2537844874823233,
+      "angr_vs_radare2": 0.06888689651544067,
+      "ghidra_vs_radare2": 0.8022411255720053
+    },
+    "winner_if_significant": null,
+    "low_power": true
+  },
+  {
+    "question": "RQ2b_gnn",
+    "model": "GIN",
+    "graph_type": "cfg",
+    "friedman_stat": 7.6000000000000085,
+    "friedman_p": 0.0223707718561655,
+    "avg_ranks": {
+      "angr": 3.0,
+      "ghidra": 1.6,
+      "radare2": 1.4
+    },
+    "means": {
+      "angr": 0.7511388854864621,
+      "ghidra": 0.8492325548671529,
+      "radare2": 0.8596003656218608
+    },
+    "posthoc_kind": "nemenyi",
+    "posthoc": {
+      "angr_vs_ghidra": 0.06888689651544067,
+      "angr_vs_radare2": 0.030662749794239996,
+      "ghidra_vs_radare2": 0.9463703911658415
+    },
+    "winner_if_significant": "radare2",
+    "low_power": true
+  },
+  {
+    "question": "RQ2b_gnn",
+    "model": "GIN",
+    "graph_type": "fcg",
+    "friedman_stat": 6.400000000000006,
+    "friedman_p": 0.04076220397836611,
+    "avg_ranks": {
+      "angr": 2.8,
+      "ghidra": 1.2,
+      "radare2": 2.0
+    },
+    "means": {
+      "angr": 0.8176833148897348,
+      "ghidra": 0.8874614818495363,
+      "radare2": 0.8501503560017565
+    },
+    "posthoc_kind": "nemenyi",
+    "posthoc": {
+      "angr_vs_ghidra": 0.030662749794239996,
+      "angr_vs_radare2": 0.4151135003525357,
+      "ghidra_vs_radare2": 0.415113500352536
+    },
+    "winner_if_significant": "ghidra",
+    "low_power": true
+  }
+]
