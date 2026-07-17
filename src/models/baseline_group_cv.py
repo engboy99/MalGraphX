@@ -89,7 +89,11 @@ def main():
             for repeat in range(n_reps):
                 for fold in range(n_folds):
                     te = (merged['repeat'] == repeat) & (merged['fold'] == fold)
-                    tr = ~te
+                    # Train strictly within the same repeat: the merge duplicates
+                    # every binary once per repeat, so `~te` would leak the test
+                    # binaries' exact feature vectors into training via the other
+                    # repeats (RF/XGB then memorize them -> perfect scores).
+                    tr = (merged['repeat'] == repeat) & (merged['fold'] != fold)
                     if te.sum() == 0 or tr.sum() == 0:
                         continue
                     from sklearn.base import clone

@@ -42,12 +42,34 @@ def shared_test_names(manifest, cluster_map_path, seed):
     return dict(zip(names, families)), test
 
 
-@torch.no_grad()
-def eval_on(model, dataset, device, batch_size=64):
-    from sklearn.metrics import f1_score, accuracy_score
+# Worker state for materialize(); set before the pool forks (copy-on-write).
+_MAT_DS = None
+
+
+def _materialize_one(i):
+    return _MAT_DS[i]
+
+
+def materialize(dataset, workers):
+    """Convert every graph in the dataset to a PyG Data object (CPU-bound)."""
+    global _MAT_DS
     if len(dataset) == 0:
+        return []
+    if workers > 1:
+        import multiprocessing as mp
+        _MAT_DS = dataset
+        with mp.get_context('fork').Pool(workers) as pool:
+            graphs = pool.map(_materialize_one, range(len(dataset)), chunksize=8)
+        _MAT_DS = None
+        return graphs
+    return [dataset[i] for i in range(len(dataset))]
+
+
+@torch.no_grad()
+def eval_on(model, graphs, device, batch_size=64):
+    from sklearn.metrics import f1_score, accuracy_score
+    if not graphs:
         return None, None
-    graphs = [dataset[i] for i in range(len(dataset))]
     loader = DataLoader(graphs, batch_size=batch_size, shuffle=False)
     model.eval()
     ys, ps = [], []
@@ -77,14 +99,27 @@ def main():
     parser.add_argument('--hidden-channels', type=int, default=64)
     parser.add_argument('--num-layers', type=int, default=3)
     parser.add_argument('--out-dir', default='results/rigor/cross_decompiler')
+    parser.add_argument('--workers', type=int, default=1,
+                        help='parallel workers for test-graph materialization')
     args = parser.parse_args()
 
-    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     suffix = args.checkpoint_suffix or f'_rigor_seed{args.seed}'
     name_to_family, test_names = shared_test_names(
         args.manifest, args.cluster_map, args.seed)
     test_pairs = [(n, name_to_family[n]) for n in test_names]
     ModelCls = GCN if args.model == 'GCN' else GIN
+
+    # Materialize each tool's test graphs once (CPU-bound; fork pool), BEFORE
+    # any CUDA work so forking is safe — then reuse across all train tools.
+    test_graphs = {}
+    for test_tool in TOOLS:
+        ds = MalwareGraphDataset(args.processed_dir, test_tool,
+                                 args.graph_type, names=test_pairs)
+        test_graphs[test_tool] = materialize(ds, args.workers)
+        print(f'  materialized {len(test_graphs[test_tool])} test graphs '
+              f'for {test_tool} ({args.workers} worker(s))')
+
+    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
 
     matrix = {}  # (train_tool, test_tool) -> (acc, f1)
     for train_tool in TOOLS:
@@ -99,9 +134,7 @@ def main():
         model.load_state_dict(torch.load(ckpt, map_location=device))
 
         for test_tool in TOOLS:
-            ds = MalwareGraphDataset(args.processed_dir, test_tool,
-                                     args.graph_type, names=test_pairs)
-            acc, f1 = eval_on(model, ds, device)
+            acc, f1 = eval_on(model, test_graphs[test_tool], device)
             matrix[(train_tool, test_tool)] = (acc, f1)
             tag = 'self ' if train_tool == test_tool else 'trans'
             print(f'  train={train_tool:<8} test={test_tool:<8} [{tag}] '
