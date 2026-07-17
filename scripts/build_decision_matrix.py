@@ -113,7 +113,10 @@ def richness_criterion(stability_json):
 def minmax_normalize(crit, inverted=False):
     vals = {t: v for t, v in crit.items() if v is not None}
     if len(vals) < 2:
-        return {t: 0.5 for t in crit}  # neutral when not comparable
+        # Not comparable (missing or single-tool data): neutral for EVERY
+        # tool, so a tool doesn't score above the others merely for being
+        # the only one with data for this criterion.
+        return {t: 0.5 for t in TOOLS}
     lo, hi = min(vals.values()), max(vals.values())
     out = {}
     for t, v in crit.items():
