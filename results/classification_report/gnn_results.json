@@ -1,0 +1,26 @@
+[
+  {
+    "model": "GIN",
+    "tool": "ghidra",
+    "graph_type": "fcg",
+    "test_accuracy": 0.6185185185185185,
+    "best_val_loss": 0.6344380528838546,
+    "best_val_acc": 0.6296296296296297,
+    "binary_mode": true,
+    "hidden_channels": 64,
+    "num_layers": 3,
+    "epochs_trained": 2
+  },
+  {
+    "model": "GCN",
+    "tool": "ghidra",
+    "graph_type": "fcg",
+    "test_accuracy": 0.4074074074074074,
+    "best_val_loss": 1.5461107307010227,
+    "best_val_acc": 0.46296296296296297,
+    "binary_mode": false,
+    "hidden_channels": 64,
+    "num_layers": 3,
+    "epochs_trained": 2
+  }
+]

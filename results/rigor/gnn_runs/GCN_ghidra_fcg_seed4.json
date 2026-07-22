@@ -1,0 +1,46 @@
+{
+  "model": "GCN",
+  "tool": "ghidra",
+  "graph_type": "fcg",
+  "seed": 4,
+  "binary_mode": false,
+  "test_full": {
+    "accuracy": 0.6904761904761905,
+    "f1_macro": 0.6764463683543473,
+    "precision_macro": 0.7132336182336182,
+    "recall_macro": 0.6904761904761906,
+    "mcc": 0.634412568464707,
+    "per_class_f1": [
+      0.6521739130434783,
+      0.45614035087719296,
+      0.782608695652174,
+      0.723404255319149,
+      0.7317073170731707,
+      0.7126436781609196
+    ]
+  },
+  "test_dedup": {
+    "accuracy": 0.6904761904761905,
+    "f1_macro": 0.6764463683543473,
+    "precision_macro": 0.7132336182336182,
+    "recall_macro": 0.6904761904761906,
+    "mcc": 0.634412568464707,
+    "per_class_f1": [
+      0.6521739130434783,
+      0.45614035087719296,
+      0.782608695652174,
+      0.723404255319149,
+      0.7317073170731707,
+      0.7126436781609196
+    ]
+  },
+  "best_val_loss": 0.8619777673766726,
+  "best_val_acc": 0.7103174603174603,
+  "hidden_channels": 64,
+  "num_layers": 3,
+  "epochs_trained": 100,
+  "manifest": "data/processed/balanced_family_manifest_v2.txt",
+  "cluster_map": "data/processed/cluster_map.csv",
+  "checkpoint": "models/checkpoints/best_gcn_ghidra_fcg_rigor_seed4.pt",
+  "git_hash": "c46b8fd"
+}

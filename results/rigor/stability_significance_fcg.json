@@ -1,0 +1,245 @@
+{
+  "source": "results/stability_report_fcg_v2/pairwise_similarity.csv",
+  "metrics": {
+    "node_jaccard": {
+      "excluded": false,
+      "friedman_stat": 952.7326852976889,
+      "friedman_p": 1.308356279551267e-207,
+      "avg_ranks": {
+        "angr_vs_ghidra": 1.60752688172043,
+        "angr_vs_radare2": 2.601553166069295,
+        "ghidra_vs_radare2": 1.7909199522102748
+      },
+      "means": {
+        "angr_vs_ghidra": 0.26304922965194816,
+        "angr_vs_radare2": 0.1419214456316578,
+        "ghidra_vs_radare2": 0.3247540136626866
+      },
+      "ci95": {
+        "angr_vs_ghidra": [
+          0.25104781475182014,
+          0.27561568966546146
+        ],
+        "angr_vs_radare2": [
+          0.13379997027495866,
+          0.14986925176696503
+        ],
+        "ghidra_vs_radare2": [
+          0.31307305487652926,
+          0.3367028376904847
+        ]
+      },
+      "posthoc": {
+        "angr_vs_ghidra_vs_angr_vs_radare2": 0.0,
+        "angr_vs_ghidra_vs_ghidra_vs_radare2": 3.3611202754357805e-07,
+        "angr_vs_radare2_vs_ghidra_vs_radare2": 0.0
+      },
+      "cliffs_delta": {
+        "angr_vs_ghidra_vs_angr_vs_radare2": 0.3398141367945199,
+        "angr_vs_ghidra_vs_ghidra_vs_radare2": -0.18390800906120597,
+        "angr_vs_radare2_vs_ghidra_vs_radare2": -0.46919896541240047
+      },
+      "higher_is_better": true
+    },
+    "address_jaccard": {
+      "excluded": false,
+      "friedman_stat": 954.0608065532422,
+      "friedman_p": 6.734853557624971e-208,
+      "avg_ranks": {
+        "angr_vs_ghidra": 2.2577658303464756,
+        "angr_vs_radare2": 2.3405017921146953,
+        "ghidra_vs_radare2": 1.401732377538829
+      },
+      "means": {
+        "angr_vs_ghidra": 0.2283412823576997,
+        "angr_vs_radare2": 0.23688556284011786,
+        "ghidra_vs_radare2": 0.6901839684401729
+      },
+      "ci95": {
+        "angr_vs_ghidra": [
+          0.21522321394960445,
+          0.24174731811845465
+        ],
+        "angr_vs_radare2": [
+          0.22346565839792026,
+          0.24985510554852106
+        ],
+        "ghidra_vs_radare2": [
+          0.6772582271028987,
+          0.702870521385761
+        ]
+      },
+      "posthoc": {
+        "angr_vs_ghidra_vs_angr_vs_radare2": 0.04400804151369997,
+        "angr_vs_ghidra_vs_ghidra_vs_radare2": 0.0,
+        "angr_vs_radare2_vs_ghidra_vs_radare2": 0.0
+      },
+      "cliffs_delta": {
+        "angr_vs_ghidra_vs_angr_vs_radare2": -0.007685895322230929,
+        "angr_vs_ghidra_vs_ghidra_vs_radare2": -0.7442750107412689,
+        "angr_vs_radare2_vs_ghidra_vs_radare2": -0.742632774216387
+      },
+      "higher_is_better": true
+    },
+    "edge_jaccard": {
+      "excluded": false,
+      "friedman_stat": 366.0351111854199,
+      "friedman_p": 3.284622886818999e-80,
+      "avg_ranks": {
+        "angr_vs_ghidra": 1.8518518518518519,
+        "angr_vs_radare2": 2.359020310633214,
+        "ghidra_vs_radare2": 1.7891278375149342
+      },
+      "means": {
+        "angr_vs_ghidra": 0.15431276850375752,
+        "angr_vs_radare2": 0.1232041684308641,
+        "ghidra_vs_radare2": 0.23057299476738752
+      },
+      "ci95": {
+        "angr_vs_ghidra": [
+          0.1447684535669626,
+          0.16394141934423465
+        ],
+        "angr_vs_radare2": [
+          0.11554527093772687,
+          0.1308223196781057
+        ],
+        "ghidra_vs_radare2": [
+          0.2194201100425524,
+          0.2419587667984148
+        ]
+      },
+      "posthoc": {
+        "angr_vs_ghidra_vs_angr_vs_radare2": 0.0,
+        "angr_vs_ghidra_vs_ghidra_vs_radare2": 0.16473371134797654,
+        "angr_vs_radare2_vs_ghidra_vs_radare2": 0.0
+      },
+      "cliffs_delta": {
+        "angr_vs_ghidra_vs_angr_vs_radare2": 0.10767640303810189,
+        "angr_vs_ghidra_vs_ghidra_vs_radare2": -0.2656001764280178,
+        "angr_vs_radare2_vs_ghidra_vs_radare2": -0.3333433252113639
+      },
+      "higher_is_better": true
+    },
+    "degree_wasserstein": {
+      "excluded": false,
+      "friedman_stat": 983.5209869113866,
+      "friedman_p": 2.69855500126854e-214,
+      "avg_ranks": {
+        "angr_vs_ghidra": 1.7287933094384706,
+        "angr_vs_radare2": 1.6493428912783752,
+        "ghidra_vs_radare2": 2.621863799283154
+      },
+      "means": {
+        "angr_vs_ghidra": 0.8929470177286488,
+        "angr_vs_radare2": 0.9516465248771997,
+        "ghidra_vs_radare2": 0.41434424183655055
+      },
+      "ci95": {
+        "angr_vs_ghidra": [
+          0.8565551568264341,
+          0.9281009946768694
+        ],
+        "angr_vs_radare2": [
+          0.9165778706492502,
+          0.9860111077305905
+        ],
+        "ghidra_vs_radare2": [
+          0.3885937882550559,
+          0.44176389459216897
+        ]
+      },
+      "posthoc": {
+        "angr_vs_ghidra_vs_angr_vs_radare2": 0.055989219563718495,
+        "angr_vs_ghidra_vs_ghidra_vs_radare2": 0.0,
+        "angr_vs_radare2_vs_ghidra_vs_radare2": 0.0
+      },
+      "cliffs_delta": {
+        "angr_vs_ghidra_vs_angr_vs_radare2": -0.05165194292068304,
+        "angr_vs_ghidra_vs_ghidra_vs_radare2": 0.5265223696737937,
+        "angr_vs_radare2_vs_ghidra_vs_radare2": 0.5692922467308716
+      },
+      "higher_is_better": false
+    },
+    "spectral_distance": {
+      "excluded": false,
+      "friedman_stat": 1358.2254534552533,
+      "friedman_p": 1.1616898422320108e-295,
+      "avg_ranks": {
+        "angr_vs_ghidra": 2.052568697729988,
+        "angr_vs_radare2": 1.3396057347670252,
+        "ghidra_vs_radare2": 2.607825567502987
+      },
+      "means": {
+        "angr_vs_ghidra": 0.07708185404040489,
+        "angr_vs_radare2": 0.08318366869646293,
+        "ghidra_vs_radare2": 0.03402999886365736
+      },
+      "ci95": {
+        "angr_vs_ghidra": [
+          0.07346446204618691,
+          0.08064476542497978
+        ],
+        "angr_vs_radare2": [
+          0.07952139677588578,
+          0.08694529755335478
+        ],
+        "ghidra_vs_radare2": [
+          0.031935277082418216,
+          0.036186303960597035
+        ]
+      },
+      "posthoc": {
+        "angr_vs_ghidra_vs_angr_vs_radare2": 0.0,
+        "angr_vs_ghidra_vs_ghidra_vs_radare2": 0.0,
+        "angr_vs_radare2_vs_ghidra_vs_radare2": 0.0
+      },
+      "cliffs_delta": {
+        "angr_vs_ghidra_vs_angr_vs_radare2": -0.09530074839166448,
+        "angr_vs_ghidra_vs_ghidra_vs_radare2": 0.3005446287232236,
+        "angr_vs_radare2_vs_ghidra_vs_radare2": 0.396666495377329
+      },
+      "higher_is_better": false
+    },
+    "motif_cosine_sim": {
+      "excluded": false,
+      "friedman_stat": 1835.2397414700124,
+      "friedman_p": 0.0,
+      "avg_ranks": {
+        "angr_vs_ghidra": 2.3091397849462365,
+        "angr_vs_radare2": 2.533154121863799,
+        "ghidra_vs_radare2": 1.157706093189964
+      },
+      "means": {
+        "angr_vs_ghidra": 0.8849636679668759,
+        "angr_vs_radare2": 0.8604814356408644,
+        "ghidra_vs_radare2": 0.9553249579579897
+      },
+      "ci95": {
+        "angr_vs_ghidra": [
+          0.8765459604319255,
+          0.8937070889253856
+        ],
+        "angr_vs_radare2": [
+          0.8499019408560798,
+          0.871599467098698
+        ],
+        "ghidra_vs_radare2": [
+          0.9459686893288416,
+          0.9642787586312263
+        ]
+      },
+      "posthoc": {
+        "angr_vs_ghidra_vs_angr_vs_radare2": 2.734069637355674e-10,
+        "angr_vs_ghidra_vs_ghidra_vs_radare2": 0.0,
+        "angr_vs_radare2_vs_ghidra_vs_radare2": 0.0
+      },
+      "cliffs_delta": {
+        "angr_vs_ghidra_vs_angr_vs_radare2": 0.07457937762019158,
+        "angr_vs_ghidra_vs_ghidra_vs_radare2": -0.6592791002742057,
+        "angr_vs_radare2_vs_ghidra_vs_radare2": -0.6987038393077627
+      },
+      "higher_is_better": true
+    }
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "model": "GIN",
+  "tool": "radare2",
+  "graph_type": "cfg",
+  "seed": 0,
+  "binary_mode": false,
+  "test_full": {
+    "accuracy": 0.8968253968253969,
+    "f1_macro": 0.895079746740686,
+    "precision_macro": 0.9031489343989344,
+    "recall_macro": 0.8968253968253969,
+    "mcc": 0.8785009907392453,
+    "per_class_f1": [
+      0.8247422680412371,
+      0.7027027027027027,
+      0.9523809523809523,
+      0.9761904761904762,
+      0.9382716049382716,
+      0.9761904761904762
+    ]
+  },
+  "test_dedup": {
+    "accuracy": 0.8968253968253969,
+    "f1_macro": 0.895079746740686,
+    "precision_macro": 0.9031489343989344,
+    "recall_macro": 0.8968253968253969,
+    "mcc": 0.8785009907392453,
+    "per_class_f1": [
+      0.8247422680412371,
+      0.7027027027027027,
+      0.9523809523809523,
+      0.9761904761904762,
+      0.9382716049382716,
+      0.9761904761904762
+    ]
+  },
+  "best_val_loss": 0.338567762384339,
+  "best_val_acc": 0.9087301587301587,
+  "hidden_channels": 64,
+  "num_layers": 3,
+  "epochs_trained": 100,
+  "manifest": "data/processed/balanced_family_manifest_v2.txt",
+  "cluster_map": "data/processed/cluster_map.csv",
+  "checkpoint": "models/checkpoints/best_gin_radare2_cfg_rigor_seed0.pt",
+  "git_hash": "c46b8fd"
+}

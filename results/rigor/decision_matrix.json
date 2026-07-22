@@ -1,0 +1,104 @@
+{
+  "weights": {
+    "gnn_f1": 0.3,
+    "baseline_f1": 0.15,
+    "transfer": 0.15,
+    "stability": 0.15,
+    "failure_rate": 0.1,
+    "time": 0.1,
+    "richness": 0.05
+  },
+  "raw_criteria": {
+    "gnn_f1": {
+      "angr": 0.6443424974068745,
+      "ghidra": 0.7650573171937836,
+      "radare2": 0.7355208103424573
+    },
+    "baseline_f1": {
+      "angr": 0.8513437729502937,
+      "ghidra": 0.8859885774812203,
+      "radare2": 0.8677260759147074
+    },
+    "transfer": {
+      "angr": 0.27701316106936535,
+      "ghidra": 0.2939547069090216,
+      "radare2": 0.314187461873497
+    },
+    "stability": {
+      "angr": 0.3616449451279732,
+      "ghidra": 0.4664378604135647,
+      "radare2": 0.4454160684214676
+    },
+    "failure_rate": {},
+    "time": {
+      "ghidra": 10.322695035460994
+    },
+    "richness": {}
+  },
+  "normalized": {
+    "gnn_f1": {
+      "angr": 0.0,
+      "ghidra": 1.0,
+      "radare2": 0.755319960685313
+    },
+    "baseline_f1": {
+      "angr": 0.0,
+      "ghidra": 1.0,
+      "radare2": 0.4728646383266386
+    },
+    "transfer": {
+      "angr": 0.0,
+      "ghidra": 0.4557327366806401,
+      "radare2": 1.0
+    },
+    "stability": {
+      "angr": 0.0,
+      "ghidra": 1.0,
+      "radare2": 0.7993968205311727
+    },
+    "failure_rate": {
+      "angr": 0.5,
+      "ghidra": 0.5,
+      "radare2": 0.5
+    },
+    "time": {
+      "angr": 0.5,
+      "ghidra": 0.5,
+      "radare2": 0.5
+    },
+    "richness": {
+      "angr": 0.5,
+      "ghidra": 0.5,
+      "radare2": 0.5
+    }
+  },
+  "scores": {
+    "angr": 0.125,
+    "ghidra": 0.7933599105020961,
+    "radare2": 0.6924352070342658
+  },
+  "ranking": [
+    "ghidra",
+    "radare2",
+    "angr"
+  ],
+  "winner": "ghidra",
+  "sensitivity": {
+    "equal_weights": "ghidra",
+    "gnn_f1\u00d70.5": "ghidra",
+    "gnn_f1\u00d71.5": "ghidra",
+    "baseline_f1\u00d70.5": "ghidra",
+    "baseline_f1\u00d71.5": "ghidra",
+    "transfer\u00d70.5": "ghidra",
+    "transfer\u00d71.5": "ghidra",
+    "stability\u00d70.5": "ghidra",
+    "stability\u00d71.5": "ghidra",
+    "failure_rate\u00d70.5": "ghidra",
+    "failure_rate\u00d71.5": "ghidra",
+    "time\u00d70.5": "ghidra",
+    "time\u00d71.5": "ghidra",
+    "richness\u00d70.5": "ghidra",
+    "richness\u00d71.5": "ghidra"
+  },
+  "rank_stable": true
+}

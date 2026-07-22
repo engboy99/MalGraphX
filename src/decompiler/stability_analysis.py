@@ -55,30 +55,52 @@ def jaccard_similarity(set_a, set_b):
     return len(intersection) / len(union) if union else 0.0
 
 
+def canonical_node(node_label):
+    """
+    Canonical cross-decompiler identity for a node.
+
+    The extractors key nodes inconsistently: angr/radare2 CFG nodes are
+    integer addresses, ghidra CFG nodes are zero-padded hex strings
+    (optionally prefixed with an address space, e.g. 'EXTERNAL:0000002e'),
+    and FCG nodes are function names embedding a hex address
+    ('FUN_00401000', 'fcn.00401000', 'sub_402c34'). All of these normalize
+    to the integer address so the same location matches across tools.
+    Labels with no parsable address (imports like 'LoadIconA') fall back
+    to the lowercased label string.
+    """
+    if isinstance(node_label, int):
+        return node_label
+    s = str(node_label)
+    matches = re.findall(r'[0-9a-fA-F]{6,}', s.rsplit(':', 1)[-1])
+    if matches:
+        return int(matches[-1], 16)
+    return s.lower()
+
+
+def node_address(node_label):
+    """Integer address for a node, or None if none is derivable."""
+    c = canonical_node(node_label)
+    return c if isinstance(c, int) else None
+
+
 def node_jaccard(g1, g2):
-    """Jaccard similarity based on node labels/addresses."""
-    nodes1 = set(g1.nodes())
-    nodes2 = set(g2.nodes())
+    """Jaccard similarity based on canonical node identities."""
+    nodes1 = {canonical_node(n) for n in g1.nodes()}
+    nodes2 = {canonical_node(n) for n in g2.nodes()}
     return jaccard_similarity(nodes1, nodes2)
 
 
 def edge_jaccard(g1, g2):
-    """Jaccard similarity based on edges."""
-    edges1 = set(g1.edges())
-    edges2 = set(g2.edges())
+    """Jaccard similarity based on edges between canonical node identities."""
+    edges1 = {(canonical_node(u), canonical_node(v)) for u, v in g1.edges()}
+    edges2 = {(canonical_node(u), canonical_node(v)) for u, v in g2.edges()}
     return jaccard_similarity(edges1, edges2)
 
 
-def extract_address(node_label):
-    """Extract hex address from a node label (e.g., sub_14002a240, FUN_140001050, fcn.1400b992c)."""
-    matches = re.findall(r'[0-9a-fA-F]{6,}', str(node_label))
-    return matches[-1].lower() if matches else None
-
-
 def address_jaccard(g1, g2):
-    """Jaccard similarity based on normalized hex addresses extracted from node labels."""
-    addrs1 = {extract_address(n) for n in g1.nodes()}
-    addrs2 = {extract_address(n) for n in g2.nodes()}
+    """Jaccard similarity restricted to nodes with a derivable address."""
+    addrs1 = {node_address(n) for n in g1.nodes()}
+    addrs2 = {node_address(n) for n in g2.nodes()}
     addrs1.discard(None)
     addrs2.discard(None)
     return jaccard_similarity(addrs1, addrs2)
@@ -294,7 +316,7 @@ def load_graphs(processed_dir, graph_type='fcg', manifest_path=None):
         allowed_binaries = set()
         FAMILIES = {'Benign', 'Locker', 'Mediyes', 'Winwebsec', 'Zbot', 'Zeroaccess'}
         for line in manifest_lines:
-            bname = Path(line).stem
+            bname = Path(line).stem  # .stem matches batch_runner's '<stem>_run1.pkl'
             allowed_binaries.add(bname)
             for fam in FAMILIES:
                 if fam in line:
@@ -339,7 +361,53 @@ def load_graphs(processed_dir, graph_type='fcg', manifest_path=None):
 # Analysis
 # ─────────────────────────────────────────────
 
-def run_stability_analysis(processed_dir, batch_csv_path, output_dir, graph_type='fcg', manifest_path=None):
+# Worker state for the multiprocessing pool. Populated in the parent before
+# the pool is forked; children inherit it copy-on-write (Linux fork start
+# method), so the loaded graphs are never re-pickled to workers.
+_PAR = {'graphs': None, 'family_map': None}
+
+
+def _per_binary_rows(binary):
+    """Per-tool metric rows + pairwise similarity rows for one binary."""
+    graphs = _PAR['graphs']
+    family_map = _PAR['family_map']
+    metric_rows = []
+    similarity_rows = []
+
+    for tool in TOOLS:
+        if 1 not in graphs[binary][tool]:
+            continue
+        g = graphs[binary][tool][1]
+        metrics = compute_graph_metrics(g)
+        metrics['binary'] = binary
+        metrics['tool'] = tool
+        metric_rows.append(metrics)
+
+    for tool_a, tool_b in TOOL_PAIRS:
+        if 1 not in graphs[binary][tool_a] or 1 not in graphs[binary][tool_b]:
+            continue
+        g_a = graphs[binary][tool_a][1]
+        g_b = graphs[binary][tool_b][1]
+        similarity_rows.append({
+            'binary': binary,
+            'family': family_map.get(binary, 'Unknown'),
+            'pair': f'{tool_a}_vs_{tool_b}',
+            'node_jaccard': node_jaccard(g_a, g_b),
+            'address_jaccard': address_jaccard(g_a, g_b),
+            'edge_jaccard': edge_jaccard(g_a, g_b),
+            'node_count_diff': abs(g_a.number_of_nodes() - g_b.number_of_nodes()),
+            'edge_count_diff': abs(g_a.number_of_edges() - g_b.number_of_edges()),
+            'degree_dist_ks_pvalue': degree_distribution_similarity(g_a, g_b),
+            'degree_wasserstein': degree_wasserstein_distance(g_a, g_b),
+            'spectral_distance': spectral_distance(g_a, g_b),
+            'motif_cosine_sim': motif_cosine_similarity(g_a, g_b),
+        })
+
+    return metric_rows, similarity_rows
+
+
+def run_stability_analysis(processed_dir, batch_csv_path, output_dir, graph_type='fcg', manifest_path=None,
+                           workers=1):
     """Main analysis pipeline."""
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -363,48 +431,22 @@ def run_stability_analysis(processed_dir, batch_csv_path, output_dir, graph_type
         logger.error("No binaries have graphs from all 3 tools. Cannot compare.")
         return
 
-    # ── 1. Per-tool structural metrics ──
-    logger.info("Computing per-tool structural metrics...")
-    metric_rows = []
-    for binary in common_binaries:
-        for tool in TOOLS:
-            if 1 not in graphs[binary][tool]:
-                continue
-            g = graphs[binary][tool][1]
-            metrics = compute_graph_metrics(g)
-            metrics['binary'] = binary
-            metrics['tool'] = tool
-            metric_rows.append(metrics)
+    # ── 1+2. Per-tool structural metrics + pairwise similarity (per binary) ──
+    logger.info(f"Computing per-tool and pairwise metrics ({workers} worker(s))...")
+    _PAR['graphs'] = graphs
+    _PAR['family_map'] = family_map
+    if workers > 1:
+        import multiprocessing as mp
+        with mp.get_context('fork').Pool(workers) as pool:
+            results = pool.map(_per_binary_rows, common_binaries, chunksize=8)
+    else:
+        results = [_per_binary_rows(b) for b in common_binaries]
+
+    metric_rows = [r for mr, _ in results for r in mr]
+    similarity_rows = [r for _, sr in results for r in sr]
 
     metrics_df = pd.DataFrame(metric_rows)
     metrics_df.to_csv(output_dir / 'per_tool_metrics.csv', index=False)
-
-    # ── 2. Pairwise similarity (Inter-tool) ──
-    logger.info("Computing pairwise similarity metrics...")
-    similarity_rows = []
-    for binary in common_binaries:
-        for tool_a, tool_b in TOOL_PAIRS:
-            if 1 not in graphs[binary][tool_a] or 1 not in graphs[binary][tool_b]:
-                continue
-            g_a = graphs[binary][tool_a][1]
-            g_b = graphs[binary][tool_b][1]
-
-            row = {
-                'binary': binary,
-                'family': family_map.get(binary, 'Unknown'),
-                'pair': f'{tool_a}_vs_{tool_b}',
-                'node_jaccard': node_jaccard(g_a, g_b),
-                'address_jaccard': address_jaccard(g_a, g_b),
-                'edge_jaccard': edge_jaccard(g_a, g_b),
-                'node_count_diff': abs(g_a.number_of_nodes() - g_b.number_of_nodes()),
-                'edge_count_diff': abs(g_a.number_of_edges() - g_b.number_of_edges()),
-                'degree_dist_ks_pvalue': degree_distribution_similarity(g_a, g_b),
-                'degree_wasserstein': degree_wasserstein_distance(g_a, g_b),
-                'spectral_distance': spectral_distance(g_a, g_b),
-                'motif_cosine_sim': motif_cosine_similarity(g_a, g_b),
-            }
-
-            similarity_rows.append(row)
 
     similarity_df = pd.DataFrame(similarity_rows)
     similarity_df.to_csv(output_dir / 'pairwise_similarity.csv', index=False)
@@ -652,10 +694,12 @@ def main():
                         help='Graph type to analyze: fcg or cfg')
     parser.add_argument('--manifest', '-m', default=None,
                         help='Path to manifest file to filter binaries')
+    parser.add_argument('--workers', '-w', type=int, default=1,
+                        help='Parallel workers for the per-binary metric loops')
 
     args = parser.parse_args()
     run_stability_analysis(args.processed, args.results_csv, args.output,
-                           args.graph_type, args.manifest)
+                           args.graph_type, args.manifest, workers=args.workers)
 
 
 if __name__ == '__main__':

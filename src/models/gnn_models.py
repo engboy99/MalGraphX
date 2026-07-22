@@ -1,7 +1,7 @@
 import torch
 import torch.nn.functional as F
 from torch.nn import Linear, Sequential, BatchNorm1d, ReLU
-from torch_geometric.nn import GCNConv, GINConv, global_add_pool, global_mean_pool
+from torch_geometric.nn import GCNConv, GINConv, global_mean_pool
 
 class GCN(torch.nn.Module):
     def __init__(self, num_node_features, num_classes, hidden_channels=64, num_layers=3):
@@ -43,7 +43,7 @@ class GIN(torch.nn.Module):
             x = conv(x, edge_index)
             x = F.relu(x)
         # Global pooling
-        x = global_add_pool(x, batch)
+        x = global_mean_pool(x, batch)
         x = F.relu(self.lin1(x))
         x = F.dropout(x, p=0.5, training=self.training)
         x = self.lin2(x)

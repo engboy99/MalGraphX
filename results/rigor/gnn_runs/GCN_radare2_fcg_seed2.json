@@ -1,0 +1,46 @@
+{
+  "model": "GCN",
+  "tool": "radare2",
+  "graph_type": "fcg",
+  "seed": 2,
+  "binary_mode": false,
+  "test_full": {
+    "accuracy": 0.7063492063492064,
+    "f1_macro": 0.6861242324609393,
+    "precision_macro": 0.7353029011341032,
+    "recall_macro": 0.7063492063492064,
+    "mcc": 0.6562446121364562,
+    "per_class_f1": [
+      0.5773195876288659,
+      0.37037037037037035,
+      0.8260869565217391,
+      0.6818181818181818,
+      0.8157894736842105,
+      0.845360824742268
+    ]
+  },
+  "test_dedup": {
+    "accuracy": 0.7063492063492064,
+    "f1_macro": 0.6861242324609393,
+    "precision_macro": 0.7353029011341032,
+    "recall_macro": 0.7063492063492064,
+    "mcc": 0.6562446121364562,
+    "per_class_f1": [
+      0.5773195876288659,
+      0.37037037037037035,
+      0.8260869565217391,
+      0.6818181818181818,
+      0.8157894736842105,
+      0.845360824742268
+    ]
+  },
+  "best_val_loss": 0.8626230434765891,
+  "best_val_acc": 0.7301587301587301,
+  "hidden_channels": 64,
+  "num_layers": 3,
+  "epochs_trained": 100,
+  "manifest": "data/processed/balanced_family_manifest_v2.txt",
+  "cluster_map": "data/processed/cluster_map.csv",
+  "checkpoint": "models/checkpoints/best_gcn_radare2_fcg_rigor_seed2.pt",
+  "git_hash": "c46b8fd"
+}

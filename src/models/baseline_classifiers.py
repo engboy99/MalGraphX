@@ -23,7 +23,7 @@ import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.svm import SVC
 from sklearn.model_selection import StratifiedKFold, cross_validate
-from sklearn.preprocessing import LabelEncoder, StandardScaler
+from sklearn.preprocessing import LabelEncoder, StandardScaler, FunctionTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 
@@ -49,17 +49,28 @@ GRAPH_TYPES = [
 models = {}
 
 
+def _clip_extremes(X):
+    """Clip post-scaling z-scores to a float32-safe range.
+
+    A test-fold outlier absent from training can scale to a z-score beyond
+    float32 max (trees cast inputs to float32), crashing predict().
+    """
+    return np.clip(X, -1e30, 1e30)
+
+
 def build_models():
     """Build baseline model pipelines."""
     m = {
         "Random Forest": Pipeline([
             ("imputer", SimpleImputer(strategy="mean")),
             ("scaler", StandardScaler()),
+            ("clip", FunctionTransformer(_clip_extremes)),
             ("clf", RandomForestClassifier(n_estimators=200, random_state=42, n_jobs=-1)),
         ]),
         "SVM": Pipeline([
             ("imputer", SimpleImputer(strategy="mean")),
             ("scaler", StandardScaler()),
+            ("clip", FunctionTransformer(_clip_extremes)),
             ("clf", SVC(kernel="rbf", probability=True, random_state=42)),
         ]),
     }
@@ -67,6 +78,7 @@ def build_models():
         m["XGBoost"] = Pipeline([
             ("imputer", SimpleImputer(strategy="mean")),
             ("scaler", StandardScaler()),
+            ("clip", FunctionTransformer(_clip_extremes)),
             ("clf", XGBClassifier(
                 n_estimators=200, use_label_encoder=False,
                 eval_metric="mlogloss", random_state=42,

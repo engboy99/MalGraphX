@@ -1,0 +1,46 @@
+{
+  "model": "GCN",
+  "tool": "angr",
+  "graph_type": "cfg",
+  "seed": 0,
+  "binary_mode": false,
+  "test_full": {
+    "accuracy": 0.44047619047619047,
+    "f1_macro": 0.4050463171590685,
+    "precision_macro": 0.42754569323196767,
+    "recall_macro": 0.44047619047619047,
+    "mcc": 0.34017261894237927,
+    "per_class_f1": [
+      0.37681159420289856,
+      0.07272727272727272,
+      0.6521739130434783,
+      0.3711340206185567,
+      0.40625,
+      0.5511811023622047
+    ]
+  },
+  "test_dedup": {
+    "accuracy": 0.44047619047619047,
+    "f1_macro": 0.4050463171590685,
+    "precision_macro": 0.42754569323196767,
+    "recall_macro": 0.44047619047619047,
+    "mcc": 0.34017261894237927,
+    "per_class_f1": [
+      0.37681159420289856,
+      0.07272727272727272,
+      0.6521739130434783,
+      0.3711340206185567,
+      0.40625,
+      0.5511811023622047
+    ]
+  },
+  "best_val_loss": 1.206737772812919,
+  "best_val_acc": 0.44047619047619047,
+  "hidden_channels": 64,
+  "num_layers": 3,
+  "epochs_trained": 100,
+  "manifest": "data/processed/balanced_family_manifest_v2.txt",
+  "cluster_map": "data/processed/cluster_map.csv",
+  "checkpoint": "models/checkpoints/best_gcn_angr_cfg_rigor_seed0.pt",
+  "git_hash": "c46b8fd"
+}
