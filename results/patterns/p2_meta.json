@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-07-23T14:33:09",
+  "git_hash": "1ce2f15964c90fe36b65cf2a3ec927249a9fd2ec",
+  "step": "p2_motif_analysis",
+  "seed": 42,
+  "thresholds": {
+    "min_delta": 0.33,
+    "alpha": 0.05,
+    "min_nodes": 10,
+    "null_z": 2.0,
+    "null_randomizations": 20,
+    "null_sample_per_family": 30,
+    "swap_factor": 2.0,
+    "coverage_cosine": 0.8,
+    "explainer_epochs": 200,
+    "top_k_nodes": 10,
+    "top_k_edges": 20,
+    "split_seed": 42
+  },
+  "processed_dir": "data/processed",
+  "manifest": "data/processed/balanced_manifest.txt",
+  "cluster_map": "data/processed/cluster_map.csv",
+  "folds": "results/rigor/cv_fold_assignments.csv",
+  "combos": [
+    "angr_cfg",
+    "angr_fcg",
+    "ghidra_cfg",
+    "ghidra_fcg",
+    "radare2_cfg",
+    "radare2_fcg"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "timestamp": "2026-07-23T17:02:18",
+  "git_hash": "1ce2f15964c90fe36b65cf2a3ec927249a9fd2ec",
+  "step": "p3_gnn_explainer",
+  "model": "GIN",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "graph_type": "fcg",
+  "tools": [
+    "angr",
+    "ghidra",
+    "radare2"
+  ],
+  "thresholds": {
+    "min_delta": 0.33,
+    "alpha": 0.05,
+    "min_nodes": 10,
+    "null_z": 2.0,
+    "null_randomizations": 20,
+    "null_sample_per_family": 30,
+    "swap_factor": 2.0,
+    "coverage_cosine": 0.8,
+    "explainer_epochs": 200,
+    "top_k_nodes": 10,
+    "top_k_edges": 20,
+    "split_seed": 42,
+    "min_family_frequency": 0.3
+  },
+  "manifest": "data/processed/balanced_manifest.txt",
+  "cluster_map": "data/processed/cluster_map.csv",
+  "limit": 5,
+  "max_per_family": 0
+}

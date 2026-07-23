@@ -1,0 +1,127 @@
+{
+  "timestamp": "2026-07-23T17:06:28",
+  "git_hash": "1ce2f15964c90fe36b65cf2a3ec927249a9fd2ec",
+  "step": "build_signature_cards",
+  "seed": 42,
+  "thresholds": {
+    "min_delta": 0.33,
+    "alpha": 0.05,
+    "min_nodes": 10,
+    "null_z": 2.0,
+    "null_randomizations": 20,
+    "null_sample_per_family": 30,
+    "swap_factor": 2.0,
+    "coverage_cosine": 0.8,
+    "explainer_epochs": 200,
+    "top_k_nodes": 10,
+    "top_k_edges": 20,
+    "split_seed": 42,
+    "min_family_frequency": 0.3
+  },
+  "primary_tool": "ghidra",
+  "webapp_tool": "radare2",
+  "upstream": {
+    "p1_meta": {
+      "timestamp": "2026-07-23T00:02:49",
+      "git_hash": "1ce2f15964c90fe36b65cf2a3ec927249a9fd2ec",
+      "step": "p1_family_signatures",
+      "seed": 42,
+      "thresholds": {
+        "min_delta": 0.33,
+        "alpha": 0.05,
+        "min_nodes": 10,
+        "null_z": 2.0,
+        "null_randomizations": 20,
+        "null_sample_per_family": 30,
+        "swap_factor": 2.0,
+        "coverage_cosine": 0.8,
+        "explainer_epochs": 200,
+        "top_k_nodes": 10,
+        "top_k_edges": 20,
+        "split_seed": 42
+      },
+      "feature_dir": "results/feature_report_pe_v2",
+      "manifest": "data/processed/balanced_manifest.txt",
+      "cluster_map": "data/processed/cluster_map.csv",
+      "folds": "results/rigor/cv_fold_assignments.csv",
+      "combos": [
+        "angr_cfg",
+        "angr_fcg",
+        "ghidra_cfg",
+        "ghidra_fcg",
+        "radare2_cfg",
+        "radare2_fcg"
+      ]
+    },
+    "p2_meta": {
+      "timestamp": "2026-07-23T14:33:09",
+      "git_hash": "1ce2f15964c90fe36b65cf2a3ec927249a9fd2ec",
+      "step": "p2_motif_analysis",
+      "seed": 42,
+      "thresholds": {
+        "min_delta": 0.33,
+        "alpha": 0.05,
+        "min_nodes": 10,
+        "null_z": 2.0,
+        "null_randomizations": 20,
+        "null_sample_per_family": 30,
+        "swap_factor": 2.0,
+        "coverage_cosine": 0.8,
+        "explainer_epochs": 200,
+        "top_k_nodes": 10,
+        "top_k_edges": 20,
+        "split_seed": 42
+      },
+      "processed_dir": "data/processed",
+      "manifest": "data/processed/balanced_manifest.txt",
+      "cluster_map": "data/processed/cluster_map.csv",
+      "folds": "results/rigor/cv_fold_assignments.csv",
+      "combos": [
+        "angr_cfg",
+        "angr_fcg",
+        "ghidra_cfg",
+        "ghidra_fcg",
+        "radare2_cfg",
+        "radare2_fcg"
+      ]
+    },
+    "p3_meta": {
+      "timestamp": "2026-07-23T17:02:18",
+      "git_hash": "1ce2f15964c90fe36b65cf2a3ec927249a9fd2ec",
+      "step": "p3_gnn_explainer",
+      "model": "GIN",
+      "seeds": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "graph_type": "fcg",
+      "tools": [
+        "angr",
+        "ghidra",
+        "radare2"
+      ],
+      "thresholds": {
+        "min_delta": 0.33,
+        "alpha": 0.05,
+        "min_nodes": 10,
+        "null_z": 2.0,
+        "null_randomizations": 20,
+        "null_sample_per_family": 30,
+        "swap_factor": 2.0,
+        "coverage_cosine": 0.8,
+        "explainer_epochs": 200,
+        "top_k_nodes": 10,
+        "top_k_edges": 20,
+        "split_seed": 42,
+        "min_family_frequency": 0.3
+      },
+      "manifest": "data/processed/balanced_manifest.txt",
+      "cluster_map": "data/processed/cluster_map.csv",
+      "limit": 5,
+      "max_per_family": 0
+    }
+  }
+}

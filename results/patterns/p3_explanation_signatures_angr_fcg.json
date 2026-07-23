@@ -1,0 +1,281 @@
+{
+  "model": "GIN",
+  "families": {
+    "Benign": {
+      "n_explanations": 0
+    },
+    "Locker": {
+      "n_explanations": 0
+    },
+    "Mediyes": {
+      "n_explanations": 0
+    },
+    "Winwebsec": {
+      "n_explanations": 13,
+      "dominant_profile": {
+        "high_fanout": 0.008381491616837749,
+        "linear_nodes": 0.08044749942901458,
+        "leaf_nodes": 0.6484401703042645,
+        "self_loops": 0.0,
+        "cyclomatic": 0.11100310964063187,
+        "branch_nodes": 0.11167825767578259,
+        "triad_003": 0.7069411022499423,
+        "triad_012": 0.2178978361375699,
+        "triad_102": 0.002677282208811612,
+        "triad_021D": 0.016132725370127846,
+        "triad_021U": 0.009996150159963572,
+        "triad_021C": 0.023046381209773915,
+        "triad_111D": 0.001338641104405806,
+        "triad_111U": 0.000669320552202903,
+        "triad_030T": 0.006572976927907712,
+        "triad_030C": 0.0,
+        "triad_201": 0.0,
+        "triad_120D": 0.0,
+        "triad_120U": 0.0,
+        "triad_120C": 0.000669320552202903,
+        "triad_210": 0.0,
+        "triad_300": 0.0
+      },
+      "dominant_top_motifs": [
+        "triad_003",
+        "leaf_nodes",
+        "triad_012",
+        "branch_nodes",
+        "cyclomatic"
+      ],
+      "coverage": 0.9230769230769231,
+      "cosine_mean": 0.9373765904172651,
+      "cosine_std": 0.08593690915897562,
+      "exemplars": [
+        {
+          "name": "00d00a5c5338e5cae76e8cd1d32556953fd74396",
+          "seed": 0,
+          "top_nodes": [
+            "sub_401560",
+            "sub_4015b0",
+            "sub_401f68",
+            "sub_401a6c",
+            "LoadLibraryW",
+            "UnresolvableCallTarget",
+            "sub_40219c",
+            "sub_401380",
+            "lstrcpyA",
+            "CryptUIWizFreeDigitalSignContext"
+          ],
+          "cosine": 0.993268946633073
+        },
+        {
+          "name": "00ea896f9b7a9732c299e47ab320b8e486a41fa2",
+          "seed": 4,
+          "top_nodes": [
+            "sub_4025b1",
+            "sub_402372",
+            "sub_402752",
+            "LoadLibraryA",
+            "sub_4016b3",
+            "sub_4021a4",
+            "sub_401a6e",
+            "sub_402d1e",
+            "sub_4019b5",
+            "sub_403590"
+          ],
+          "cosine": 0.9846749651210119
+        },
+        {
+          "name": "015a85fbf2022342c2af842fefcaee890706e014",
+          "seed": 4,
+          "top_nodes": [
+            "sub_411332",
+            "sub_4245a0",
+            "sub_42446a",
+            "sub_422cc6",
+            "sub_41134e",
+            "sub_423a1f",
+            "sub_4112c2",
+            "sub_424c42",
+            "sub_425bcc",
+            "HeapFree"
+          ],
+          "cosine": 0.9815695354373793
+        }
+      ]
+    },
+    "Zbot": {
+      "n_explanations": 8,
+      "dominant_profile": {
+        "high_fanout": 0.010685943113209948,
+        "linear_nodes": 0.019033773980752282,
+        "leaf_nodes": 0.6939026951003385,
+        "self_loops": 0.02971971709396223,
+        "cyclomatic": 0.02971971709396223,
+        "branch_nodes": 0.010685943113209948,
+        "triad_003": 0.7162519182957295,
+        "triad_012": 0.052648974707659,
+        "triad_102": 0.0,
+        "triad_021D": 0.01870040044811741,
+        "triad_021U": 0.0018529098219170893,
+        "triad_021C": 0.0,
+        "triad_111D": 0.0,
+        "triad_111U": 0.0,
+        "triad_030T": 0.0,
+        "triad_030C": 0.0,
+        "triad_201": 0.0,
+        "triad_120D": 0.0,
+        "triad_120U": 0.0,
+        "triad_120C": 0.0,
+        "triad_210": 0.0,
+        "triad_300": 0.0
+      },
+      "dominant_top_motifs": [
+        "triad_003",
+        "leaf_nodes",
+        "triad_012",
+        "self_loops",
+        "cyclomatic"
+      ],
+      "coverage": 1.0,
+      "cosine_mean": 0.9900537358049174,
+      "cosine_std": 0.011004826562761591,
+      "exemplars": [
+        {
+          "name": "011ebcc5b5456c5de5657f094d67743ac19686c5",
+          "seed": 4,
+          "top_nodes": [
+            "sub_427393",
+            "sub_43237c",
+            "sub_42fb49",
+            "sub_42c99d",
+            "sub_443d09",
+            "sub_4439cb",
+            "sub_433bcf",
+            "sub_420de8",
+            "sub_435fda",
+            "sub_433bbe"
+          ],
+          "cosine": 0.9986402683428288
+        },
+        {
+          "name": "015e2de98e16251f3e47c3090b2d6271c343af07",
+          "seed": 0,
+          "top_nodes": [
+            "sub_4148c3",
+            "sub_414cd0",
+            "sub_412f03",
+            "sub_405f80",
+            "sub_405ffa",
+            "sub_405f95",
+            "sub_419a37",
+            "sub_414e48",
+            "sub_40e0ea",
+            "sub_415786"
+          ],
+          "cosine": 0.9971916600769605
+        },
+        {
+          "name": "01d658338dcf095313db0233f6e38d813a3d9d57",
+          "seed": 2,
+          "top_nodes": [
+            "sub_4069f9",
+            "lstrcatA",
+            "sub_401911",
+            "sub_4094ae",
+            "sub_41530c",
+            "sub_406fec",
+            "sub_401778",
+            "sub_404cc2",
+            "sub_408e5a",
+            "sub_406452"
+          ],
+          "cosine": 0.9971298896538543
+        }
+      ]
+    },
+    "Zeroaccess": {
+      "n_explanations": 4,
+      "dominant_profile": {
+        "high_fanout": 0.0,
+        "linear_nodes": 0.0,
+        "leaf_nodes": 0.7071067811865476,
+        "self_loops": 0.0,
+        "cyclomatic": 0.0,
+        "branch_nodes": 0.0,
+        "triad_003": 0.7071067811865476,
+        "triad_012": 0.0,
+        "triad_102": 0.0,
+        "triad_021D": 0.0,
+        "triad_021U": 0.0,
+        "triad_021C": 0.0,
+        "triad_111D": 0.0,
+        "triad_111U": 0.0,
+        "triad_030T": 0.0,
+        "triad_030C": 0.0,
+        "triad_201": 0.0,
+        "triad_120D": 0.0,
+        "triad_120U": 0.0,
+        "triad_120C": 0.0,
+        "triad_210": 0.0,
+        "triad_300": 0.0
+      },
+      "dominant_top_motifs": [
+        "leaf_nodes",
+        "triad_003"
+      ],
+      "coverage": 1.0,
+      "cosine_mean": 1.0000000000000002,
+      "cosine_std": 0.0,
+      "exemplars": [
+        {
+          "name": "0294cc9dd8e9f0270bcfd09d196910142c01f014",
+          "seed": 0,
+          "top_nodes": [
+            "sub_40b779",
+            "sub_40cb7d",
+            "sub_40733d",
+            "sub_4274fc",
+            "sub_424a5f",
+            "sub_40ac80",
+            "sub_40c093",
+            "sub_4148e2",
+            "sub_41bf0d",
+            "sub_423d8a"
+          ],
+          "cosine": 1.0000000000000002
+        },
+        {
+          "name": "0365bb2dc85b40ef8f76eb94ac87c67162dc29c7",
+          "seed": 0,
+          "top_nodes": [
+            "sub_42c17e",
+            "sub_42e70d",
+            "sub_42502f",
+            "sub_404fdb",
+            "sub_40e42b",
+            "sub_420fa3",
+            "sub_40bc36",
+            "sub_41a1f2",
+            "sub_4047c5",
+            "sub_407812"
+          ],
+          "cosine": 1.0000000000000002
+        },
+        {
+          "name": "017c0201fc3998f6d57afe5978f2731d411d7678",
+          "seed": 2,
+          "top_nodes": [
+            "sub_4132ea",
+            "sub_425013",
+            "sub_40e7e2",
+            "sub_42197b",
+            "sub_41e71f",
+            "sub_420a3c",
+            "sub_4261a1",
+            "sub_4097d5",
+            "sub_42101d",
+            "sub_422bdf"
+          ],
+          "cosine": 1.0000000000000002
+        }
+      ]
+    }
+  }
+}

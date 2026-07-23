@@ -1,0 +1,284 @@
+{
+  "model": "GIN",
+  "families": {
+    "Benign": {
+      "n_explanations": 0
+    },
+    "Locker": {
+      "n_explanations": 0
+    },
+    "Mediyes": {
+      "n_explanations": 0
+    },
+    "Winwebsec": {
+      "n_explanations": 15,
+      "dominant_profile": {
+        "high_fanout": 0.0,
+        "linear_nodes": 0.09178193262313472,
+        "leaf_nodes": 0.6326982007427443,
+        "self_loops": 0.0,
+        "cyclomatic": 0.021825869614067947,
+        "branch_nodes": 0.05185789107641899,
+        "triad_003": 0.7294741299596167,
+        "triad_012": 0.2362756311257595,
+        "triad_102": 0.0,
+        "triad_021D": 0.004974145157783964,
+        "triad_021U": 0.0048525458905178745,
+        "triad_021C": 0.009652802105949857,
+        "triad_111D": 0.0,
+        "triad_111U": 0.0,
+        "triad_030T": 0.001818822467838995,
+        "triad_030C": 0.0,
+        "triad_201": 0.0,
+        "triad_120D": 0.0,
+        "triad_120U": 0.0,
+        "triad_120C": 0.0,
+        "triad_210": 0.0,
+        "triad_300": 0.0
+      },
+      "dominant_top_motifs": [
+        "triad_003",
+        "leaf_nodes",
+        "triad_012",
+        "linear_nodes",
+        "branch_nodes"
+      ],
+      "coverage": 1.0,
+      "cosine_mean": 0.979690678650157,
+      "cosine_std": 0.025047069878682836,
+      "exemplars": [
+        {
+          "name": "01dbe4978b7d7d9e0f1e3fa8f2939aead551e1fc",
+          "seed": 2,
+          "top_nodes": [
+            "FUN_00407ac0",
+            "FUN_00408a70",
+            "FUN_004017f0",
+            "TerminateProcess",
+            "FUN_00408dc0",
+            "FUN_00403820",
+            "FUN_00401dd0",
+            "FUN_00409630",
+            "FUN_00402500",
+            "__FF_MSGBANNER"
+          ],
+          "cosine": 0.9976184630780316
+        },
+        {
+          "name": "011ce315d37e7f8f36f659175f66cad641f2aae5",
+          "seed": 3,
+          "top_nodes": [
+            "FUN_004040c6",
+            "FUN_0040451a",
+            "GetStartupInfoA",
+            "FUN_00404305",
+            "FUN_004050b8",
+            "FUN_004055bf",
+            "FUN_004047f7",
+            "FUN_00404be7",
+            "FUN_00402bb9",
+            "FUN_00403a30"
+          ],
+          "cosine": 0.9965738041573315
+        },
+        {
+          "name": "00e71103640973661c8ed632beba4af89ff0a3de",
+          "seed": 1,
+          "top_nodes": [
+            "___sbh_free_block",
+            "FUN_004248d1",
+            "__FF_MSGBANNER",
+            "FUN_00425243",
+            "FUN_004266cd",
+            "GetStartupInfoA",
+            "__nh_malloc",
+            "WriteFile",
+            "__msize",
+            "___updatetlocinfo"
+          ],
+          "cosine": 0.9959517433062741
+        }
+      ]
+    },
+    "Zbot": {
+      "n_explanations": 6,
+      "dominant_profile": {
+        "high_fanout": 0.0,
+        "linear_nodes": 0.017203666015550966,
+        "leaf_nodes": 0.7132109289559679,
+        "self_loops": 0.017203666015550966,
+        "cyclomatic": 0.017203666015550966,
+        "branch_nodes": 0.08881922362036379,
+        "triad_003": 0.6776746586076122,
+        "triad_012": 0.15135631543594918,
+        "triad_102": 0.0,
+        "triad_021D": 0.01933752823583245,
+        "triad_021U": 0.0,
+        "triad_021C": 0.005272648343590717,
+        "triad_111D": 0.0,
+        "triad_111U": 0.0,
+        "triad_030T": 0.0,
+        "triad_030C": 0.0,
+        "triad_201": 0.0,
+        "triad_120D": 0.0,
+        "triad_120U": 0.0,
+        "triad_120C": 0.0,
+        "triad_210": 0.0,
+        "triad_300": 0.0
+      },
+      "dominant_top_motifs": [
+        "leaf_nodes",
+        "triad_003",
+        "triad_012",
+        "branch_nodes",
+        "triad_021D"
+      ],
+      "coverage": 1.0,
+      "cosine_mean": 0.9902682846561697,
+      "cosine_std": 0.01010550662234048,
+      "exemplars": [
+        {
+          "name": "00e1b5fbe988040bc1d8d730a6409b191c9d44d3",
+          "seed": 1,
+          "top_nodes": [
+            "FUN_00442130",
+            "lstrcatA",
+            "FUN_00442160",
+            "VirtualAllocEx",
+            "GetWindowsDirectoryA",
+            "CreateFileA",
+            "FUN_00442100",
+            "entry",
+            "FUN_00442140",
+            "FUN_00442150"
+          ],
+          "cosine": 0.9988962659597271
+        },
+        {
+          "name": "002c3a4a12eb9cdc80754e4cddccbc98e5769392",
+          "seed": 4,
+          "top_nodes": [
+            "VirtualAllocEx",
+            "lstrcatA",
+            "CreateFileA",
+            "RegOpenKeyA",
+            "FUN_0041a9f0",
+            "FUN_0041aa20",
+            "entry",
+            "memcpy",
+            "FUN_0041a9b0",
+            "FUN_0041aa10"
+          ],
+          "cosine": 0.9988962659597271
+        },
+        {
+          "name": "011ebcc5b5456c5de5657f094d67743ac19686c5",
+          "seed": 4,
+          "top_nodes": [
+            "FUN_004548e0",
+            "VirtualAllocEx",
+            "lstrcatA",
+            "CreateFileA",
+            "FUN_00454910",
+            "entry",
+            "GetWindowsDirectoryA",
+            "memcpy",
+            "FUN_00454900",
+            "FUN_004548b0"
+          ],
+          "cosine": 0.9988962659597271
+        }
+      ]
+    },
+    "Zeroaccess": {
+      "n_explanations": 4,
+      "dominant_profile": {
+        "high_fanout": 0.0,
+        "linear_nodes": 0.0,
+        "leaf_nodes": 0.7025470970664679,
+        "self_loops": 0.0,
+        "cyclomatic": 0.0,
+        "branch_nodes": 0.09806559510174225,
+        "triad_003": 0.6652222841801539,
+        "triad_012": 0.2300032359317469,
+        "triad_102": 0.0,
+        "triad_021D": 0.036447425068429413,
+        "triad_021U": 0.0017670120917079079,
+        "triad_021C": 0.0075499951014989675,
+        "triad_111D": 0.0,
+        "triad_111U": 0.0,
+        "triad_030T": 0.0,
+        "triad_030C": 0.0,
+        "triad_201": 0.0,
+        "triad_120D": 0.0,
+        "triad_120U": 0.0,
+        "triad_120C": 0.0,
+        "triad_210": 0.0,
+        "triad_300": 0.0
+      },
+      "dominant_top_motifs": [
+        "leaf_nodes",
+        "triad_003",
+        "triad_012",
+        "branch_nodes",
+        "triad_021D"
+      ],
+      "coverage": 1.0,
+      "cosine_mean": 0.9896492271881543,
+      "cosine_std": 0.0071929414111912525,
+      "exemplars": [
+        {
+          "name": "0294cc9dd8e9f0270bcfd09d196910142c01f014",
+          "seed": 0,
+          "top_nodes": [
+            "FUN_0040d59f",
+            "FUN_0040de4a",
+            "FUN_00401000",
+            "FUN_00410212",
+            "ImageList_Write",
+            "ImageList_ReplaceIcon",
+            "wsprintfA",
+            "ImageList_SetIconSize",
+            "LockWindowUpdate",
+            "GlobalGetAtomNameW"
+          ],
+          "cosine": 0.9973550336370427
+        },
+        {
+          "name": "017c0201fc3998f6d57afe5978f2731d411d7678",
+          "seed": 3,
+          "top_nodes": [
+            "FUN_00412804",
+            "FUN_004029b7",
+            "FUN_00413cf2",
+            "CreateEventW",
+            "FUN_004149b4",
+            "FUN_004133d7",
+            "FUN_0041241b",
+            "FUN_00413346",
+            "FUN_00414b69",
+            "FUN_0041416e"
+          ],
+          "cosine": 0.9962980218690095
+        },
+        {
+          "name": "017c0201fc3998f6d57afe5978f2731d411d7678",
+          "seed": 2,
+          "top_nodes": [
+            "FUN_0041441a",
+            "FUN_00413317",
+            "FUN_004145c1",
+            "FUN_004141ac",
+            "GetComputerNameExW",
+            "GetVersionExA",
+            "FUN_00414532",
+            "FUN_004144a8",
+            "AreFileApisANSI",
+            "CloseWindowStationCloseWi"
+          ],
+          "cosine": 0.9828844881619645
+        }
+      ]
+    }
+  }
+}

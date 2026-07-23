@@ -1,0 +1,5190 @@
+{
+  "meta": {
+    "timestamp": "2026-07-23T17:06:24",
+    "git_hash": "1ce2f15964c90fe36b65cf2a3ec927249a9fd2ec",
+    "step": "validate_signatures",
+    "seed": 42,
+    "thresholds": {
+      "min_delta": 0.33,
+      "alpha": 0.05,
+      "min_nodes": 10,
+      "null_z": 2.0,
+      "null_randomizations": 20,
+      "null_sample_per_family": 30,
+      "swap_factor": 2.0,
+      "coverage_cosine": 0.8,
+      "explainer_epochs": 200,
+      "top_k_nodes": 10,
+      "top_k_edges": 20,
+      "split_seed": 42,
+      "min_family_frequency": 0.3
+    }
+  },
+  "fidelity": [
+    {
+      "tool": "angr",
+      "graph_type": "fcg",
+      "family": "Benign",
+      "n": 30,
+      "p_raw": 0.011705071665346622,
+      "median_drop_expl": 0.022808194160461426,
+      "median_drop_rand": 0.003341570496559143,
+      "p_holm": 0.03511521499603987,
+      "passes": true
+    },
+    {
+      "tool": "angr",
+      "graph_type": "fcg",
+      "family": "Locker",
+      "n": 13,
+      "p_raw": 0.00341796875,
+      "median_drop_expl": 0.04723551869392395,
+      "median_drop_rand": 0.0089530348777771,
+      "p_holm": 0.013671875,
+      "passes": true
+    },
+    {
+      "tool": "angr",
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "n": 30,
+      "p_raw": 0.3277192125096917,
+      "median_drop_expl": -0.009701520204544067,
+      "median_drop_rand": 0.0007292032241821289,
+      "p_holm": 0.6554384250193834,
+      "passes": false
+    },
+    {
+      "tool": "angr",
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "n": 29,
+      "p_raw": 1.6838312149047852e-06,
+      "median_drop_expl": 0.04380303621292114,
+      "median_drop_rand": 0.0005086660385131836,
+      "p_holm": 1.0102987289428711e-05,
+      "passes": true
+    },
+    {
+      "tool": "angr",
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "n": 28,
+      "p_raw": 0.824918519705534,
+      "median_drop_expl": -2.0682811737060547e-05,
+      "median_drop_rand": 3.6716461181640625e-05,
+      "p_holm": 0.824918519705534,
+      "passes": false
+    },
+    {
+      "tool": "angr",
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "n": 27,
+      "p_raw": 0.00029924511909484863,
+      "median_drop_expl": 0.003501594066619873,
+      "median_drop_rand": -0.0007932186126708984,
+      "p_holm": 0.0014962255954742432,
+      "passes": true
+    },
+    {
+      "tool": "ghidra",
+      "graph_type": "fcg",
+      "family": "Benign",
+      "n": 0,
+      "p_raw": NaN,
+      "median_drop_expl": NaN,
+      "median_drop_rand": NaN,
+      "p_holm": NaN,
+      "passes": false
+    },
+    {
+      "tool": "ghidra",
+      "graph_type": "fcg",
+      "family": "Locker",
+      "n": 0,
+      "p_raw": NaN,
+      "median_drop_expl": NaN,
+      "median_drop_rand": NaN,
+      "p_holm": NaN,
+      "passes": false
+    },
+    {
+      "tool": "ghidra",
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "n": 0,
+      "p_raw": NaN,
+      "median_drop_expl": NaN,
+      "median_drop_rand": NaN,
+      "p_holm": NaN,
+      "passes": false
+    },
+    {
+      "tool": "ghidra",
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "n": 15,
+      "p_raw": 6.103515625e-05,
+      "median_drop_expl": 0.20811396837234497,
+      "median_drop_rand": 0.0013598799705505371,
+      "p_holm": 0.0001220703125,
+      "passes": true
+    },
+    {
+      "tool": "ghidra",
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "n": 6,
+      "p_raw": 0.03125,
+      "median_drop_expl": 0.40725158154964447,
+      "median_drop_rand": 0.013249486684799194,
+      "p_holm": 0.03125,
+      "passes": true
+    },
+    {
+      "tool": "ghidra",
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "n": 4,
+      "p_raw": NaN,
+      "median_drop_expl": NaN,
+      "median_drop_rand": NaN,
+      "p_holm": NaN,
+      "passes": false
+    },
+    {
+      "tool": "radare2",
+      "graph_type": "fcg",
+      "family": "Benign",
+      "n": 0,
+      "p_raw": NaN,
+      "median_drop_expl": NaN,
+      "median_drop_rand": NaN,
+      "p_holm": NaN,
+      "passes": false
+    },
+    {
+      "tool": "radare2",
+      "graph_type": "fcg",
+      "family": "Locker",
+      "n": 0,
+      "p_raw": NaN,
+      "median_drop_expl": NaN,
+      "median_drop_rand": NaN,
+      "p_holm": NaN,
+      "passes": false
+    },
+    {
+      "tool": "radare2",
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "n": 0,
+      "p_raw": NaN,
+      "median_drop_expl": NaN,
+      "median_drop_rand": NaN,
+      "p_holm": NaN,
+      "passes": false
+    },
+    {
+      "tool": "radare2",
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "n": 15,
+      "p_raw": 0.0062255859375,
+      "median_drop_expl": 0.0862342119216919,
+      "median_drop_rand": 0.021225035190582275,
+      "p_holm": 0.012451171875,
+      "passes": true
+    },
+    {
+      "tool": "radare2",
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "n": 6,
+      "p_raw": 0.03125,
+      "median_drop_expl": 0.23484647274017334,
+      "median_drop_rand": 0.010869026184082031,
+      "p_holm": 0.03125,
+      "passes": true
+    },
+    {
+      "tool": "radare2",
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "n": 4,
+      "p_raw": NaN,
+      "median_drop_expl": NaN,
+      "median_drop_rand": NaN,
+      "p_holm": NaN,
+      "passes": false
+    }
+  ],
+  "stability": [
+    {
+      "tool": "angr",
+      "graph_type": "fcg",
+      "family": "Benign",
+      "n_multi_seed_graphs": 0,
+      "jaccard_mean": NaN,
+      "jaccard_std": NaN
+    },
+    {
+      "tool": "angr",
+      "graph_type": "fcg",
+      "family": "Locker",
+      "n_multi_seed_graphs": 0,
+      "jaccard_mean": NaN,
+      "jaccard_std": NaN
+    },
+    {
+      "tool": "angr",
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "n_multi_seed_graphs": 0,
+      "jaccard_mean": NaN,
+      "jaccard_std": NaN
+    },
+    {
+      "tool": "angr",
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "n_multi_seed_graphs": 3,
+      "jaccard_mean": 0.09391124871001033,
+      "jaccard_std": 0.05837826882861074
+    },
+    {
+      "tool": "angr",
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "n_multi_seed_graphs": 0,
+      "jaccard_mean": NaN,
+      "jaccard_std": NaN
+    },
+    {
+      "tool": "angr",
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "n_multi_seed_graphs": 1,
+      "jaccard_mean": 0.0,
+      "jaccard_std": 0.0
+    },
+    {
+      "tool": "ghidra",
+      "graph_type": "fcg",
+      "family": "Benign",
+      "n_multi_seed_graphs": 0,
+      "jaccard_mean": NaN,
+      "jaccard_std": NaN
+    },
+    {
+      "tool": "ghidra",
+      "graph_type": "fcg",
+      "family": "Locker",
+      "n_multi_seed_graphs": 0,
+      "jaccard_mean": NaN,
+      "jaccard_std": NaN
+    },
+    {
+      "tool": "ghidra",
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "n_multi_seed_graphs": 0,
+      "jaccard_mean": NaN,
+      "jaccard_std": NaN
+    },
+    {
+      "tool": "ghidra",
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "n_multi_seed_graphs": 4,
+      "jaccard_mean": 0.15468409586056647,
+      "jaccard_std": 0.026682894801559682
+    },
+    {
+      "tool": "ghidra",
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "n_multi_seed_graphs": 0,
+      "jaccard_mean": NaN,
+      "jaccard_std": NaN
+    },
+    {
+      "tool": "ghidra",
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "n_multi_seed_graphs": 1,
+      "jaccard_mean": 0.0,
+      "jaccard_std": 0.0
+    },
+    {
+      "tool": "radare2",
+      "graph_type": "fcg",
+      "family": "Benign",
+      "n_multi_seed_graphs": 0,
+      "jaccard_mean": NaN,
+      "jaccard_std": NaN
+    },
+    {
+      "tool": "radare2",
+      "graph_type": "fcg",
+      "family": "Locker",
+      "n_multi_seed_graphs": 0,
+      "jaccard_mean": NaN,
+      "jaccard_std": NaN
+    },
+    {
+      "tool": "radare2",
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "n_multi_seed_graphs": 0,
+      "jaccard_mean": NaN,
+      "jaccard_std": NaN
+    },
+    {
+      "tool": "radare2",
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "n_multi_seed_graphs": 4,
+      "jaccard_mean": 0.048503611971104234,
+      "jaccard_std": 0.07422811803239569
+    },
+    {
+      "tool": "radare2",
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "n_multi_seed_graphs": 0,
+      "jaccard_mean": NaN,
+      "jaccard_std": NaN
+    },
+    {
+      "tool": "radare2",
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "n_multi_seed_graphs": 1,
+      "jaccard_mean": 0.05263157894736842,
+      "jaccard_std": 0.0
+    }
+  ],
+  "robustness_p1": [
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "betweenness_centrality_mean",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "betweenness_centrality_mean",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "degree_assortativity",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "density",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "laplacian_eig_1",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "laplacian_eig_2",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "laplacian_eig_3",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "laplacian_eig_4",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "laplacian_eig_5",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "max_degree",
+      "direction": "+",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "num_connected_components",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "num_connected_components",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "num_edges",
+      "direction": "+",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "num_nodes",
+      "direction": "+",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Locker",
+      "feature": "avg_degree",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Locker",
+      "feature": "degree_assortativity",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Locker",
+      "feature": "laplacian_eig_1",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Locker",
+      "feature": "laplacian_eig_2",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Locker",
+      "feature": "laplacian_eig_3",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Locker",
+      "feature": "laplacian_eig_4",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Locker",
+      "feature": "laplacian_eig_5",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Locker",
+      "feature": "laplacian_eig_6",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Locker",
+      "feature": "laplacian_eig_7",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "avg_degree",
+      "direction": "+",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "betweenness_centrality_mean",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "clustering_coefficient",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "degree_assortativity",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "density",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "hks_t1.0",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "hks_t1.0",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "hks_t10.0",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "hks_t10.0",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "hks_t5.0",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "hks_t5.0",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_0",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_0",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_1",
+      "direction": "-",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_1",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_10",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_10",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_11",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_11",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_12",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_12",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_13",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_14",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_15",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_16",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_17",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_18",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_19",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_2",
+      "direction": "-",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_2",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_3",
+      "direction": "-",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_3",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_4",
+      "direction": "-",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_4",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_5",
+      "direction": "-",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_5",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_6",
+      "direction": "-",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_6",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_7",
+      "direction": "-",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_7",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_8",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_8",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_9",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_9",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "max_degree",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "num_connected_components",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "num_cycles",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "num_edges",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "num_nodes",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "betweenness_centrality_mean",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "degree_assortativity",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "density",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "hks_t10.0",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_10",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_11",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_12",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_17",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_18",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_2",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_3",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_4",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_5",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_6",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_7",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_8",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_9",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "max_degree",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "num_connected_components",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "num_edges",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "num_nodes",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "avg_degree",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "betweenness_centrality_mean",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "betweenness_centrality_mean",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "clustering_coefficient",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "degree_assortativity",
+      "direction": "-",
+      "tools": "angr,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "density",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "hks_t1.0",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "hks_t10.0",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "hks_t5.0",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_0",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_0",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_1",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_1",
+      "direction": "+",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_10",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_11",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_12",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_13",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_14",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_15",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_16",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_17",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_18",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_19",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_2",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_2",
+      "direction": "+",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_3",
+      "direction": "+",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_4",
+      "direction": "+",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_5",
+      "direction": "+",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_6",
+      "direction": "+",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_7",
+      "direction": "+",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_8",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_9",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "max_degree",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "num_connected_components",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "num_connected_components",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "num_cycles",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "num_edges",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "num_nodes",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "wks_e1.0",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "avg_degree",
+      "direction": "-",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "betweenness_centrality_mean",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "betweenness_centrality_mean",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "clustering_coefficient",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "clustering_coefficient",
+      "direction": "+",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "degree_assortativity",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "degree_assortativity",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "density",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "hks_t1.0",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "hks_t10.0",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "hks_t5.0",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_0",
+      "direction": "+",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_1",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_1",
+      "direction": "+",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_10",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_11",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_12",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_13",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_14",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_15",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_16",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_17",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_18",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_19",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_2",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_3",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_4",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_5",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_6",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_7",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_8",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_9",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "max_degree",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "max_degree",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "num_connected_components",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "num_connected_components",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "num_cycles",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "num_nodes",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "avg_degree",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "degree_assortativity",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "density",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "laplacian_eig_2",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "laplacian_eig_3",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "laplacian_eig_4",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "laplacian_eig_5",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "max_degree",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "num_connected_components",
+      "direction": "+",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "num_cycles",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "num_edges",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "num_nodes",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "wks_e2.0",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "betweenness_centrality_mean",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "density",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "hks_t1.0",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "hks_t10.0",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "hks_t5.0",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "laplacian_eig_10",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "laplacian_eig_11",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "laplacian_eig_12",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "laplacian_eig_13",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "laplacian_eig_14",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "laplacian_eig_15",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "laplacian_eig_16",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "laplacian_eig_17",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "laplacian_eig_18",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "laplacian_eig_19",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "laplacian_eig_5",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "laplacian_eig_6",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "laplacian_eig_7",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "laplacian_eig_8",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "laplacian_eig_9",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "max_degree",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "num_nodes",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "avg_degree",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "betweenness_centrality_mean",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "clustering_coefficient",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "degree_assortativity",
+      "direction": "-",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "density",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "hks_t1.0",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "hks_t10.0",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "hks_t10.0",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "hks_t5.0",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_1",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_10",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_11",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_12",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_13",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_14",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_15",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_16",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_17",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_18",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_19",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_2",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_2",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_3",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_3",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_4",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_4",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_5",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_5",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_6",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_6",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_7",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_8",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "laplacian_eig_9",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "max_degree",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "num_connected_components",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "num_connected_components",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "num_cycles",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "num_edges",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "num_nodes",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "wks_e1.0",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "wks_e2.0",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "betweenness_centrality_mean",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "density",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "hks_t1.0",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "hks_t10.0",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "hks_t5.0",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_10",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_11",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_12",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_13",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_14",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_15",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_16",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_17",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_18",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_19",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_3",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_4",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_5",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_6",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_7",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_8",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "laplacian_eig_9",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "max_degree",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "num_connected_components",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "num_cycles",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "num_edges",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "num_nodes",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "wks_e2.0",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "avg_degree",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "betweenness_centrality_mean",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "betweenness_centrality_mean",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "clustering_coefficient",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "degree_assortativity",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "density",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "hks_t1.0",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "hks_t10.0",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "hks_t5.0",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_10",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_11",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_12",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_13",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_14",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_15",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_16",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_17",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_2",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_3",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_4",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_5",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_5",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_6",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_6",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_7",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_8",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "laplacian_eig_9",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "max_degree",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "max_degree",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "num_connected_components",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "num_connected_components",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "num_cycles",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "num_edges",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "num_nodes",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "wks_e1.0",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "wks_e2.0",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "wks_e5.0",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "avg_degree",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "betweenness_centrality_mean",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "betweenness_centrality_mean",
+      "direction": "+",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "clustering_coefficient",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "density",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "density",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "hks_t1.0",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "hks_t1.0",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "hks_t10.0",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "hks_t10.0",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "hks_t5.0",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "hks_t5.0",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_1",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_10",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_10",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_11",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_11",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_12",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_12",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_13",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_13",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_14",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_14",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_15",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_15",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_16",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_16",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_17",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_17",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_18",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_18",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_19",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_19",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_2",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_2",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_3",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_3",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_4",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_4",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_5",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_5",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_6",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_6",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_7",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_7",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_8",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_8",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_9",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "laplacian_eig_9",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "max_degree",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "max_degree",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "num_connected_components",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "num_connected_components",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "num_cycles",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "num_edges",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "num_nodes",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "num_nodes",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "wks_e1.0",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "wks_e2.0",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    }
+  ],
+  "robustness_p2": [
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "leaf_nodes",
+      "direction": "+",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "linear_nodes",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "triad_030T",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "triad_120C",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Benign",
+      "feature": "triad_120U",
+      "direction": "+",
+      "tools": "angr,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Locker",
+      "feature": "branch_nodes",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Locker",
+      "feature": "high_fanout",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Locker",
+      "feature": "triad_030C",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Locker",
+      "feature": "triad_120C",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "branch_nodes",
+      "direction": "+",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "cyclomatic",
+      "direction": "+",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "high_fanout",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "leaf_nodes",
+      "direction": "-",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "linear_nodes",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "linear_nodes",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "self_loops",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "triad_003",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "triad_012",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "triad_021C",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "triad_021D",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "triad_021U",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "triad_030C",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "triad_030T",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "triad_102",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "triad_111D",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "triad_111U",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "triad_120C",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Mediyes",
+      "feature": "triad_201",
+      "direction": "+",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "high_fanout",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "self_loops",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "triad_003",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "triad_012",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "triad_021C",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "triad_021D",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "triad_030T",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "triad_102",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "triad_111D",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Winwebsec",
+      "feature": "triad_111U",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "branch_nodes",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "cyclomatic",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "high_fanout",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "high_fanout",
+      "direction": "+",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "leaf_nodes",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "linear_nodes",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "self_loops",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "triad_003",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "triad_012",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "triad_021C",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "triad_021D",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "triad_021U",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "triad_030C",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "triad_030T",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "triad_030T",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "triad_102",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "triad_102",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "triad_111D",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "triad_111U",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "triad_120C",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "triad_120U",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zbot",
+      "feature": "triad_201",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "branch_nodes",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "cyclomatic",
+      "direction": "-",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "high_fanout",
+      "direction": "-",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "leaf_nodes",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "leaf_nodes",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "linear_nodes",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "self_loops",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_003",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_003",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_012",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_012",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_021C",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_021C",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_021D",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_021U",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_030C",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_030T",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_030T",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_102",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_102",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_111D",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_111D",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_111U",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_111U",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_120C",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "cfg",
+      "family": "Zeroaccess",
+      "feature": "triad_120U",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "linear_nodes",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "self_loops",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "triad_003",
+      "direction": "+",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "triad_012",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "triad_021C",
+      "direction": "-",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Benign",
+      "feature": "triad_021U",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "leaf_nodes",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "self_loops",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Locker",
+      "feature": "triad_003",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "branch_nodes",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "cyclomatic",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "high_fanout",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "leaf_nodes",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "linear_nodes",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "self_loops",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "self_loops",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "triad_003",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "triad_012",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "triad_021C",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "triad_021D",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "triad_030C",
+      "direction": "+",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "triad_030T",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "triad_102",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "triad_111D",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "triad_111U",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Mediyes",
+      "feature": "triad_120U",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "leaf_nodes",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "self_loops",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "triad_003",
+      "direction": "-",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "triad_012",
+      "direction": "+",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "triad_021C",
+      "direction": "+",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "triad_021D",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "triad_021U",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "triad_030T",
+      "direction": "+",
+      "tools": "angr,ghidra",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "triad_102",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "triad_111D",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "triad_111U",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Winwebsec",
+      "feature": "triad_120C",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "branch_nodes",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "cyclomatic",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "high_fanout",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "leaf_nodes",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "linear_nodes",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "self_loops",
+      "direction": "+",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "triad_003",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "triad_003",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "triad_012",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "triad_012",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "triad_021C",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "triad_021C",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "triad_021D",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "triad_021D",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "triad_021U",
+      "direction": "-",
+      "tools": "radare2",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "triad_030T",
+      "direction": "-",
+      "tools": "angr,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "triad_102",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "triad_111D",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "triad_111U",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zbot",
+      "feature": "triad_120U",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "branch_nodes",
+      "direction": "-",
+      "tools": "angr,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "cyclomatic",
+      "direction": "-",
+      "tools": "angr,ghidra,radare2",
+      "n_tools": 3,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "high_fanout",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "leaf_nodes",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "self_loops",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "triad_003",
+      "direction": "-",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "triad_003",
+      "direction": "+",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "triad_012",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "triad_012",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "triad_021C",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "triad_021C",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "triad_021D",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "triad_021D",
+      "direction": "+",
+      "tools": "ghidra,radare2",
+      "n_tools": 2,
+      "robust": true
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "triad_030T",
+      "direction": "-",
+      "tools": "angr",
+      "n_tools": 1,
+      "robust": false
+    },
+    {
+      "graph_type": "fcg",
+      "family": "Zeroaccess",
+      "feature": "triad_030T",
+      "direction": "+",
+      "tools": "ghidra",
+      "n_tools": 1,
+      "robust": false
+    }
+  ],
+  "sanity_floor": [
+    {
+      "tool": "angr",
+      "graph_type": "cfg",
+      "n_features": 33,
+      "n_test": 160,
+      "accuracy": 0.5,
+      "chance": 0.16666666666666666,
+      "beats_chance": true
+    },
+    {
+      "tool": "ghidra",
+      "graph_type": "cfg",
+      "n_features": 33,
+      "n_test": 160,
+      "accuracy": 0.575,
+      "chance": 0.16666666666666666,
+      "beats_chance": true
+    },
+    {
+      "tool": "radare2",
+      "graph_type": "cfg",
+      "n_features": 34,
+      "n_test": 160,
+      "accuracy": 0.53125,
+      "chance": 0.16666666666666666,
+      "beats_chance": true
+    },
+    {
+      "tool": "angr",
+      "graph_type": "fcg",
+      "n_features": 32,
+      "n_test": 160,
+      "accuracy": 0.5,
+      "chance": 0.16666666666666666,
+      "beats_chance": true
+    },
+    {
+      "tool": "ghidra",
+      "graph_type": "fcg",
+      "n_features": 34,
+      "n_test": 160,
+      "accuracy": 0.5625,
+      "chance": 0.16666666666666666,
+      "beats_chance": true
+    },
+    {
+      "tool": "radare2",
+      "graph_type": "fcg",
+      "n_features": 35,
+      "n_test": 160,
+      "accuracy": 0.6125,
+      "chance": 0.16666666666666666,
+      "beats_chance": true
+    }
+  ]
+}
