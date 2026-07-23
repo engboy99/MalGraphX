@@ -27,7 +27,7 @@ Compared with all other families, Benign binaries show higher num_connected_comp
 
 ### ghidra / fcg
 
-Compared with all other families, Benign binaries show higher num_connected_components, lower density, lower laplacian_eig_2. Their motif profile differs in linear_nodes, triad_003, triad_021C, though this is explained by the size/degree profile.
+Compared with all other families, Benign binaries show higher num_connected_components, lower density, lower laplacian_eig_2. Their motif profile differs in linear_nodes, triad_003, triad_021C, though this is explained by the size/degree profile. The trained GNN recognizes the family through subgraphs dominated by leaf_nodes, triad_003, triad_012 (coverage 100% of correctly classified samples).
 
 | P1 feature | delta | fold mean±std | robustness |
 |---|---|---|---|
@@ -47,6 +47,8 @@ Compared with all other families, Benign binaries show higher num_connected_comp
 | triad_021C | -0.36 | -1.1 | no | single-tool (ghidra) |
 | triad_012 | -0.35 | +1.4 | no | single-tool (ghidra) |
 
+GNN explanations: n=150, coverage 1.00, dominant motifs: leaf_nodes, triad_003, triad_012, branch_nodes.
+
 ## Locker
 
 ### ghidra / cfg
@@ -64,7 +66,7 @@ Compared with all other families, Locker binaries show higher avg_degree. Their 
 
 ### ghidra / fcg
 
-Compared with all other families, Locker binaries show lower laplacian_eig_13, lower laplacian_eig_14, lower laplacian_eig_15.
+Compared with all other families, Locker binaries show lower laplacian_eig_13, lower laplacian_eig_14, lower laplacian_eig_15. The trained GNN recognizes the family through subgraphs dominated by triad_003, leaf_nodes, triad_012 (coverage 96% of correctly classified samples).
 
 | P1 feature | delta | fold mean±std | robustness |
 |---|---|---|---|
@@ -76,6 +78,8 @@ Compared with all other families, Locker binaries show lower laplacian_eig_13, l
 | laplacian_eig_16 | -0.61 | -0.61±0.05 | decompiler-robust |
 | hks_t10.0 | +0.58 | +0.58±0.05 | decompiler-robust |
 | laplacian_eig_17 | -0.58 | -0.57±0.05 | decompiler-robust |
+
+GNN explanations: n=54, coverage 0.96, dominant motifs: triad_003, leaf_nodes, triad_012, linear_nodes.
 
 ## Mediyes
 
@@ -107,7 +111,7 @@ Compared with all other families, Mediyes binaries show lower betweenness_centra
 
 ### ghidra / fcg
 
-Compared with all other families, Mediyes binaries show higher max_degree, higher num_cycles, higher num_nodes. Their graphs are structurally enriched (beyond what size and degree alone explain) in triad_021D.
+Compared with all other families, Mediyes binaries show higher max_degree, higher num_cycles, higher num_nodes. Their graphs are structurally enriched (beyond what size and degree alone explain) in triad_021D. The trained GNN recognizes the family through subgraphs dominated by triad_003, leaf_nodes, triad_012 (coverage 100% of correctly classified samples).
 
 | P1 feature | delta | fold mean±std | robustness |
 |---|---|---|---|
@@ -130,6 +134,8 @@ Compared with all other families, Mediyes binaries show higher max_degree, highe
 | triad_021C | -0.56 | -0.1 | no | decompiler-robust |
 | triad_012 | -0.54 | +1.8 | no | decompiler-robust |
 | triad_003 | +0.54 | -1.7 | no | decompiler-robust |
+
+GNN explanations: n=150, coverage 1.00, dominant motifs: triad_003, leaf_nodes, triad_012, branch_nodes.
 
 ## Winwebsec
 
@@ -162,7 +168,7 @@ Compared with all other families, Winwebsec binaries show higher betweenness_cen
 | triad_111D | +0.35 | -0.2 | no | decompiler-robust |
 | triad_102 | +0.34 | -0.3 | no | decompiler-robust |
 
-GNN explanations: n=15, coverage 1.00, dominant motifs: triad_003, leaf_nodes, triad_012, linear_nodes.
+GNN explanations: n=121, coverage 1.00, dominant motifs: triad_003, leaf_nodes, triad_012, linear_nodes.
 
 ## Zbot
 
@@ -218,7 +224,7 @@ Compared with all other families, Zbot binaries show higher laplacian_eig_15, hi
 | branch_nodes | -0.46 | +0.0 | no | decompiler-robust |
 | leaf_nodes | +0.43 | +0.0 | no | decompiler-robust |
 
-GNN explanations: n=6, coverage 1.00, dominant motifs: leaf_nodes, triad_003, triad_012, branch_nodes.
+GNN explanations: n=126, coverage 1.00, dominant motifs: leaf_nodes, triad_003, triad_012, branch_nodes.
 
 ## Zeroaccess
 
@@ -250,7 +256,7 @@ Compared with all other families, Zeroaccess binaries show higher betweenness_ce
 
 ### ghidra / fcg
 
-Compared with all other families, Zeroaccess binaries show higher laplacian_eig_19, higher laplacian_eig_18, lower hks_t10.0. Their motif profile differs in triad_012, triad_021C, triad_021D, though this is explained by the size/degree profile. The trained GNN recognizes the family through subgraphs dominated by leaf_nodes, triad_003, triad_012 (coverage 100% of correctly classified samples).
+Compared with all other families, Zeroaccess binaries show higher laplacian_eig_19, higher laplacian_eig_18, lower hks_t10.0. Their motif profile differs in triad_012, triad_021C, triad_021D, though this is explained by the size/degree profile. The trained GNN recognizes the family through subgraphs dominated by triad_003, leaf_nodes, triad_012 (coverage 99% of correctly classified samples).
 
 | P1 feature | delta | fold mean±std | robustness |
 |---|---|---|---|
@@ -273,4 +279,4 @@ Compared with all other families, Zeroaccess binaries show higher laplacian_eig_
 | triad_030T | +0.36 | n/a | no | single-tool (ghidra) |
 | cyclomatic | -0.34 | n/a | no | decompiler-robust |
 
-GNN explanations: n=4, coverage 1.00, dominant motifs: leaf_nodes, triad_003, triad_012, branch_nodes.
+GNN explanations: n=123, coverage 0.99, dominant motifs: triad_003, leaf_nodes, triad_012, branch_nodes.

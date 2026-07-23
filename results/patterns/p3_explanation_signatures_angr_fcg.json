@@ -2,122 +2,203 @@
   "model": "GIN",
   "families": {
     "Benign": {
-      "n_explanations": 0
-    },
-    "Locker": {
-      "n_explanations": 0
-    },
-    "Mediyes": {
-      "n_explanations": 0
-    },
-    "Winwebsec": {
-      "n_explanations": 13,
+      "n_explanations": 150,
       "dominant_profile": {
-        "high_fanout": 0.008381491616837749,
-        "linear_nodes": 0.08044749942901458,
-        "leaf_nodes": 0.6484401703042645,
-        "self_loops": 0.0,
-        "cyclomatic": 0.11100310964063187,
-        "branch_nodes": 0.11167825767578259,
-        "triad_003": 0.7069411022499423,
-        "triad_012": 0.2178978361375699,
-        "triad_102": 0.002677282208811612,
-        "triad_021D": 0.016132725370127846,
-        "triad_021U": 0.009996150159963572,
-        "triad_021C": 0.023046381209773915,
-        "triad_111D": 0.001338641104405806,
-        "triad_111U": 0.000669320552202903,
-        "triad_030T": 0.006572976927907712,
+        "high_fanout": 0.003974543922680682,
+        "linear_nodes": 0.13195327341117538,
+        "leaf_nodes": 0.5626777821966554,
+        "self_loops": 0.18464855805099173,
+        "cyclomatic": 0.19300141176730454,
+        "branch_nodes": 0.045816676720589,
+        "triad_003": 0.7616556334342349,
+        "triad_012": 0.11075492623011236,
+        "triad_102": 0.0002673799951409491,
+        "triad_021D": 0.01007345283485337,
+        "triad_021U": 0.0034837631240469775,
+        "triad_021C": 0.004769391139868621,
+        "triad_111D": 0.0,
+        "triad_111U": 8.912666504698303e-05,
+        "triad_030T": 0.00022813899365668126,
         "triad_030C": 0.0,
         "triad_201": 0.0,
         "triad_120D": 0.0,
         "triad_120U": 0.0,
-        "triad_120C": 0.000669320552202903,
+        "triad_120C": 0.0,
         "triad_210": 0.0,
         "triad_300": 0.0
       },
       "dominant_top_motifs": [
         "triad_003",
         "leaf_nodes",
-        "triad_012",
-        "branch_nodes",
-        "cyclomatic"
+        "cyclomatic",
+        "self_loops",
+        "linear_nodes"
       ],
-      "coverage": 0.9230769230769231,
-      "cosine_mean": 0.9373765904172651,
-      "cosine_std": 0.08593690915897562,
+      "coverage": 0.9,
+      "cosine_mean": 0.918187836490386,
+      "cosine_std": 0.08522670398424445,
       "exemplars": [
         {
-          "name": "00d00a5c5338e5cae76e8cd1d32556953fd74396",
-          "seed": 0,
+          "name": "OIS",
+          "seed": 2,
           "top_nodes": [
-            "sub_401560",
-            "sub_4015b0",
-            "sub_401f68",
-            "sub_401a6c",
+            "?Free@Allocator@Memory@MsoCF@@YGXPAX@Z",
+            "sub_2e00bb6a",
+            "sub_2e0069e5",
+            "_CxxThrowException",
+            "sub_2e006afc",
             "LoadLibraryW",
-            "UnresolvableCallTarget",
-            "sub_40219c",
-            "sub_401380",
-            "lstrcpyA",
-            "CryptUIWizFreeDigitalSignContext"
+            "sub_2e009a61",
+            "PostMessageW",
+            "GetParent",
+            "sub_2e009cde"
           ],
-          "cosine": 0.993268946633073
+          "cosine": 0.9972857333757472
         },
         {
-          "name": "00ea896f9b7a9732c299e47ab320b8e486a41fa2",
-          "seed": 4,
+          "name": "appcmd",
+          "seed": 1,
           "top_nodes": [
-            "sub_4025b1",
-            "sub_402372",
-            "sub_402752",
-            "LoadLibraryA",
-            "sub_4016b3",
-            "sub_4021a4",
-            "sub_401a6e",
-            "sub_402d1e",
-            "sub_4019b5",
-            "sub_403590"
+            "?WaitForExclusiveLock@CSharelock@@AEAAEH@Z",
+            "?AuxAppend@STRA@@AEAAJPEBEKK_N@Z",
+            "?PrivateQueryStr@STRAU@@AEAAPEAGH@Z",
+            "_CxxThrowException",
+            "sub_14000b654",
+            "sub_14000a2a8",
+            "sub_1400052e0",
+            "?AuxAppendA@STRU@@AEAAJPEBEKK_N1@Z",
+            "sub_140008704",
+            "UnresolvableJumpTarget"
           ],
-          "cosine": 0.9846749651210119
+          "cosine": 0.9971032540834179
         },
         {
-          "name": "015a85fbf2022342c2af842fefcaee890706e014",
-          "seed": 4,
+          "name": "apply-canvas",
+          "seed": 1,
           "top_nodes": [
-            "sub_411332",
-            "sub_4245a0",
-            "sub_42446a",
-            "sub_422cc6",
-            "sub_41134e",
-            "sub_423a1f",
-            "sub_4112c2",
-            "sub_424c42",
-            "sub_425bcc",
-            "HeapFree"
+            "sub_403600",
+            "sub_402aa0",
+            "sub_4036a0",
+            "sub_402db0",
+            "sub_402990",
+            "sub_403350",
+            "sub_403810",
+            "exit",
+            "sub_4029c0",
+            "fwrite"
           ],
-          "cosine": 0.9815695354373793
+          "cosine": 0.9970937070482555
         }
       ]
     },
-    "Zbot": {
-      "n_explanations": 8,
+    "Locker": {
+      "n_explanations": 79,
       "dominant_profile": {
-        "high_fanout": 0.010685943113209948,
-        "linear_nodes": 0.019033773980752282,
-        "leaf_nodes": 0.6939026951003385,
-        "self_loops": 0.02971971709396223,
-        "cyclomatic": 0.02971971709396223,
-        "branch_nodes": 0.010685943113209948,
-        "triad_003": 0.7162519182957295,
-        "triad_012": 0.052648974707659,
-        "triad_102": 0.0,
-        "triad_021D": 0.01870040044811741,
-        "triad_021U": 0.0018529098219170893,
-        "triad_021C": 0.0,
-        "triad_111D": 0.0,
-        "triad_111U": 0.0,
-        "triad_030T": 0.0,
+        "high_fanout": 0.04911248663165844,
+        "linear_nodes": 0.027755618167114447,
+        "leaf_nodes": 0.6725213653944768,
+        "self_loops": 0.022298127482078548,
+        "cyclomatic": 0.14751355305924205,
+        "branch_nodes": 0.13432018844052807,
+        "triad_003": 0.6940034966937225,
+        "triad_012": 0.1329541863793308,
+        "triad_102": 0.0019619278223616922,
+        "triad_021D": 0.059940249314979946,
+        "triad_021U": 0.009986779291907954,
+        "triad_021C": 0.031018745691177393,
+        "triad_111D": 0.004799166337221742,
+        "triad_111U": 0.014460199030157982,
+        "triad_030T": 0.004274023127380071,
+        "triad_030C": 0.0,
+        "triad_201": 0.0,
+        "triad_120D": 0.0,
+        "triad_120U": 0.002566678237454439,
+        "triad_120C": 0.0,
+        "triad_210": 0.0,
+        "triad_300": 0.0
+      },
+      "dominant_top_motifs": [
+        "triad_003",
+        "leaf_nodes",
+        "cyclomatic",
+        "branch_nodes",
+        "triad_012"
+      ],
+      "coverage": 0.9746835443037974,
+      "cosine_mean": 0.9487265015915112,
+      "cosine_std": 0.07230059131546199,
+      "exemplars": [
+        {
+          "name": "VirusShare_50d0d896555d2abba0aba1257e8373cd",
+          "seed": 2,
+          "top_nodes": [
+            "_c_exit",
+            "_exit",
+            "sub_4017c7",
+            "GetWindowThreadProcessId",
+            "IsWindow",
+            "Sleep",
+            "_except_handler3",
+            "GetWindowTextA",
+            "sub_4024d3",
+            "sub_4011fa"
+          ],
+          "cosine": 0.9905394874457111
+        },
+        {
+          "name": "VirusShare_6e75b65401c1d9b1d4d618185039337d",
+          "seed": 1,
+          "top_nodes": [
+            "sub_40a8f5",
+            "sub_401ca9",
+            "sub_40a8fa",
+            "sub_40a6e9",
+            "GetSystemInfo",
+            "sub_401465",
+            "sub_40a733",
+            "sub_40a8e3",
+            "sub_407797",
+            "VirtualQuery"
+          ],
+          "cosine": 0.9871084407405641
+        },
+        {
+          "name": "VirusShare_203467d6e5cf4ba9f07fc9ed5eb9efc8",
+          "seed": 3,
+          "top_nodes": [
+            "sub_403940",
+            "sub_404eee",
+            "sub_403420",
+            "sub_40513d",
+            "sub_4026a0",
+            "sub_4041f6",
+            "ExitProcess",
+            "sub_4039d9",
+            "sub_4043bd",
+            "sub_404887"
+          ],
+          "cosine": 0.9835569426308527
+        }
+      ]
+    },
+    "Mediyes": {
+      "n_explanations": 150,
+      "dominant_profile": {
+        "high_fanout": 0.0030666695333420703,
+        "linear_nodes": 0.019157455127422836,
+        "leaf_nodes": 0.6893684374156263,
+        "self_loops": 0.0011011075789261315,
+        "cyclomatic": 0.016975627985869747,
+        "branch_nodes": 0.026468988217703413,
+        "triad_003": 0.7194735857283244,
+        "triad_012": 0.07546442695111932,
+        "triad_102": 0.006220670488986857,
+        "triad_021D": 0.005008876142513594,
+        "triad_021U": 0.001098202519675695,
+        "triad_021C": 0.0014010344191304066,
+        "triad_111D": 0.00022638947795866905,
+        "triad_111U": 0.0006622777347537391,
+        "triad_030T": 0.0004342094878662262,
         "triad_030C": 0.0,
         "triad_201": 0.0,
         "triad_120D": 0.0,
@@ -130,79 +211,259 @@
         "triad_003",
         "leaf_nodes",
         "triad_012",
-        "self_loops",
-        "cyclomatic"
+        "branch_nodes",
+        "linear_nodes"
       ],
       "coverage": 1.0,
-      "cosine_mean": 0.9900537358049174,
-      "cosine_std": 0.011004826562761591,
+      "cosine_mean": 0.9882026633419106,
+      "cosine_std": 0.028039894265319824,
       "exemplars": [
         {
-          "name": "011ebcc5b5456c5de5657f094d67743ac19686c5",
-          "seed": 4,
-          "top_nodes": [
-            "sub_427393",
-            "sub_43237c",
-            "sub_42fb49",
-            "sub_42c99d",
-            "sub_443d09",
-            "sub_4439cb",
-            "sub_433bcf",
-            "sub_420de8",
-            "sub_435fda",
-            "sub_433bbe"
-          ],
-          "cosine": 0.9986402683428288
-        },
-        {
-          "name": "015e2de98e16251f3e47c3090b2d6271c343af07",
+          "name": "VirusShare_04cf61b1b626ee33d472d1741f4272d4",
           "seed": 0,
           "top_nodes": [
-            "sub_4148c3",
-            "sub_414cd0",
-            "sub_412f03",
-            "sub_405f80",
-            "sub_405ffa",
-            "sub_405f95",
-            "sub_419a37",
-            "sub_414e48",
-            "sub_40e0ea",
-            "sub_415786"
+            "sub_6401cbf8",
+            "sub_64018510",
+            "sub_64017fff",
+            "sub_64017564",
+            "sub_64014ee3",
+            "sub_6401f587",
+            "sub_64016004",
+            "sub_64016f73",
+            "sub_6401af9b",
+            "sub_640178c0"
           ],
-          "cosine": 0.9971916600769605
+          "cosine": 0.9989846351781113
         },
         {
-          "name": "01d658338dcf095313db0233f6e38d813a3d9d57",
+          "name": "VirusShare_15da79b276e3828cf8094da854497ece",
+          "seed": 0,
+          "top_nodes": [
+            "sub_6401658f",
+            "sub_64016605",
+            "sub_64014594",
+            "sub_64006b80",
+            "sub_64014e27",
+            "sub_6401b178",
+            "sub_6401710e",
+            "sub_6401af9a",
+            "sub_640138a5",
+            "sub_640198c8"
+          ],
+          "cosine": 0.9989846351781113
+        },
+        {
+          "name": "VirusShare_1b68cea0485e08a947e332aec0b8e29a",
+          "seed": 0,
+          "top_nodes": [
+            "sub_6401658f",
+            "sub_64016605",
+            "sub_64014594",
+            "sub_64014e27",
+            "sub_6401d4f6",
+            "sub_6401b178",
+            "sub_640011c0",
+            "sub_6401af9a",
+            "sub_6401710e",
+            "sub_640138a5"
+          ],
+          "cosine": 0.9989846351781113
+        }
+      ]
+    },
+    "Winwebsec": {
+      "n_explanations": 107,
+      "dominant_profile": {
+        "high_fanout": 0.004645419521459983,
+        "linear_nodes": 0.05370478917229851,
+        "leaf_nodes": 0.6572863003659631,
+        "self_loops": 0.008664265268987463,
+        "cyclomatic": 0.0605150320912882,
+        "branch_nodes": 0.07597150037282464,
+        "triad_003": 0.7257948390328025,
+        "triad_012": 0.16842474537637803,
+        "triad_102": 0.0017610638172159145,
+        "triad_021D": 0.009996741337641484,
+        "triad_021U": 0.00941918915078051,
+        "triad_021C": 0.014703763468224829,
+        "triad_111D": 0.000293008625295249,
+        "triad_111U": 0.0006428523314530671,
+        "triad_030T": 0.002557260271443447,
+        "triad_030C": 0.0,
+        "triad_201": 0.0002253801932759049,
+        "triad_120D": 0.0,
+        "triad_120U": 0.0,
+        "triad_120C": 0.00019209194490125734,
+        "triad_210": 0.0,
+        "triad_300": 0.0
+      },
+      "dominant_top_motifs": [
+        "triad_003",
+        "leaf_nodes",
+        "triad_012",
+        "branch_nodes",
+        "cyclomatic"
+      ],
+      "coverage": 0.9532710280373832,
+      "cosine_mean": 0.9542758277612935,
+      "cosine_std": 0.07321108737035956,
+      "exemplars": [
+        {
+          "name": "0b79f5d2fd3ddbb89f2204fc98fac5a7516ee45b",
+          "seed": 0,
+          "top_nodes": [
+            "sub_413710",
+            "GetModuleFileNameA",
+            "sub_4140e8",
+            "sub_41444c",
+            "sub_4137cc",
+            "sub_412476",
+            "sub_4134f0",
+            "HeapFree",
+            "sub_411bd5",
+            "sub_41155f"
+          ],
+          "cosine": 0.9968645135701344
+        },
+        {
+          "name": "0ae3eeea5945adab618f7c2511de64f5e7a622d0",
+          "seed": 3,
+          "top_nodes": [
+            "sub_415430",
+            "FindResourceA",
+            "sub_416881",
+            "sub_4173d7",
+            "sub_4125fe",
+            "sub_415be3",
+            "sub_412775",
+            "GetFileType",
+            "SelectObject",
+            "sub_41231a"
+          ],
+          "cosine": 0.9962801708164688
+        },
+        {
+          "name": "015a85fbf2022342c2af842fefcaee890706e014",
+          "seed": 4,
+          "top_nodes": [
+            "sub_411332",
+            "sub_4245a0",
+            "sub_41134e",
+            "HeapFree",
+            "sub_415b57",
+            "sub_42398b",
+            "sub_42446a",
+            "sub_4112c2",
+            "sub_422cc6",
+            "sub_426160"
+          ],
+          "cosine": 0.9962801708164688
+        }
+      ]
+    },
+    "Zbot": {
+      "n_explanations": 115,
+      "dominant_profile": {
+        "high_fanout": 0.00979932806642185,
+        "linear_nodes": 0.05035925072565458,
+        "leaf_nodes": 0.682460174426098,
+        "self_loops": 0.03352849295521632,
+        "cyclomatic": 0.06887684196704294,
+        "branch_nodes": 0.047977317170178,
+        "triad_003": 0.7172310839890487,
+        "triad_012": 0.09101718185147566,
+        "triad_102": 0.0004838421218031541,
+        "triad_021D": 0.026239099041672397,
+        "triad_021U": 0.006314890170778683,
+        "triad_021C": 0.002641262751879452,
+        "triad_111D": 0.0,
+        "triad_111U": 0.0,
+        "triad_030T": 0.002426155286711048,
+        "triad_030C": 8.488681723106403e-05,
+        "triad_201": 0.0,
+        "triad_120D": 0.0,
+        "triad_120U": 0.0,
+        "triad_120C": 0.0,
+        "triad_210": 0.0,
+        "triad_300": 0.0
+      },
+      "dominant_top_motifs": [
+        "triad_003",
+        "leaf_nodes",
+        "triad_012",
+        "cyclomatic",
+        "linear_nodes"
+      ],
+      "coverage": 0.9565217391304348,
+      "cosine_mean": 0.9575754092128552,
+      "cosine_std": 0.09416120653285837,
+      "exemplars": [
+        {
+          "name": "1dd4634da2a05c2862c4c18cf55dcd0abd8af4c7",
+          "seed": 0,
+          "top_nodes": [
+            "sub_407d63",
+            "RtlUnwind",
+            "sub_4090de",
+            "sub_40a0a4",
+            "sub_409fed",
+            "sub_408cfe",
+            "sub_409be5",
+            "sub_40908c",
+            "sub_40990f",
+            "sub_40a0e9"
+          ],
+          "cosine": 0.9970527395331356
+        },
+        {
+          "name": "1ab92b3f25c3c71a10ea4b8ff6ed0b43782f9981",
+          "seed": 1,
+          "top_nodes": [
+            "sub_408ce0",
+            "sub_408bce",
+            "sub_414b6e",
+            "sub_4188f4",
+            "sub_401979",
+            "sub_417424",
+            "sub_401081",
+            "sub_40a502",
+            "sub_405e29",
+            "sub_416a20"
+          ],
+          "cosine": 0.9961396413395178
+        },
+        {
+          "name": "1d13a6089839e9d494fab15d7c191019fe3601fd",
           "seed": 2,
           "top_nodes": [
-            "sub_4069f9",
-            "lstrcatA",
-            "sub_401911",
-            "sub_4094ae",
-            "sub_41530c",
-            "sub_406fec",
-            "sub_401778",
-            "sub_404cc2",
-            "sub_408e5a",
-            "sub_406452"
+            "sub_433e5a",
+            "sub_4081e1",
+            "sub_40822d",
+            "sub_43cbfe",
+            "sub_426795",
+            "sub_4398f0",
+            "sub_421bde",
+            "sub_434741",
+            "sub_412792",
+            "sub_431bd8"
           ],
-          "cosine": 0.9971298896538543
+          "cosine": 0.9961396413395178
         }
       ]
     },
     "Zeroaccess": {
-      "n_explanations": 4,
+      "n_explanations": 122,
       "dominant_profile": {
         "high_fanout": 0.0,
         "linear_nodes": 0.0,
-        "leaf_nodes": 0.7071067811865476,
+        "leaf_nodes": 0.7062434397326559,
         "self_loops": 0.0,
         "cyclomatic": 0.0,
-        "branch_nodes": 0.0,
-        "triad_003": 0.7071067811865476,
-        "triad_012": 0.0,
+        "branch_nodes": 0.001312571162701077,
+        "triad_003": 0.707938317982776,
+        "triad_012": 0.006463009033298323,
         "triad_102": 0.0,
-        "triad_021D": 0.0,
+        "triad_021D": 0.00022008517129465881,
         "triad_021U": 0.0,
         "triad_021C": 0.0,
         "triad_111D": 0.0,
@@ -217,12 +478,15 @@
         "triad_300": 0.0
       },
       "dominant_top_motifs": [
+        "triad_003",
         "leaf_nodes",
-        "triad_003"
+        "triad_012",
+        "branch_nodes",
+        "triad_021D"
       ],
       "coverage": 1.0,
-      "cosine_mean": 1.0000000000000002,
-      "cosine_std": 0.0,
+      "cosine_mean": 0.999695646068351,
+      "cosine_std": 0.0013131392137967436,
       "exemplars": [
         {
           "name": "0294cc9dd8e9f0270bcfd09d196910142c01f014",
@@ -230,50 +494,50 @@
           "top_nodes": [
             "sub_40b779",
             "sub_40cb7d",
-            "sub_40733d",
-            "sub_4274fc",
-            "sub_424a5f",
             "sub_40ac80",
-            "sub_40c093",
-            "sub_4148e2",
             "sub_41bf0d",
+            "sub_40733d",
+            "sub_40c093",
+            "sub_4274fc",
+            "sub_4148e2",
+            "sub_424a5f",
             "sub_423d8a"
           ],
-          "cosine": 1.0000000000000002
+          "cosine": 0.9999775107108932
         },
         {
-          "name": "0365bb2dc85b40ef8f76eb94ac87c67162dc29c7",
+          "name": "042df1010f2dbc4a3dc5e52a23a45fc57776d589",
           "seed": 0,
           "top_nodes": [
-            "sub_42c17e",
-            "sub_42e70d",
-            "sub_42502f",
-            "sub_404fdb",
-            "sub_40e42b",
-            "sub_420fa3",
-            "sub_40bc36",
-            "sub_41a1f2",
-            "sub_4047c5",
-            "sub_407812"
+            "sub_409abd",
+            "sub_40cb70",
+            "sub_41ad1f",
+            "sub_42172a",
+            "sub_40cc0f",
+            "sub_422ae4",
+            "sub_40e2bf",
+            "sub_42205b",
+            "sub_40ac85",
+            "sub_41bdd5"
           ],
-          "cosine": 1.0000000000000002
+          "cosine": 0.9999775107108932
         },
         {
-          "name": "017c0201fc3998f6d57afe5978f2731d411d7678",
-          "seed": 2,
+          "name": "0566ff1fab76d5648241f82b642007a10cbd1bd6",
+          "seed": 0,
           "top_nodes": [
-            "sub_4132ea",
-            "sub_425013",
-            "sub_40e7e2",
-            "sub_42197b",
-            "sub_41e71f",
-            "sub_420a3c",
-            "sub_4261a1",
-            "sub_4097d5",
-            "sub_42101d",
-            "sub_422bdf"
+            "sub_401c22",
+            "sub_40eb04",
+            "sub_4081c6",
+            "sub_40e030",
+            "sub_413dfb",
+            "sub_40f784",
+            "sub_424083",
+            "sub_40b4d2",
+            "sub_41428d",
+            "sub_417c5b"
           ],
-          "cosine": 1.0000000000000002
+          "cosine": 0.9999775107108932
         }
       ]
     }

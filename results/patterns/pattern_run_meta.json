@@ -1,6 +1,6 @@
 {
-  "timestamp": "2026-07-23T17:06:28",
-  "git_hash": "1ce2f15964c90fe36b65cf2a3ec927249a9fd2ec",
+  "timestamp": "2026-07-23T19:04:03",
+  "git_hash": "5a03d8030d7ee54e8e0f7abc1de1465abab36d5a",
   "step": "build_signature_cards",
   "seed": 42,
   "thresholds": {
@@ -86,8 +86,8 @@
       ]
     },
     "p3_meta": {
-      "timestamp": "2026-07-23T17:02:18",
-      "git_hash": "1ce2f15964c90fe36b65cf2a3ec927249a9fd2ec",
+      "timestamp": "2026-07-23T19:03:49",
+      "git_hash": "5a03d8030d7ee54e8e0f7abc1de1465abab36d5a",
       "step": "p3_gnn_explainer",
       "model": "GIN",
       "seeds": [
@@ -120,8 +120,8 @@
       },
       "manifest": "data/processed/balanced_manifest.txt",
       "cluster_map": "data/processed/cluster_map.csv",
-      "limit": 5,
-      "max_per_family": 0
+      "limit": 0,
+      "max_per_family": 30
     }
   }
 }

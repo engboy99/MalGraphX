@@ -4,47 +4,47 @@
 
 | tool | graph_type | family | n | p_raw | median_drop_expl | median_drop_rand | p_holm | passes |
 |---|---|---|---|---|---|---|---|---|
-| angr | fcg | Benign | 30 | 0.01171 | 0.02281 | 0.003342 | 0.03512 | True |
-| angr | fcg | Locker | 13 | 0.003418 | 0.04724 | 0.008953 | 0.01367 | True |
-| angr | fcg | Mediyes | 30 | 0.3277 | -0.009702 | 0.0007292 | 0.6554 | False |
-| angr | fcg | Winwebsec | 29 | 1.684e-06 | 0.0438 | 0.0005087 | 1.01e-05 | True |
-| angr | fcg | Zbot | 28 | 0.8249 | -2.068e-05 | 3.672e-05 | 0.8249 | False |
-| angr | fcg | Zeroaccess | 27 | 0.0002992 | 0.003502 | -0.0007932 | 0.001496 | True |
-| ghidra | fcg | Benign | 0 |  |  |  |  | False |
-| ghidra | fcg | Locker | 0 |  |  |  |  | False |
-| ghidra | fcg | Mediyes | 0 |  |  |  |  | False |
-| ghidra | fcg | Winwebsec | 15 | 6.104e-05 | 0.2081 | 0.00136 | 0.0001221 | True |
-| ghidra | fcg | Zbot | 6 | 0.03125 | 0.4073 | 0.01325 | 0.03125 | True |
-| ghidra | fcg | Zeroaccess | 4 |  |  |  |  | False |
-| radare2 | fcg | Benign | 0 |  |  |  |  | False |
-| radare2 | fcg | Locker | 0 |  |  |  |  | False |
-| radare2 | fcg | Mediyes | 0 |  |  |  |  | False |
-| radare2 | fcg | Winwebsec | 15 | 0.006226 | 0.08623 | 0.02123 | 0.01245 | True |
-| radare2 | fcg | Zbot | 6 | 0.03125 | 0.2348 | 0.01087 | 0.03125 | True |
-| radare2 | fcg | Zeroaccess | 4 |  |  |  |  | False |
+| angr | fcg | Benign | 150 | 5.82e-11 | 0.01846 | 0.0002408 | 2.328e-10 | True |
+| angr | fcg | Locker | 79 | 0.0001184 | 0.2631 | 0.01072 | 0.0002368 | True |
+| angr | fcg | Mediyes | 150 | 6.863e-06 | 0.0007474 | 4.587e-05 | 2.059e-05 | True |
+| angr | fcg | Winwebsec | 107 | 2.091e-12 | 0.03884 | 0.00103 | 1.046e-11 | True |
+| angr | fcg | Zbot | 115 | 0.9266 | -2.998e-05 | 8.619e-05 | 0.9266 | False |
+| angr | fcg | Zeroaccess | 122 | 1.35e-13 | 0.001953 | -0.002032 | 8.1e-13 | True |
+| ghidra | fcg | Benign | 150 | 0.002735 | 0.001614 | 0.000774 | 0.008205 | True |
+| ghidra | fcg | Locker | 53 | 0.003387 | 0.0308 | 0.008404 | 0.008205 | True |
+| ghidra | fcg | Mediyes | 150 | 4.388e-26 | 0.1587 | 0.0002113 | 2.633e-25 | True |
+| ghidra | fcg | Winwebsec | 121 | 6.532e-11 | 0.187 | 0.009185 | 3.266e-10 | True |
+| ghidra | fcg | Zbot | 126 | 0.002797 | 0.0498 | 0.0195 | 0.008205 | True |
+| ghidra | fcg | Zeroaccess | 123 | 0.0005404 | 0.8902 | 0.0689 | 0.002162 | True |
+| radare2 | fcg | Benign | 150 | 0.006014 | 0.01619 | 0.00572 | 0.01804 | True |
+| radare2 | fcg | Locker | 44 | 0.02044 | 0.03388 | 0.02629 | 0.04088 | True |
+| radare2 | fcg | Mediyes | 150 | 5.92e-23 | 0.01516 | 0.0001754 | 3.552e-22 | True |
+| radare2 | fcg | Winwebsec | 122 | 5.582e-06 | 0.1065 | 0.02111 | 2.233e-05 | True |
+| radare2 | fcg | Zbot | 124 | 1.55e-07 | 0.1574 | 1.49e-05 | 7.75e-07 | True |
+| radare2 | fcg | Zeroaccess | 122 | 0.06407 | 0.745 | 0.2487 | 0.06407 | False |
 
 ## 2. Explanation stability across seeds
 
 | tool | graph_type | family | n_multi_seed_graphs | jaccard_mean | jaccard_std |
 |---|---|---|---|---|---|
-| angr | fcg | Benign | 0 |  |  |
-| angr | fcg | Locker | 0 |  |  |
-| angr | fcg | Mediyes | 0 |  |  |
-| angr | fcg | Winwebsec | 3 | 0.09391 | 0.05838 |
-| angr | fcg | Zbot | 0 |  |  |
-| angr | fcg | Zeroaccess | 1 | 0 | 0 |
-| ghidra | fcg | Benign | 0 |  |  |
-| ghidra | fcg | Locker | 0 |  |  |
-| ghidra | fcg | Mediyes | 0 |  |  |
-| ghidra | fcg | Winwebsec | 4 | 0.1547 | 0.02668 |
-| ghidra | fcg | Zbot | 0 |  |  |
-| ghidra | fcg | Zeroaccess | 1 | 0 | 0 |
-| radare2 | fcg | Benign | 0 |  |  |
-| radare2 | fcg | Locker | 0 |  |  |
-| radare2 | fcg | Mediyes | 0 |  |  |
-| radare2 | fcg | Winwebsec | 4 | 0.0485 | 0.07423 |
-| radare2 | fcg | Zbot | 0 |  |  |
-| radare2 | fcg | Zeroaccess | 1 | 0.05263 | 0 |
+| angr | fcg | Benign | 23 | 0.1388 | 0.1624 |
+| angr | fcg | Locker | 23 | 0.4326 | 0.3184 |
+| angr | fcg | Mediyes | 33 | 0.1054 | 0.1008 |
+| angr | fcg | Winwebsec | 25 | 0.07576 | 0.07592 |
+| angr | fcg | Zbot | 28 | 0.1898 | 0.2182 |
+| angr | fcg | Zeroaccess | 28 | 0.03331 | 0.0666 |
+| ghidra | fcg | Benign | 18 | 0.1032 | 0.1646 |
+| ghidra | fcg | Locker | 10 | 0.08287 | 0.08199 |
+| ghidra | fcg | Mediyes | 34 | 0.164 | 0.1687 |
+| ghidra | fcg | Winwebsec | 28 | 0.1677 | 0.09445 |
+| ghidra | fcg | Zbot | 30 | 0.3298 | 0.1829 |
+| ghidra | fcg | Zeroaccess | 27 | 0.2144 | 0.158 |
+| radare2 | fcg | Benign | 22 | 0.1199 | 0.1682 |
+| radare2 | fcg | Locker | 9 | 0.03758 | 0.0536 |
+| radare2 | fcg | Mediyes | 34 | 0.04565 | 0.03978 |
+| radare2 | fcg | Winwebsec | 27 | 0.1277 | 0.1542 |
+| radare2 | fcg | Zbot | 29 | 0.4397 | 0.1929 |
+| radare2 | fcg | Zeroaccess | 27 | 0.251 | 0.1547 |
 
 ## 3. Cross-decompiler consistency — P1 features
 

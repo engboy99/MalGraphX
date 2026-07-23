@@ -37,18 +37,21 @@ A structural claim is CONFIRMED only when at least two independent evidence leve
 
 | family | theme | levels | verdict |
 |---|---|---|---|
-| Benign | fragmentation / leaves | P1+P2 | CONFIRMED (>=2 levels) |
-| Benign | hub / star fan-out | P1 | tentative (1 level) |
+| Benign | fragmentation / leaves | P1+P2+P3 | CONFIRMED (>=2 levels) |
+| Benign | hub / star fan-out | P1+P3 | CONFIRMED (>=2 levels) |
+| Benign | linear chains | P2+P3 | CONFIRMED (>=2 levels) |
 | Benign | spectral profile | P1 | tentative (1 level) |
 | Benign | size / density profile | P1 | tentative (1 level) |
-| Benign | linear chains | P2 | tentative (1 level) |
 | Locker | spectral profile | P1 | tentative (1 level) |
-| Mediyes | hub / star fan-out | P1+P2 | CONFIRMED (>=2 levels) |
-| Mediyes | cycles / looping flow | P1+P2 | CONFIRMED (>=2 levels) |
+| Locker | fragmentation / leaves | P3 | tentative (1 level) |
+| Locker | linear chains | P3 | tentative (1 level) |
+| Locker | cycles / looping flow | P3 | tentative (1 level) |
+| Mediyes | hub / star fan-out | P1+P2+P3 | CONFIRMED (>=2 levels) |
+| Mediyes | cycles / looping flow | P1+P2+P3 | CONFIRMED (>=2 levels) |
+| Mediyes | fragmentation / leaves | P2+P3 | CONFIRMED (>=2 levels) |
+| Mediyes | linear chains | P2+P3 | CONFIRMED (>=2 levels) |
 | Mediyes | size / density profile | P1 | tentative (1 level) |
 | Mediyes | spectral profile | P1 | tentative (1 level) |
-| Mediyes | fragmentation / leaves | P2 | tentative (1 level) |
-| Mediyes | linear chains | P2 | tentative (1 level) |
 | Winwebsec | fragmentation / leaves | P2+P3 | CONFIRMED (>=2 levels) |
 | Winwebsec | linear chains | P2+P3 | CONFIRMED (>=2 levels) |
 | Winwebsec | size / density profile | P1 | tentative (1 level) |
@@ -60,8 +63,8 @@ A structural claim is CONFIRMED only when at least two independent evidence leve
 | Zbot | linear chains | P2+P3 | CONFIRMED (>=2 levels) |
 | Zbot | spectral profile | P1 | tentative (1 level) |
 | Zbot | size / density profile | P1 | tentative (1 level) |
+| Zeroaccess | cycles / looping flow | P1+P2+P3 | CONFIRMED (>=2 levels) |
 | Zeroaccess | hub / star fan-out | P1+P2+P3 | CONFIRMED (>=2 levels) |
-| Zeroaccess | cycles / looping flow | P1+P2 | CONFIRMED (>=2 levels) |
 | Zeroaccess | linear chains | P2+P3 | CONFIRMED (>=2 levels) |
 | Zeroaccess | fragmentation / leaves | P2+P3 | CONFIRMED (>=2 levels) |
 | Zeroaccess | spectral profile | P1 | tentative (1 level) |

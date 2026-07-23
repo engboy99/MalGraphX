@@ -2,32 +2,293 @@
   "model": "GIN",
   "families": {
     "Benign": {
-      "n_explanations": 0
+      "n_explanations": 150,
+      "dominant_profile": {
+        "high_fanout": 0.008866806980883676,
+        "linear_nodes": 0.017041750369658524,
+        "leaf_nodes": 0.7017371760834661,
+        "self_loops": 0.017936236305923878,
+        "cyclomatic": 0.03769491927655532,
+        "branch_nodes": 0.04020264446428193,
+        "triad_003": 0.7069961133370725,
+        "triad_012": 0.06112999648725429,
+        "triad_102": 0.001343916486562313,
+        "triad_021D": 0.015405124360404015,
+        "triad_021U": 0.001776286182498047,
+        "triad_021C": 0.003746576040443923,
+        "triad_111D": 5.632563593006876e-05,
+        "triad_111U": 0.00016148536943879905,
+        "triad_030T": 0.0005477769835534219,
+        "triad_030C": 0.0,
+        "triad_201": 0.0,
+        "triad_120D": 0.0,
+        "triad_120U": 0.0,
+        "triad_120C": 0.0,
+        "triad_210": 0.0,
+        "triad_300": 0.0
+      },
+      "dominant_top_motifs": [
+        "triad_003",
+        "leaf_nodes",
+        "triad_012",
+        "branch_nodes",
+        "cyclomatic"
+      ],
+      "coverage": 0.9733333333333334,
+      "cosine_mean": 0.9746216910749744,
+      "cosine_std": 0.08897711464276487,
+      "exemplars": [
+        {
+          "name": "AtBroker",
+          "seed": 0,
+          "top_nodes": [
+            "sym.imp.msvcrt.dll__cexit",
+            "sub.msvcrt.dll__initterm",
+            "sym.imp.KERNEL32.dll_DeleteProcThreadAttributeList",
+            "sym.imp.KERNEL32.dll_UpdateProcThreadAttribute",
+            "sym.imp.KERNEL32.dll_InitializeProcThreadAttributeList",
+            "sym.imp.KERNEL32.dll_GetProcessHeap",
+            "sym.imp.KERNEL32.dll_ProcessIdToSessionId",
+            "sym.imp.KERNEL32.dll_GetLastError",
+            "fcn.004046d2",
+            "fcn.00404bb4"
+          ],
+          "cosine": 0.9978528345853622
+        },
+        {
+          "name": "OpenWith",
+          "seed": 0,
+          "top_nodes": [
+            "fcn.00405623",
+            "sym.imp.api_ms_win_core_sysinfo_l1_2_1.dll_GetTickCount",
+            "sym.imp.api_ms_win_core_profile_l1_1_0.dll_QueryPerformanceCounter",
+            "sym.imp.api_ms_win_core_sysinfo_l1_2_1.dll_GetSystemTimeAsFileTime",
+            "fcn.004056b1",
+            "sym.imp.api_ms_win_core_processthreads_l1_1_2.dll_TerminateProcess",
+            "fcn.004028ea",
+            "sym.imp.api_ms_win_core_processthreads_l1_1_2.dll_GetCurrentProcessId",
+            "sym.imp.api_ms_win_core_com_l1_1_1.dll_CoRegisterClassObject",
+            "sym.imp.KERNEL32.dll_GetCurrentThreadId"
+          ],
+          "cosine": 0.9978528345853622
+        },
+        {
+          "name": "UpgradeResultsUI",
+          "seed": 0,
+          "top_nodes": [
+            "fcn.140004ef4",
+            "fcn.1400051d0",
+            "sym.imp.KERNEL32.dll_GetCurrentThreadId",
+            "sym.imp.KERNEL32.dll_GetCurrentProcessId",
+            "sym.imp.KERNEL32.dll_GetSystemTimeAsFileTime",
+            "sym.imp.KERNEL32.dll_QueryPerformanceCounter",
+            "fcn.140002d80",
+            "fcn.140003404",
+            "sym.imp.KERNEL32.dll_GetTickCount",
+            "sym.imp.ADVAPI32.dll_EventSetInformation"
+          ],
+          "cosine": 0.9978528345853622
+        }
+      ]
     },
     "Locker": {
-      "n_explanations": 0
+      "n_explanations": 44,
+      "dominant_profile": {
+        "high_fanout": 0.004415009462307976,
+        "linear_nodes": 0.03418431603014463,
+        "leaf_nodes": 0.6915504164733571,
+        "self_loops": 0.011787597133312816,
+        "cyclomatic": 0.034265858472235095,
+        "branch_nodes": 0.03261984922096731,
+        "triad_003": 0.715344799236874,
+        "triad_012": 0.0800609805718772,
+        "triad_102": 0.003629622184533267,
+        "triad_021D": 0.006840106194509262,
+        "triad_021U": 0.00039045642552459073,
+        "triad_021C": 0.0017683157752855171,
+        "triad_111D": 0.0,
+        "triad_111U": 0.0005865232077537912,
+        "triad_030T": 0.0011329680519312467,
+        "triad_030C": 0.0,
+        "triad_201": 0.0,
+        "triad_120D": 0.0,
+        "triad_120U": 0.0,
+        "triad_120C": 0.0,
+        "triad_210": 0.0,
+        "triad_300": 0.0
+      },
+      "dominant_top_motifs": [
+        "triad_003",
+        "leaf_nodes",
+        "triad_012",
+        "cyclomatic",
+        "linear_nodes"
+      ],
+      "coverage": 1.0,
+      "cosine_mean": 0.9848405491338513,
+      "cosine_std": 0.03395260480367021,
+      "exemplars": [
+        {
+          "name": "VirusShare_9d83ee8128b5903d8e7c3bbb7a3fb0ea",
+          "seed": 0,
+          "top_nodes": [
+            "fcn.00405d4d",
+            "fcn.00405f38",
+            "sym.imp.KERNEL32.dll_GetCommandLineA",
+            "sym.imp.KERNEL32.dll_GetVersionExA",
+            "unk.0x427298",
+            "fcn.00403620",
+            "fcn.004032f5",
+            "fcn.0040190b",
+            "fcn.004027fb",
+            "fcn.00402684"
+          ],
+          "cosine": 0.997765095135867
+        },
+        {
+          "name": "VirusShare_365b7e655602558a49633c0e2b5abe50",
+          "seed": 1,
+          "top_nodes": [
+            "fcn.00402183",
+            "fcn.0040293f",
+            "fcn.00402d5a",
+            "fcn.004011ae",
+            "fcn.00401b0c",
+            "fcn.00402883",
+            "fcn.0040246f",
+            "fcn.00402a18",
+            "fcn.004024d9",
+            "fcn.00402a43"
+          ],
+          "cosine": 0.997765095135867
+        },
+        {
+          "name": "VirusShare_50d0d896555d2abba0aba1257e8373cd",
+          "seed": 2,
+          "top_nodes": [
+            "fcn.00401a84",
+            "fcn.00402ce0",
+            "sym.imp.msvcrt.dll_rand",
+            "sub.msvcrt.dll_memset",
+            "sym.imp.USER32.dll_GetDesktopWindow",
+            "sub.msvcrt.dll__ftol",
+            "sym.imp.USER32.dll_PostMessageA",
+            "sym.imp.msvcrt.dll___set_app_type",
+            "sym.imp.USER32.dll_IsWindow",
+            "sym.imp.USER32.dll_GetForegroundWindow"
+          ],
+          "cosine": 0.997765095135867
+        }
+      ]
     },
     "Mediyes": {
-      "n_explanations": 0
-    },
-    "Winwebsec": {
-      "n_explanations": 15,
+      "n_explanations": 150,
       "dominant_profile": {
-        "high_fanout": 0.0,
-        "linear_nodes": 0.050764459993895374,
-        "leaf_nodes": 0.6708713428158848,
-        "self_loops": 0.0,
-        "cyclomatic": 0.026760291105934725,
-        "branch_nodes": 0.06075563817624951,
-        "triad_003": 0.7178934607119848,
-        "triad_012": 0.1657749804423842,
+        "high_fanout": 0.015042874016943797,
+        "linear_nodes": 0.0430224902626683,
+        "leaf_nodes": 0.6851859812237734,
+        "self_loops": 0.00779836110568846,
+        "cyclomatic": 0.023060986351879195,
+        "branch_nodes": 0.05810139716663666,
+        "triad_003": 0.7050854151160729,
+        "triad_012": 0.16282941860162592,
         "triad_102": 0.0,
-        "triad_021D": 0.0054525917207722705,
-        "triad_021U": 0.0029014943655616392,
-        "triad_021C": 0.007345245245509164,
+        "triad_021D": 0.028074644662383748,
+        "triad_021U": 0.004352109001289227,
+        "triad_021C": 0.0027153766414316433,
         "triad_111D": 0.0,
         "triad_111U": 0.0,
-        "triad_030T": 0.0016682662304079096,
+        "triad_030T": 0.001083847943961781,
+        "triad_030C": 0.00012583026298894278,
+        "triad_201": 0.0,
+        "triad_120D": 0.0,
+        "triad_120U": 0.0,
+        "triad_120C": 0.0,
+        "triad_210": 0.0,
+        "triad_300": 0.0
+      },
+      "dominant_top_motifs": [
+        "triad_003",
+        "leaf_nodes",
+        "triad_012",
+        "branch_nodes",
+        "linear_nodes"
+      ],
+      "coverage": 0.9933333333333333,
+      "cosine_mean": 0.9797006063027834,
+      "cosine_std": 0.025966234801686246,
+      "exemplars": [
+        {
+          "name": "VirusShare_1fdeb2ed6abd24a04119aa83209d5654",
+          "seed": 0,
+          "top_nodes": [
+            "fcn.640039d0",
+            "fcn.64003800",
+            "fcn.64003150",
+            "fcn.6400b530",
+            "fcn.64014594",
+            "fcn.64006120",
+            "fcn.6400b890",
+            "fcn.6400b2d0",
+            "fcn.64001b60",
+            "fcn.64004dd0"
+          ],
+          "cosine": 0.9979813499725941
+        },
+        {
+          "name": "VirusShare_09f41991d896acf39b0ba44d5b0a3ac5",
+          "seed": 1,
+          "top_nodes": [
+            "fcn.0001824e",
+            "fcn.0001692e",
+            "fcn.0001579c",
+            "fcn.000169c8",
+            "fcn.00016fc8",
+            "fcn.00016b32",
+            "fcn.000190b2",
+            "fcn.000171c0",
+            "fcn.000161b6",
+            "fcn.00014b58"
+          ],
+          "cosine": 0.9979813499725941
+        },
+        {
+          "name": "VirusShare_1d526bdb844fb9955103cd047da7f054",
+          "seed": 1,
+          "top_nodes": [
+            "fcn.0001824e",
+            "fcn.00016fc8",
+            "fcn.0001692e",
+            "fcn.000169c8",
+            "fcn.00016b32",
+            "fcn.00014b58",
+            "fcn.000161b6",
+            "fcn.000190b2",
+            "fcn.00014864",
+            "fcn.000171c0"
+          ],
+          "cosine": 0.9979813499725941
+        }
+      ]
+    },
+    "Winwebsec": {
+      "n_explanations": 122,
+      "dominant_profile": {
+        "high_fanout": 0.004721211247193509,
+        "linear_nodes": 0.050132026536064224,
+        "leaf_nodes": 0.6754091372991374,
+        "self_loops": 0.0,
+        "cyclomatic": 0.023636980416770134,
+        "branch_nodes": 0.06432607642406492,
+        "triad_003": 0.7136502090118646,
+        "triad_012": 0.16378583443074024,
+        "triad_102": 0.0012148500245169446,
+        "triad_021D": 0.017453003435939352,
+        "triad_021U": 0.002249779817449915,
+        "triad_021C": 0.012503665235225935,
+        "triad_111D": 0.0,
+        "triad_111U": 0.0,
+        "triad_030T": 0.0007277742326689901,
         "triad_030C": 0.0,
         "triad_201": 0.0,
         "triad_120D": 0.0,
@@ -43,81 +304,81 @@
         "branch_nodes",
         "linear_nodes"
       ],
-      "coverage": 0.9333333333333333,
-      "cosine_mean": 0.9633426631007005,
-      "cosine_std": 0.08263348417879587,
+      "coverage": 0.9918032786885246,
+      "cosine_mean": 0.97367732871332,
+      "cosine_std": 0.038236962762469365,
       "exemplars": [
         {
-          "name": "011ce315d37e7f8f36f659175f66cad641f2aae5",
-          "seed": 3,
+          "name": "0b37dc878736887a70276ebb06d82cddfd47e573",
+          "seed": 4,
           "top_nodes": [
-            "fcn.004029fd",
-            "sym.imp.KERNEL32.dll_VirtualAlloc",
-            "fcn.00401f44",
-            "fcn.004055bf",
-            "fcn.0040147f",
-            "fcn.004039bb",
-            "fcn.004029c4",
-            "fcn.004044e4",
-            "fcn.00403b97",
-            "fcn.004019ee"
+            "fcn.00415b06",
+            "fcn.00412497",
+            "fcn.00413600",
+            "fcn.0041330e",
+            "fcn.0041573e",
+            "fcn.00411bf6",
+            "fcn.0041180c",
+            "fcn.0041428d",
+            "fcn.00413510",
+            "fcn.00415a7e"
           ],
-          "cosine": 0.9968946009522077
+          "cosine": 0.9974727108458284
         },
         {
-          "name": "00dbb16e252efde93b4825be9d75cacbd2889290",
-          "seed": 0,
+          "name": "0a22e4623135b517f056150d0e44862935c3051c",
+          "seed": 4,
           "top_nodes": [
-            "fcn.004cd91c",
-            "fcn.004cd4e0",
-            "fcn.004cdda0",
-            "fcn.004cd6a4",
-            "fcn.004cd7c8",
-            "fcn.004ce058",
-            "fcn.004cd6f8",
-            "fcn.004cd1ec",
-            "fcn.004cdf98",
-            "fcn.004cd628"
+            "sym.imp.USER32.dll_BeginPaint",
+            "sym.imp.KERNEL32.dll_FindAtomA",
+            "sym.imp.KERNEL32.dll_FlushFileBuffers",
+            "fcn.00414291",
+            "fcn.00415d16",
+            "fcn.00415c8e",
+            "fcn.00411b3a",
+            "fcn.004128c0",
+            "fcn.00412581",
+            "fcn.0041594d"
           ],
-          "cosine": 0.9957605391800338
+          "cosine": 0.9974684292594591
         },
         {
-          "name": "00dbb16e252efde93b4825be9d75cacbd2889290",
-          "seed": 1,
+          "name": "0b79f5d2fd3ddbb89f2204fc98fac5a7516ee45b",
+          "seed": 4,
           "top_nodes": [
-            "fcn.004cdcf0",
-            "fcn.004cd158",
-            "fcn.004cd404",
-            "fcn.004cd6f8",
-            "fcn.004cd5bc",
-            "fcn.004cdcbc",
-            "fcn.004cdc20",
-            "fcn.004cde44",
-            "fcn.004cd270",
-            "fcn.004cd65c"
+            "sym.imp.KERNEL32.dll_GetOEMCP",
+            "fcn.00415ae6",
+            "fcn.004132ee",
+            "fcn.004137cc",
+            "fcn.00413396",
+            "sym.imp.KERNEL32.dll_GetACP",
+            "fcn.004134f0",
+            "fcn.00415a5e",
+            "fcn.0041571e",
+            "sym.imp.KERNEL32.dll_GetStdHandle"
           ],
-          "cosine": 0.9949522434185051
+          "cosine": 0.9965095444874921
         }
       ]
     },
     "Zbot": {
-      "n_explanations": 6,
+      "n_explanations": 124,
       "dominant_profile": {
-        "high_fanout": 0.0,
-        "linear_nodes": 0.07365118755997675,
-        "leaf_nodes": 0.6893962072606278,
-        "self_loops": 0.0594108490975713,
-        "cyclomatic": 0.0594108490975713,
-        "branch_nodes": 0.12906102093261568,
-        "triad_003": 0.6759567188636215,
-        "triad_012": 0.19500490053137326,
+        "high_fanout": 0.028937140487096495,
+        "linear_nodes": 0.06277109904910397,
+        "leaf_nodes": 0.7060448338833937,
+        "self_loops": 0.030960789359554406,
+        "cyclomatic": 0.038670959547576184,
+        "branch_nodes": 0.09629005936346709,
+        "triad_003": 0.6759142970257881,
+        "triad_012": 0.1593723176992148,
         "triad_102": 0.0,
-        "triad_021D": 0.01967679225598077,
-        "triad_021U": 0.0,
-        "triad_021C": 0.016147870413769097,
+        "triad_021D": 0.05094106304393121,
+        "triad_021U": 0.0003459496758715379,
+        "triad_021C": 0.011934178662401517,
         "triad_111D": 0.0,
         "triad_111U": 0.0,
-        "triad_030T": 0.0,
+        "triad_030T": 0.00035450048931803086,
         "triad_030C": 0.0,
         "triad_201": 0.0,
         "triad_120D": 0.0,
@@ -134,80 +395,80 @@
         "linear_nodes"
       ],
       "coverage": 1.0,
-      "cosine_mean": 0.9747260286708084,
-      "cosine_std": 0.03123093178479274,
+      "cosine_mean": 0.9736676446689627,
+      "cosine_std": 0.024181951501201174,
       "exemplars": [
-        {
-          "name": "011ebcc5b5456c5de5657f094d67743ac19686c5",
-          "seed": 4,
-          "top_nodes": [
-            "sym.imp.KERNEL32.dll_CreateFileA",
-            "unk.0x458d70",
-            "fcn.00454af0",
-            "sym.imp.KERNEL32.dll_GetWindowsDirectoryA",
-            "sym.imp.KERNEL32.dll_lstrcatA",
-            "fcn.00454910",
-            "fcn.004548e0",
-            "entry0",
-            "sym.imp.KERNEL32.dll_VirtualAllocEx",
-            "fcn.00454a90"
-          ],
-          "cosine": 0.995471722112346
-        },
-        {
-          "name": "00e1b5fbe988040bc1d8d730a6409b191c9d44d3",
-          "seed": 1,
-          "top_nodes": [
-            "fcn.00442160",
-            "unk.0x446d74",
-            "fcn.004398e1",
-            "fcn.004420b0",
-            "fcn.00442130",
-            "sym.imp.KERNEL32.dll_lstrcatA",
-            "sym.imp.KERNEL32.dll_GetWindowsDirectoryA",
-            "sym.imp.KERNEL32.dll_CreateFileA",
-            "sym.imp.KERNEL32.dll_VirtualAllocEx",
-            "fcn.00442340"
-          ],
-          "cosine": 0.9945741888377354
-        },
         {
           "name": "01d658338dcf095313db0233f6e38d813a3d9d57",
           "seed": 2,
           "top_nodes": [
             "fcn.0041a9c0",
-            "fcn.0041abb0",
-            "unk.0x41dabc",
             "fcn.0041a990",
-            "sym.imp.KERNEL32.dll_lstrcatA",
-            "sym.imp.KERNEL32.dll_VirtualAllocEx",
-            "fcn.0041a9b0",
             "sym.imp.KERNEL32.dll_CreateFileA",
+            "unk.0x41dabc",
+            "sym.imp.KERNEL32.dll_VirtualAllocEx",
+            "sym.imp.KERNEL32.dll_lstrcatA",
+            "sub.msvcrt.dll_memcpy",
+            "fcn.0041a9b0",
             "entry0",
-            "fcn.0041a950"
+            "fcn.0041a910"
           ],
-          "cosine": 0.9941216667533262
+          "cosine": 0.9974288655219806
+        },
+        {
+          "name": "16e97069af197ddf7d972cab061894ce82c73d40",
+          "seed": 4,
+          "top_nodes": [
+            "fcn.00401180",
+            "unk.0x423bec",
+            "fcn.004015e0",
+            "fcn.00401020",
+            "fcn.004010a0",
+            "sym.imp.KERNEL32.dll_VirtualAllocEx",
+            "fcn.004017f0",
+            "fcn.004016d0",
+            "unk.0x423c20",
+            "fcn.004019d0"
+          ],
+          "cosine": 0.9974288655219806
+        },
+        {
+          "name": "0e2fae11a6538cc040486e8daeb486456a3498a7",
+          "seed": 1,
+          "top_nodes": [
+            "fcn.00401500",
+            "fcn.00401040",
+            "fcn.00401a50",
+            "fcn.004014d0",
+            "fcn.00401970",
+            "fcn.00401490",
+            "unk.0x42eec4",
+            "sym.imp.KERNEL32.dll_VirtualAllocEx",
+            "fcn.004017f0",
+            "fcn.004011b0"
+          ],
+          "cosine": 0.9949395644806789
         }
       ]
     },
     "Zeroaccess": {
-      "n_explanations": 4,
+      "n_explanations": 122,
       "dominant_profile": {
-        "high_fanout": 0.0,
-        "linear_nodes": 0.0,
-        "leaf_nodes": 0.6855374816395964,
-        "self_loops": 0.0,
-        "cyclomatic": 0.0,
-        "branch_nodes": 0.021559533300518345,
-        "triad_003": 0.7224122341972808,
-        "triad_012": 0.08760285806072422,
-        "triad_102": 0.0,
-        "triad_021D": 0.001796627775043195,
-        "triad_021U": 0.0019265450887907137,
-        "triad_021C": 0.00359325555008639,
-        "triad_111D": 0.0,
-        "triad_111U": 0.0,
-        "triad_030T": 0.0,
+        "high_fanout": 0.017116450158027055,
+        "linear_nodes": 0.03742233936997148,
+        "leaf_nodes": 0.7012139977494982,
+        "self_loops": 0.0071404041000784,
+        "cyclomatic": 0.06117875394533257,
+        "branch_nodes": 0.09043523901057997,
+        "triad_003": 0.6872026489244948,
+        "triad_012": 0.1446136862015075,
+        "triad_102": 0.0028753795481608435,
+        "triad_021D": 0.036651508626425286,
+        "triad_021U": 0.006195533752394993,
+        "triad_021C": 0.008705510966576315,
+        "triad_111D": 0.0003836365075201974,
+        "triad_111U": 0.00047718692875928394,
+        "triad_030T": 0.002534164269714316,
         "triad_030C": 0.0,
         "triad_201": 0.0,
         "triad_120D": 0.0,
@@ -217,66 +478,66 @@
         "triad_300": 0.0
       },
       "dominant_top_motifs": [
-        "triad_003",
         "leaf_nodes",
+        "triad_003",
         "triad_012",
         "branch_nodes",
-        "triad_021C"
+        "cyclomatic"
       ],
-      "coverage": 1.0,
-      "cosine_mean": 0.9967264419498998,
-      "cosine_std": 0.0014746616177759655,
+      "coverage": 0.9754098360655737,
+      "cosine_mean": 0.9649773557692728,
+      "cosine_std": 0.06715378039062068,
       "exemplars": [
         {
-          "name": "0365bb2dc85b40ef8f76eb94ac87c67162dc29c7",
-          "seed": 0,
+          "name": "0507be14f99657ef5071de96cd3a18512a76765a",
+          "seed": 2,
           "top_nodes": [
-            "sym.imp.GDI32.dll_CreateDIBitmap",
-            "sym.imp.GDI32.dll_BeginPath",
-            "sym.imp.USER32.dll_EndDialog",
-            "fcn.0042fd3b",
-            "fcn.00421428",
-            "sym.imp.KERNEL32.dll_GetModuleFileNameW",
-            "sym.imp.KERNEL32.dll_VirtualFree",
-            "sym.imp.KERNEL32.dll_SetFileAttributesW",
-            "sym.imp.USER32.dll_PeekMessageA",
-            "sym.imp.KERNEL32.dll_SetSystemTime"
+            "entry0",
+            "sym.imp.USER32.dll_LockWindowUpdate",
+            "fcn.0040de4a",
+            "sym.imp.COMCTL32.dll_ImageList_SetIconSize",
+            "fcn.0040d59f",
+            "sym.imp.COMCTL32.dll_ImageList_Write",
+            "sym.imp.COMCTL32.dll_ImageList_ReplaceIcon",
+            "sym.imp.GDI32.dll_SaveDC",
+            "sym.imp.COMCTL32.dll_ImageList_Draw",
+            "sym.imp.USER32.dll_SetRect"
           ],
-          "cosine": 0.9990648230833582
+          "cosine": 0.9963135527902921
         },
         {
           "name": "017c0201fc3998f6d57afe5978f2731d411d7678",
           "seed": 3,
           "top_nodes": [
-            "sym.imp.USER32.dll_DestroyMenu",
             "sym.imp.KERNEL32.dll_GetModuleFileNameW",
+            "sym.imp.USER32.dll_DestroyMenu",
             "fcn.004133d7",
             "fcn.00412804",
-            "sym.imp.KERNEL32.dll_GlobalAlloc",
             "fcn.0041241b",
-            "sym.imp.KERNEL32.dll_lstrcmpA",
-            "fcn.0040cc1e",
+            "fcn.00413cf2",
             "fcn.004029b7",
-            "fcn.00413346"
+            "sym.imp.KERNEL32.dll_GlobalGetAtomNameA",
+            "sym.imp.KERNEL32.dll_CreateEventW",
+            "sym.imp.KERNEL32.dll_lstrcmpA"
           ],
-          "cosine": 0.9969082283615185
+          "cosine": 0.9963135527902921
         },
         {
-          "name": "0294cc9dd8e9f0270bcfd09d196910142c01f014",
-          "seed": 0,
+          "name": "32ebe1fa6f9d4ba73179c11fe2395ec36b7cc6a8",
+          "seed": 4,
           "top_nodes": [
-            "sym.imp.USER32.dll_SetRect",
-            "sym.imp.COMCTL32.dll_ImageList_ReplaceIcon",
-            "sym.imp.COMCTL32.dll_ImageList_SetIconSize",
-            "sym.imp.USER32.dll_LockWindowUpdate",
-            "sym.imp.COMCTL32.dll_ImageList_Write",
-            "sym.imp.KERNEL32.dll_DeviceIoControl",
-            "sym.imp.USER32.dll_LoadBitmapA",
-            "sym.imp.KERNEL32.dll_OpenFile",
-            "sym.imp.KERNEL32.dll_FindClose",
-            "sym.imp.GDI32.dll_SetPixel"
+            "fcn.00422297",
+            "fcn.00422321",
+            "fcn.00422769",
+            "fcn.0042258a",
+            "fcn.00422cd9",
+            "entry0",
+            "fcn.00421a66",
+            "fcn.0041ff8f",
+            "fcn.0042291f",
+            "fcn.004210f9"
           ],
-          "cosine": 0.9955707916379286
+          "cosine": 0.9963135527902921
         }
       ]
     }

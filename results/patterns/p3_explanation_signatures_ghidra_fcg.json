@@ -2,32 +2,293 @@
   "model": "GIN",
   "families": {
     "Benign": {
-      "n_explanations": 0
-    },
-    "Locker": {
-      "n_explanations": 0
-    },
-    "Mediyes": {
-      "n_explanations": 0
-    },
-    "Winwebsec": {
-      "n_explanations": 15,
+      "n_explanations": 150,
       "dominant_profile": {
-        "high_fanout": 0.0,
-        "linear_nodes": 0.09178193262313472,
-        "leaf_nodes": 0.6326982007427443,
-        "self_loops": 0.0,
-        "cyclomatic": 0.021825869614067947,
-        "branch_nodes": 0.05185789107641899,
-        "triad_003": 0.7294741299596167,
-        "triad_012": 0.2362756311257595,
+        "high_fanout": 0.006367573433505388,
+        "linear_nodes": 0.0018606434448484692,
+        "leaf_nodes": 0.7127208556136183,
+        "self_loops": 0.0018606434448484692,
+        "cyclomatic": 0.0030964966502192996,
+        "branch_nodes": 0.015291849674833713,
+        "triad_003": 0.7007194025978442,
+        "triad_012": 0.024575055355415765,
         "triad_102": 0.0,
-        "triad_021D": 0.004974145157783964,
-        "triad_021U": 0.0048525458905178745,
-        "triad_021C": 0.009652802105949857,
+        "triad_021D": 0.01123920030918686,
+        "triad_021U": 0.00015448165067135383,
+        "triad_021C": 0.0003535886715361005,
         "triad_111D": 0.0,
         "triad_111U": 0.0,
-        "triad_030T": 0.001818822467838995,
+        "triad_030T": 0.0,
+        "triad_030C": 0.0,
+        "triad_201": 0.0,
+        "triad_120D": 0.0,
+        "triad_120U": 0.0,
+        "triad_120C": 0.0,
+        "triad_210": 0.0,
+        "triad_300": 0.0
+      },
+      "dominant_top_motifs": [
+        "leaf_nodes",
+        "triad_003",
+        "triad_012",
+        "branch_nodes",
+        "triad_021D"
+      ],
+      "coverage": 1.0,
+      "cosine_mean": 0.9959451967809881,
+      "cosine_std": 0.010968179227893572,
+      "exemplars": [
+        {
+          "name": "64BitMAPIBroker",
+          "seed": 0,
+          "top_nodes": [
+            "FUN_140006e00",
+            "EnterCriticalSection",
+            "__SetState",
+            "_CallSETranslator",
+            "WaitForMultipleObjects",
+            "Sleep",
+            "WriteFile",
+            "GetCurrentProcessId",
+            "FUN_1400022e0",
+            "strcmp"
+          ],
+          "cosine": 0.99945319138339
+        },
+        {
+          "name": "AppxDebugSysTray",
+          "seed": 0,
+          "top_nodes": [
+            "Model_PropertyChanged",
+            "get_Timeout",
+            "entry",
+            "get_IsTempDebugger",
+            "set_Icon",
+            "get_Balloon",
+            "get_DebuggingDisabled",
+            "get_MenuText_ShowDebuggablePackages",
+            "ClearRegistry",
+            "OnPropertyChanged"
+          ],
+          "cosine": 0.99945319138339
+        },
+        {
+          "name": "CertEnrollCtrl",
+          "seed": 0,
+          "top_nodes": [
+            "DeleteCriticalSection",
+            "_wgetenv",
+            "Ordinal_847",
+            "getenv",
+            "fclose",
+            "ftell",
+            "fwrite",
+            "strchr",
+            "_errno",
+            "fopen"
+          ],
+          "cosine": 0.99945319138339
+        }
+      ]
+    },
+    "Locker": {
+      "n_explanations": 54,
+      "dominant_profile": {
+        "high_fanout": 0.0036491800470296702,
+        "linear_nodes": 0.064938099130846,
+        "leaf_nodes": 0.6672764180620468,
+        "self_loops": 0.011563705466883532,
+        "cyclomatic": 0.022679754672300108,
+        "branch_nodes": 0.018248612499245774,
+        "triad_003": 0.7319457661045337,
+        "triad_012": 0.11689313306613038,
+        "triad_102": 0.0,
+        "triad_021D": 0.008431161454176054,
+        "triad_021U": 0.00217043145376717,
+        "triad_021C": 0.00680238191668185,
+        "triad_111D": 0.0,
+        "triad_111U": 0.0,
+        "triad_030T": 0.00032054235139801403,
+        "triad_030C": 0.0001636172449915411,
+        "triad_201": 0.0,
+        "triad_120D": 0.0,
+        "triad_120U": 0.0,
+        "triad_120C": 0.0,
+        "triad_210": 0.0,
+        "triad_300": 0.0
+      },
+      "dominant_top_motifs": [
+        "triad_003",
+        "leaf_nodes",
+        "triad_012",
+        "linear_nodes",
+        "cyclomatic"
+      ],
+      "coverage": 0.9629629629629629,
+      "cosine_mean": 0.9737545275807777,
+      "cosine_std": 0.05437977776431547,
+      "exemplars": [
+        {
+          "name": "VirusShare_209a288c68207d57e0ce6e60ebf60729",
+          "seed": 2,
+          "top_nodes": [
+            "__malloc_crt",
+            "_malloc",
+            "FUN_00405fc0",
+            "___crtExitProcess",
+            "FUN_00416af0",
+            "RtlUnwind",
+            "MultiByteToWideChar",
+            "_memcpy",
+            "FUN_00411280",
+            "__invoke_watson"
+          ],
+          "cosine": 0.9991016839982206
+        },
+        {
+          "name": "VirusShare_9d83ee8128b5903d8e7c3bbb7a3fb0ea",
+          "seed": 1,
+          "top_nodes": [
+            "FUN_004063cb",
+            "FUN_00403cf7",
+            "___initmbctable",
+            "FlushFileBuffers",
+            "__setenvp",
+            "__FF_MSGBANNER",
+            "FUN_004011cd",
+            "FUN_00403acb",
+            "HeapReAlloc",
+            "FUN_00404f5c"
+          ],
+          "cosine": 0.9991016839982206
+        },
+        {
+          "name": "VirusShare_07ce95aeaab7fb4b6630ac576a98b883",
+          "seed": 4,
+          "top_nodes": [
+            "__calloc_crt",
+            "__commit",
+            "__ismbblead",
+            "__close",
+            "doexit",
+            "_atexit",
+            "__onexit",
+            "__onexit_nolock",
+            "RegOpenKeyExW",
+            "___crtGetStringTypeA"
+          ],
+          "cosine": 0.9991016839982206
+        }
+      ]
+    },
+    "Mediyes": {
+      "n_explanations": 150,
+      "dominant_profile": {
+        "high_fanout": 0.010666291010655384,
+        "linear_nodes": 0.10709261678986999,
+        "leaf_nodes": 0.6092302971721625,
+        "self_loops": 0.006091556322578506,
+        "cyclomatic": 0.1370154579663239,
+        "branch_nodes": 0.20632864160411346,
+        "triad_003": 0.6500225794297765,
+        "triad_012": 0.36197403974342207,
+        "triad_102": 0.005698941867600869,
+        "triad_021D": 0.03772369111043157,
+        "triad_021U": 0.01028916433103623,
+        "triad_021C": 0.026484867322023695,
+        "triad_111D": 0.0,
+        "triad_111U": 0.0012136113758315532,
+        "triad_030T": 0.0074225041566292355,
+        "triad_030C": 0.0,
+        "triad_201": 0.0,
+        "triad_120D": 0.0,
+        "triad_120U": 0.0,
+        "triad_120C": 0.0,
+        "triad_210": 0.0,
+        "triad_300": 0.0
+      },
+      "dominant_top_motifs": [
+        "triad_003",
+        "leaf_nodes",
+        "triad_012",
+        "branch_nodes",
+        "cyclomatic"
+      ],
+      "coverage": 1.0,
+      "cosine_mean": 0.9486594343661303,
+      "cosine_std": 0.04323358265832082,
+      "exemplars": [
+        {
+          "name": "VirusShare_1f01d6455dafed7ddaea96c1126391f0",
+          "seed": 4,
+          "top_nodes": [
+            "FUN_00018b04",
+            "FUN_0001900a",
+            "FUN_00016da2",
+            "FUN_00011bbe",
+            "FUN_00017974",
+            "FUN_0001aa90",
+            "FUN_0001906c",
+            "FUN_00011b94",
+            "FUN_0001b7e4",
+            "FUN_000183d4"
+          ],
+          "cosine": 0.9961421193797242
+        },
+        {
+          "name": "VirusShare_1ab9589dd168afe90ac06e6a878ef65e",
+          "seed": 4,
+          "top_nodes": [
+            "FUN_00011ba0",
+            "FUN_00016ddc",
+            "FUN_00018b4a",
+            "FUN_00019050",
+            "FUN_000190b2",
+            "FUN_0001aab4",
+            "FUN_0001b66c",
+            "FUN_00011a26",
+            "FUN_0001b808",
+            "FUN_00013122"
+          ],
+          "cosine": 0.9961421193797242
+        },
+        {
+          "name": "VirusShare_01a6a6c4f4a95feb874c81a2ad6947a6",
+          "seed": 1,
+          "top_nodes": [
+            "FUN_000190b2",
+            "FUN_00018b4a",
+            "FUN_00017f84",
+            "FUN_00017aa4",
+            "FUN_00019050",
+            "FUN_00011ba0",
+            "FUN_00017cd8",
+            "FUN_00012040",
+            "FUN_00018a06",
+            "FUN_000179ae"
+          ],
+          "cosine": 0.9909523037928076
+        }
+      ]
+    },
+    "Winwebsec": {
+      "n_explanations": 121,
+      "dominant_profile": {
+        "high_fanout": 0.003232196981944716,
+        "linear_nodes": 0.07874428817444705,
+        "leaf_nodes": 0.6447444152346459,
+        "self_loops": 0.0,
+        "cyclomatic": 0.026634550871918527,
+        "branch_nodes": 0.0655980852306181,
+        "triad_003": 0.7219998868151133,
+        "triad_012": 0.2269583666909247,
+        "triad_102": 0.0016436584298916358,
+        "triad_021D": 0.01089184795740176,
+        "triad_021U": 0.004022946072979015,
+        "triad_021C": 0.012110748042314014,
+        "triad_111D": 0.0,
+        "triad_111U": 0.00023480834712737655,
+        "triad_030T": 0.001685448015062493,
         "triad_030C": 0.0,
         "triad_201": 0.0,
         "triad_120D": 0.0,
@@ -44,80 +305,80 @@
         "branch_nodes"
       ],
       "coverage": 1.0,
-      "cosine_mean": 0.979690678650157,
-      "cosine_std": 0.025047069878682836,
+      "cosine_mean": 0.9775959278560785,
+      "cosine_std": 0.020254187306357634,
       "exemplars": [
         {
-          "name": "01dbe4978b7d7d9e0f1e3fa8f2939aead551e1fc",
-          "seed": 2,
+          "name": "0c54140cfbeb0eb5b45dccba0e0a5dedf260a3ba",
+          "seed": 4,
           "top_nodes": [
-            "FUN_00407ac0",
-            "FUN_00408a70",
-            "FUN_004017f0",
-            "TerminateProcess",
-            "FUN_00408dc0",
-            "FUN_00403820",
-            "FUN_00401dd0",
-            "FUN_00409630",
-            "FUN_00402500",
-            "__FF_MSGBANNER"
+            "FUN_00403496",
+            "FUN_004018a8",
+            "FUN_00403257",
+            "FUN_00401ab2",
+            "FUN_00402292",
+            "FUN_004033f0",
+            "FUN_004019a9",
+            "_strncpy",
+            "FUN_00403650",
+            "FUN_0040131d"
           ],
-          "cosine": 0.9976184630780316
+          "cosine": 0.9988339507511429
         },
         {
-          "name": "011ce315d37e7f8f36f659175f66cad641f2aae5",
-          "seed": 3,
+          "name": "00ea896f9b7a9732c299e47ab320b8e486a41fa2",
+          "seed": 4,
           "top_nodes": [
-            "FUN_004040c6",
-            "FUN_0040451a",
-            "GetStartupInfoA",
-            "FUN_00404305",
-            "FUN_004050b8",
-            "FUN_004055bf",
-            "FUN_004047f7",
-            "FUN_00404be7",
-            "FUN_00402bb9",
-            "FUN_00403a30"
+            "FUN_004025b1",
+            "FUN_00402752",
+            "FUN_00402372",
+            "FUN_00402d1e",
+            "FUN_00402736",
+            "FUN_00402588",
+            "FUN_004027a0",
+            "_strncpy",
+            "FUN_0040195d",
+            "FUN_004034fe"
           ],
-          "cosine": 0.9965738041573315
+          "cosine": 0.9970425604730501
         },
         {
-          "name": "00e71103640973661c8ed632beba4af89ff0a3de",
-          "seed": 1,
+          "name": "0c71676a4263bc539832815a48976356da4b851e",
+          "seed": 4,
           "top_nodes": [
-            "___sbh_free_block",
-            "FUN_004248d1",
-            "__FF_MSGBANNER",
-            "FUN_00425243",
-            "FUN_004266cd",
-            "GetStartupInfoA",
-            "__nh_malloc",
-            "WriteFile",
-            "__msize",
-            "___updatetlocinfo"
+            "FUN_00402772",
+            "FUN_00402d3e",
+            "FUN_004025d1",
+            "FUN_00401482",
+            "FUN_00402392",
+            "GetVersion",
+            "GetCommandLineA",
+            "FUN_00402756",
+            "FUN_004025a8",
+            "FUN_00401a8e"
           ],
-          "cosine": 0.9959517433062741
+          "cosine": 0.9970425604730501
         }
       ]
     },
     "Zbot": {
-      "n_explanations": 6,
+      "n_explanations": 126,
       "dominant_profile": {
-        "high_fanout": 0.0,
-        "linear_nodes": 0.017203666015550966,
-        "leaf_nodes": 0.7132109289559679,
-        "self_loops": 0.017203666015550966,
-        "cyclomatic": 0.017203666015550966,
-        "branch_nodes": 0.08881922362036379,
-        "triad_003": 0.6776746586076122,
-        "triad_012": 0.15135631543594918,
+        "high_fanout": 0.013412447264891403,
+        "linear_nodes": 0.024689610581268017,
+        "leaf_nodes": 0.7079016330221967,
+        "self_loops": 0.013064302447911985,
+        "cyclomatic": 0.017227894984443364,
+        "branch_nodes": 0.06294852680572384,
+        "triad_003": 0.6896470108804522,
+        "triad_012": 0.13106813100808704,
         "triad_102": 0.0,
-        "triad_021D": 0.01933752823583245,
-        "triad_021U": 0.0,
-        "triad_021C": 0.005272648343590717,
+        "triad_021D": 0.029170219630953155,
+        "triad_021U": 0.0005672186556321383,
+        "triad_021C": 0.003568216629651809,
         "triad_111D": 0.0,
         "triad_111U": 0.0,
-        "triad_030T": 0.0,
+        "triad_030T": 6.130766291614396e-05,
         "triad_030C": 0.0,
         "triad_201": 0.0,
         "triad_120D": 0.0,
@@ -134,80 +395,80 @@
         "triad_021D"
       ],
       "coverage": 1.0,
-      "cosine_mean": 0.9902682846561697,
-      "cosine_std": 0.01010550662234048,
+      "cosine_mean": 0.9843894864669979,
+      "cosine_std": 0.017763998460601834,
       "exemplars": [
+        {
+          "name": "12dd07ab6544053ba85ab8606f9a069ac8d95a2b",
+          "seed": 0,
+          "top_nodes": [
+            "RegOpenKeyA",
+            "lstrcatA",
+            "FUN_0041a9f0",
+            "VirtualAllocEx",
+            "FUN_0041a9b0",
+            "FUN_0041aa20",
+            "FUN_0041aa10",
+            "CreateFileA",
+            "entry",
+            "FUN_0041aa00"
+          ],
+          "cosine": 0.9986648538132032
+        },
         {
           "name": "00e1b5fbe988040bc1d8d730a6409b191c9d44d3",
           "seed": 1,
           "top_nodes": [
             "FUN_00442130",
-            "lstrcatA",
+            "CreateFileA",
             "FUN_00442160",
+            "lstrcatA",
             "VirtualAllocEx",
             "GetWindowsDirectoryA",
-            "CreateFileA",
+            "entry",
             "FUN_00442100",
-            "entry",
-            "FUN_00442140",
-            "FUN_00442150"
+            "FileTimeToDosDateTime",
+            "memcpy"
           ],
-          "cosine": 0.9988962659597271
+          "cosine": 0.9986648538132032
         },
         {
-          "name": "002c3a4a12eb9cdc80754e4cddccbc98e5769392",
-          "seed": 4,
+          "name": "1a7cbce5f633df920a04e60098656e373fad0aac",
+          "seed": 1,
           "top_nodes": [
-            "VirtualAllocEx",
-            "lstrcatA",
+            "LoadLibraryA",
+            "VirtualAlloc",
+            "FUN_00442310",
             "CreateFileA",
-            "RegOpenKeyA",
-            "FUN_0041a9f0",
-            "FUN_0041aa20",
-            "entry",
-            "memcpy",
-            "FUN_0041a9b0",
-            "FUN_0041aa10"
-          ],
-          "cosine": 0.9988962659597271
-        },
-        {
-          "name": "011ebcc5b5456c5de5657f094d67743ac19686c5",
-          "seed": 4,
-          "top_nodes": [
-            "FUN_004548e0",
-            "VirtualAllocEx",
+            "FUN_004424d0",
             "lstrcatA",
-            "CreateFileA",
-            "FUN_00454910",
             "entry",
-            "GetWindowsDirectoryA",
-            "memcpy",
-            "FUN_00454900",
-            "FUN_004548b0"
+            "GetProcAddress",
+            "FUN_00442300",
+            "FUN_00442270"
           ],
-          "cosine": 0.9988962659597271
+          "cosine": 0.9986648538132032
         }
       ]
     },
     "Zeroaccess": {
-      "n_explanations": 4,
+      "n_explanations": 123,
       "dominant_profile": {
-        "high_fanout": 0.0,
-        "linear_nodes": 0.0,
-        "leaf_nodes": 0.7025470970664679,
-        "self_loops": 0.0,
-        "cyclomatic": 0.0,
-        "branch_nodes": 0.09806559510174225,
-        "triad_003": 0.6652222841801539,
-        "triad_012": 0.2300032359317469,
-        "triad_102": 0.0,
-        "triad_021D": 0.036447425068429413,
-        "triad_021U": 0.0017670120917079079,
-        "triad_021C": 0.0075499951014989675,
-        "triad_111D": 0.0,
-        "triad_111U": 0.0,
-        "triad_030T": 0.0,
+        "high_fanout": 0.013680849197421859,
+        "linear_nodes": 0.03863427179018389,
+        "leaf_nodes": 0.690187655719119,
+        "self_loops": 0.015721338560441955,
+        "cyclomatic": 0.04376186734899459,
+        "branch_nodes": 0.10035446251929481,
+        "triad_003": 0.6948508555157004,
+        "triad_012": 0.1611937587068359,
+        "triad_102": 0.0058669896127873655,
+        "triad_021D": 0.028321040376834816,
+        "triad_021U": 0.004987086131744085,
+        "triad_021C": 0.007926826490179638,
+        "triad_111D": 0.0001406813483723132,
+        "triad_111U": 0.001600186778172644,
+        "triad_030T": 0.00013959422551657722,
         "triad_030C": 0.0,
         "triad_201": 0.0,
         "triad_120D": 0.0,
@@ -217,66 +478,66 @@
         "triad_300": 0.0
       },
       "dominant_top_motifs": [
-        "leaf_nodes",
         "triad_003",
+        "leaf_nodes",
         "triad_012",
         "branch_nodes",
-        "triad_021D"
+        "cyclomatic"
       ],
-      "coverage": 1.0,
-      "cosine_mean": 0.9896492271881543,
-      "cosine_std": 0.0071929414111912525,
+      "coverage": 0.991869918699187,
+      "cosine_mean": 0.9775028918984934,
+      "cosine_std": 0.03388208540869019,
       "exemplars": [
         {
-          "name": "0294cc9dd8e9f0270bcfd09d196910142c01f014",
+          "name": "042df1010f2dbc4a3dc5e52a23a45fc57776d589",
+          "seed": 0,
+          "top_nodes": [
+            "FUN_00410212",
+            "FUN_0040d59f",
+            "FUN_0040de4a",
+            "DeviceIoControl",
+            "keybd_event",
+            "GetLayout",
+            "LoadIconW",
+            "wsprintfA",
+            "CreateEllipticRgnIndirect",
+            "CreateCompatibleBitmap"
+          ],
+          "cosine": 0.99768376255954
+        },
+        {
+          "name": "50d948886d3605d4b33ec2e68a4bba36f67827ed",
           "seed": 0,
           "top_nodes": [
             "FUN_0040d59f",
-            "FUN_0040de4a",
-            "FUN_00401000",
             "FUN_00410212",
-            "ImageList_Write",
-            "ImageList_ReplaceIcon",
+            "FUN_0040de4a",
+            "GlobalGetAtomNameW",
+            "IsBadReadPtr",
+            "keybd_event",
+            "CreateEllipticRgnIndirect",
             "wsprintfA",
-            "ImageList_SetIconSize",
-            "LockWindowUpdate",
-            "GlobalGetAtomNameW"
+            "ImageList_Write",
+            "ImageList_SetIconSize"
           ],
-          "cosine": 0.9973550336370427
+          "cosine": 0.99768376255954
         },
         {
-          "name": "017c0201fc3998f6d57afe5978f2731d411d7678",
-          "seed": 3,
+          "name": "28accaa59e46500f746b9e12d68fd76b425974b6",
+          "seed": 4,
           "top_nodes": [
-            "FUN_00412804",
-            "FUN_004029b7",
-            "FUN_00413cf2",
-            "CreateEventW",
-            "FUN_004149b4",
-            "FUN_004133d7",
-            "FUN_0041241b",
-            "FUN_00413346",
-            "FUN_00414b69",
-            "FUN_0041416e"
+            "?RtlSemaphoreA@@YGFDDNI<V",
+            "FUN_004064e8",
+            "entry",
+            "SetAbortProc",
+            "DrawAnimatedRects",
+            "CreatePen",
+            "AddFontResourceW",
+            "GetEnvironmentStringsW",
+            "InsertMenuW",
+            "FUN_00401000"
           ],
-          "cosine": 0.9962980218690095
-        },
-        {
-          "name": "017c0201fc3998f6d57afe5978f2731d411d7678",
-          "seed": 2,
-          "top_nodes": [
-            "FUN_0041441a",
-            "FUN_00413317",
-            "FUN_004145c1",
-            "FUN_004141ac",
-            "GetComputerNameExW",
-            "GetVersionExA",
-            "FUN_00414532",
-            "FUN_004144a8",
-            "AreFileApisANSI",
-            "CloseWindowStationCloseWi"
-          ],
-          "cosine": 0.9828844881619645
+          "cosine": 0.99768376255954
         }
       ]
     }

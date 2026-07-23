@@ -1,7 +1,7 @@
 {
   "meta": {
-    "timestamp": "2026-07-23T17:06:24",
-    "git_hash": "1ce2f15964c90fe36b65cf2a3ec927249a9fd2ec",
+    "timestamp": "2026-07-23T19:04:01",
+    "git_hash": "5a03d8030d7ee54e8e0f7abc1de1465abab36d5a",
     "step": "validate_signatures",
     "seed": 42,
     "thresholds": {
@@ -25,198 +25,198 @@
       "tool": "angr",
       "graph_type": "fcg",
       "family": "Benign",
-      "n": 30,
-      "p_raw": 0.011705071665346622,
-      "median_drop_expl": 0.022808194160461426,
-      "median_drop_rand": 0.003341570496559143,
-      "p_holm": 0.03511521499603987,
+      "n": 150,
+      "p_raw": 5.8203837928066515e-11,
+      "median_drop_expl": 0.01846417784690857,
+      "median_drop_rand": 0.00024080276489257812,
+      "p_holm": 2.3281535171226606e-10,
       "passes": true
     },
     {
       "tool": "angr",
       "graph_type": "fcg",
       "family": "Locker",
-      "n": 13,
-      "p_raw": 0.00341796875,
-      "median_drop_expl": 0.04723551869392395,
-      "median_drop_rand": 0.0089530348777771,
-      "p_holm": 0.013671875,
+      "n": 79,
+      "p_raw": 0.00011841431541646723,
+      "median_drop_expl": 0.26310351490974426,
+      "median_drop_rand": 0.0107230544090271,
+      "p_holm": 0.00023682863083293446,
       "passes": true
     },
     {
       "tool": "angr",
       "graph_type": "fcg",
       "family": "Mediyes",
-      "n": 30,
-      "p_raw": 0.3277192125096917,
-      "median_drop_expl": -0.009701520204544067,
-      "median_drop_rand": 0.0007292032241821289,
-      "p_holm": 0.6554384250193834,
-      "passes": false
+      "n": 150,
+      "p_raw": 6.863439972429893e-06,
+      "median_drop_expl": 0.0007474124431610107,
+      "median_drop_rand": 4.5865774154663086e-05,
+      "p_holm": 2.059031991728968e-05,
+      "passes": true
     },
     {
       "tool": "angr",
       "graph_type": "fcg",
       "family": "Winwebsec",
-      "n": 29,
-      "p_raw": 1.6838312149047852e-06,
-      "median_drop_expl": 0.04380303621292114,
-      "median_drop_rand": 0.0005086660385131836,
-      "p_holm": 1.0102987289428711e-05,
+      "n": 107,
+      "p_raw": 2.0913641047353703e-12,
+      "median_drop_expl": 0.03883862495422363,
+      "median_drop_rand": 0.0010303854942321777,
+      "p_holm": 1.0456820523676851e-11,
       "passes": true
     },
     {
       "tool": "angr",
       "graph_type": "fcg",
       "family": "Zbot",
-      "n": 28,
-      "p_raw": 0.824918519705534,
-      "median_drop_expl": -2.0682811737060547e-05,
-      "median_drop_rand": 3.6716461181640625e-05,
-      "p_holm": 0.824918519705534,
+      "n": 115,
+      "p_raw": 0.9266163624397689,
+      "median_drop_expl": -2.9981136322021484e-05,
+      "median_drop_rand": 8.618831634521484e-05,
+      "p_holm": 0.9266163624397689,
       "passes": false
     },
     {
       "tool": "angr",
       "graph_type": "fcg",
       "family": "Zeroaccess",
-      "n": 27,
-      "p_raw": 0.00029924511909484863,
-      "median_drop_expl": 0.003501594066619873,
-      "median_drop_rand": -0.0007932186126708984,
-      "p_holm": 0.0014962255954742432,
+      "n": 122,
+      "p_raw": 1.350060764544193e-13,
+      "median_drop_expl": 0.0019530057907104492,
+      "median_drop_rand": -0.002032041549682617,
+      "p_holm": 8.100364587265158e-13,
       "passes": true
     },
     {
       "tool": "ghidra",
       "graph_type": "fcg",
       "family": "Benign",
-      "n": 0,
-      "p_raw": NaN,
-      "median_drop_expl": NaN,
-      "median_drop_rand": NaN,
-      "p_holm": NaN,
-      "passes": false
+      "n": 150,
+      "p_raw": 0.0027351052165219703,
+      "median_drop_expl": 0.0016136467456817627,
+      "median_drop_rand": 0.0007740259170532227,
+      "p_holm": 0.008205315649565911,
+      "passes": true
     },
     {
       "tool": "ghidra",
       "graph_type": "fcg",
       "family": "Locker",
-      "n": 0,
-      "p_raw": NaN,
-      "median_drop_expl": NaN,
-      "median_drop_rand": NaN,
-      "p_holm": NaN,
-      "passes": false
+      "n": 53,
+      "p_raw": 0.003387105876716643,
+      "median_drop_expl": 0.030804216861724854,
+      "median_drop_rand": 0.008403599262237549,
+      "p_holm": 0.008205315649565911,
+      "passes": true
     },
     {
       "tool": "ghidra",
       "graph_type": "fcg",
       "family": "Mediyes",
-      "n": 0,
-      "p_raw": NaN,
-      "median_drop_expl": NaN,
-      "median_drop_rand": NaN,
-      "p_holm": NaN,
-      "passes": false
+      "n": 150,
+      "p_raw": 4.388273060100345e-26,
+      "median_drop_expl": 0.15872859954833984,
+      "median_drop_rand": 0.00021132826805114746,
+      "p_holm": 2.6329638360602067e-25,
+      "passes": true
     },
     {
       "tool": "ghidra",
       "graph_type": "fcg",
       "family": "Winwebsec",
-      "n": 15,
-      "p_raw": 6.103515625e-05,
-      "median_drop_expl": 0.20811396837234497,
-      "median_drop_rand": 0.0013598799705505371,
-      "p_holm": 0.0001220703125,
+      "n": 121,
+      "p_raw": 6.532346696319446e-11,
+      "median_drop_expl": 0.18701481819152832,
+      "median_drop_rand": 0.009185433387756348,
+      "p_holm": 3.266173348159723e-10,
       "passes": true
     },
     {
       "tool": "ghidra",
       "graph_type": "fcg",
       "family": "Zbot",
-      "n": 6,
-      "p_raw": 0.03125,
-      "median_drop_expl": 0.40725158154964447,
-      "median_drop_rand": 0.013249486684799194,
-      "p_holm": 0.03125,
+      "n": 126,
+      "p_raw": 0.002796882519638164,
+      "median_drop_expl": 0.04980018734931946,
+      "median_drop_rand": 0.019502460956573486,
+      "p_holm": 0.008205315649565911,
       "passes": true
     },
     {
       "tool": "ghidra",
       "graph_type": "fcg",
       "family": "Zeroaccess",
-      "n": 4,
-      "p_raw": NaN,
-      "median_drop_expl": NaN,
-      "median_drop_rand": NaN,
-      "p_holm": NaN,
-      "passes": false
+      "n": 123,
+      "p_raw": 0.0005403799076353115,
+      "median_drop_expl": 0.8901582865959003,
+      "median_drop_rand": 0.0689048171043396,
+      "p_holm": 0.002161519630541246,
+      "passes": true
     },
     {
       "tool": "radare2",
       "graph_type": "fcg",
       "family": "Benign",
-      "n": 0,
-      "p_raw": NaN,
-      "median_drop_expl": NaN,
-      "median_drop_rand": NaN,
-      "p_holm": NaN,
-      "passes": false
+      "n": 150,
+      "p_raw": 0.006013578247342477,
+      "median_drop_expl": 0.01618868112564087,
+      "median_drop_rand": 0.005720168352127075,
+      "p_holm": 0.01804073474202743,
+      "passes": true
     },
     {
       "tool": "radare2",
       "graph_type": "fcg",
       "family": "Locker",
-      "n": 0,
-      "p_raw": NaN,
-      "median_drop_expl": NaN,
-      "median_drop_rand": NaN,
-      "p_holm": NaN,
-      "passes": false
+      "n": 44,
+      "p_raw": 0.02043901886270305,
+      "median_drop_expl": 0.033881962299346924,
+      "median_drop_rand": 0.026294946670532227,
+      "p_holm": 0.0408780377254061,
+      "passes": true
     },
     {
       "tool": "radare2",
       "graph_type": "fcg",
       "family": "Mediyes",
-      "n": 0,
-      "p_raw": NaN,
-      "median_drop_expl": NaN,
-      "median_drop_rand": NaN,
-      "p_holm": NaN,
-      "passes": false
+      "n": 150,
+      "p_raw": 5.920120053119524e-23,
+      "median_drop_expl": 0.015156567096710205,
+      "median_drop_rand": 0.0001754164695739746,
+      "p_holm": 3.552072031871714e-22,
+      "passes": true
     },
     {
       "tool": "radare2",
       "graph_type": "fcg",
       "family": "Winwebsec",
-      "n": 15,
-      "p_raw": 0.0062255859375,
-      "median_drop_expl": 0.0862342119216919,
-      "median_drop_rand": 0.021225035190582275,
-      "p_holm": 0.012451171875,
+      "n": 122,
+      "p_raw": 5.581773940702843e-06,
+      "median_drop_expl": 0.10646766424179077,
+      "median_drop_rand": 0.021108657121658325,
+      "p_holm": 2.2327095762811372e-05,
       "passes": true
     },
     {
       "tool": "radare2",
       "graph_type": "fcg",
       "family": "Zbot",
-      "n": 6,
-      "p_raw": 0.03125,
-      "median_drop_expl": 0.23484647274017334,
-      "median_drop_rand": 0.010869026184082031,
-      "p_holm": 0.03125,
+      "n": 124,
+      "p_raw": 1.5499287615107133e-07,
+      "median_drop_expl": 0.15736812353134155,
+      "median_drop_rand": 1.4901161193847656e-05,
+      "p_holm": 7.749643807553566e-07,
       "passes": true
     },
     {
       "tool": "radare2",
       "graph_type": "fcg",
       "family": "Zeroaccess",
-      "n": 4,
-      "p_raw": NaN,
-      "median_drop_expl": NaN,
-      "median_drop_rand": NaN,
-      "p_holm": NaN,
+      "n": 122,
+      "p_raw": 0.06406724222896858,
+      "median_drop_expl": 0.7450159415602684,
+      "median_drop_rand": 0.24874567985534668,
+      "p_holm": 0.06406724222896858,
       "passes": false
     }
   ],
@@ -225,145 +225,145 @@
       "tool": "angr",
       "graph_type": "fcg",
       "family": "Benign",
-      "n_multi_seed_graphs": 0,
-      "jaccard_mean": NaN,
-      "jaccard_std": NaN
+      "n_multi_seed_graphs": 23,
+      "jaccard_mean": 0.1387910696364055,
+      "jaccard_std": 0.16236743248700905
     },
     {
       "tool": "angr",
       "graph_type": "fcg",
       "family": "Locker",
-      "n_multi_seed_graphs": 0,
-      "jaccard_mean": NaN,
-      "jaccard_std": NaN
+      "n_multi_seed_graphs": 23,
+      "jaccard_mean": 0.43262539049320564,
+      "jaccard_std": 0.31837958968943586
     },
     {
       "tool": "angr",
       "graph_type": "fcg",
       "family": "Mediyes",
-      "n_multi_seed_graphs": 0,
-      "jaccard_mean": NaN,
-      "jaccard_std": NaN
+      "n_multi_seed_graphs": 33,
+      "jaccard_mean": 0.10542125764003991,
+      "jaccard_std": 0.10080460348695672
     },
     {
       "tool": "angr",
       "graph_type": "fcg",
       "family": "Winwebsec",
-      "n_multi_seed_graphs": 3,
-      "jaccard_mean": 0.09391124871001033,
-      "jaccard_std": 0.05837826882861074
+      "n_multi_seed_graphs": 25,
+      "jaccard_mean": 0.07575507395940834,
+      "jaccard_std": 0.07591656600722162
     },
     {
       "tool": "angr",
       "graph_type": "fcg",
       "family": "Zbot",
-      "n_multi_seed_graphs": 0,
-      "jaccard_mean": NaN,
-      "jaccard_std": NaN
+      "n_multi_seed_graphs": 28,
+      "jaccard_mean": 0.1898115122628612,
+      "jaccard_std": 0.21816594417035537
     },
     {
       "tool": "angr",
       "graph_type": "fcg",
       "family": "Zeroaccess",
-      "n_multi_seed_graphs": 1,
-      "jaccard_mean": 0.0,
-      "jaccard_std": 0.0
+      "n_multi_seed_graphs": 28,
+      "jaccard_mean": 0.033312447786131995,
+      "jaccard_std": 0.0666005846810445
     },
     {
       "tool": "ghidra",
       "graph_type": "fcg",
       "family": "Benign",
-      "n_multi_seed_graphs": 0,
-      "jaccard_mean": NaN,
-      "jaccard_std": NaN
+      "n_multi_seed_graphs": 18,
+      "jaccard_mean": 0.103221180964559,
+      "jaccard_std": 0.16464534099582584
     },
     {
       "tool": "ghidra",
       "graph_type": "fcg",
       "family": "Locker",
-      "n_multi_seed_graphs": 0,
-      "jaccard_mean": NaN,
-      "jaccard_std": NaN
+      "n_multi_seed_graphs": 10,
+      "jaccard_mean": 0.08286607040477009,
+      "jaccard_std": 0.08198504157664258
     },
     {
       "tool": "ghidra",
       "graph_type": "fcg",
       "family": "Mediyes",
-      "n_multi_seed_graphs": 0,
-      "jaccard_mean": NaN,
-      "jaccard_std": NaN
+      "n_multi_seed_graphs": 34,
+      "jaccard_mean": 0.1640363033096597,
+      "jaccard_std": 0.168661614322772
     },
     {
       "tool": "ghidra",
       "graph_type": "fcg",
       "family": "Winwebsec",
-      "n_multi_seed_graphs": 4,
-      "jaccard_mean": 0.15468409586056647,
-      "jaccard_std": 0.026682894801559682
+      "n_multi_seed_graphs": 28,
+      "jaccard_mean": 0.16770377741739972,
+      "jaccard_std": 0.09445133535662681
     },
     {
       "tool": "ghidra",
       "graph_type": "fcg",
       "family": "Zbot",
-      "n_multi_seed_graphs": 0,
-      "jaccard_mean": NaN,
-      "jaccard_std": NaN
+      "n_multi_seed_graphs": 30,
+      "jaccard_mean": 0.32981896844125946,
+      "jaccard_std": 0.18294515421990692
     },
     {
       "tool": "ghidra",
       "graph_type": "fcg",
       "family": "Zeroaccess",
-      "n_multi_seed_graphs": 1,
-      "jaccard_mean": 0.0,
-      "jaccard_std": 0.0
+      "n_multi_seed_graphs": 27,
+      "jaccard_mean": 0.21442624049836526,
+      "jaccard_std": 0.15800906493238986
     },
     {
       "tool": "radare2",
       "graph_type": "fcg",
       "family": "Benign",
-      "n_multi_seed_graphs": 0,
-      "jaccard_mean": NaN,
-      "jaccard_std": NaN
+      "n_multi_seed_graphs": 22,
+      "jaccard_mean": 0.11989787531583197,
+      "jaccard_std": 0.16822500802096485
     },
     {
       "tool": "radare2",
       "graph_type": "fcg",
       "family": "Locker",
-      "n_multi_seed_graphs": 0,
-      "jaccard_mean": NaN,
-      "jaccard_std": NaN
+      "n_multi_seed_graphs": 9,
+      "jaccard_mean": 0.03758488450610913,
+      "jaccard_std": 0.053600314190105226
     },
     {
       "tool": "radare2",
       "graph_type": "fcg",
       "family": "Mediyes",
-      "n_multi_seed_graphs": 0,
-      "jaccard_mean": NaN,
-      "jaccard_std": NaN
+      "n_multi_seed_graphs": 34,
+      "jaccard_mean": 0.04564708580370573,
+      "jaccard_std": 0.03978224381692168
     },
     {
       "tool": "radare2",
       "graph_type": "fcg",
       "family": "Winwebsec",
-      "n_multi_seed_graphs": 4,
-      "jaccard_mean": 0.048503611971104234,
-      "jaccard_std": 0.07422811803239569
+      "n_multi_seed_graphs": 27,
+      "jaccard_mean": 0.12765647569569138,
+      "jaccard_std": 0.15420012093803842
     },
     {
       "tool": "radare2",
       "graph_type": "fcg",
       "family": "Zbot",
-      "n_multi_seed_graphs": 0,
-      "jaccard_mean": NaN,
-      "jaccard_std": NaN
+      "n_multi_seed_graphs": 29,
+      "jaccard_mean": 0.43972722116738344,
+      "jaccard_std": 0.19285082417998217
     },
     {
       "tool": "radare2",
       "graph_type": "fcg",
       "family": "Zeroaccess",
-      "n_multi_seed_graphs": 1,
-      "jaccard_mean": 0.05263157894736842,
-      "jaccard_std": 0.0
+      "n_multi_seed_graphs": 27,
+      "jaccard_mean": 0.2509701144748731,
+      "jaccard_std": 0.15468361992046997
     }
   ],
   "robustness_p1": [
