@@ -1,15 +1,21 @@
+doe d
+
+I reviewed all 30 questions against the marked (selected) answers. Here's the tally:
+
+**28 out of 30 marked answers appear correct.**
+
 # Implementation Plan: Static Malware Binary Analysis FYP
 
 ## Goal
 
-Build a complete research pipeline that: (1) evaluates decompiler stability across Angr/Ghidra/Radare2 **and measures how each decompiler's output affects downstream ML classification accuracy**, (2) extracts discriminative graph features from malware binaries, (3) trains GNN + traditional ML classifiers for malware family classification at ≥85% accuracy, (4) provides explainable pattern discovery, and (5) delivers a web prototype for binary upload and classification.
+Build a complete research pipeline that: (1) evaluates decompiler stability across Angr/Ghidra/Radare2 **and measures how each decompiler's output affects downstream ML classification accuracy**, (2) extracts discriminative graph features from malware binaries, (3) trains GNN + traditional ML classifiers for malware family classification at ≥85% accuracy, (4) **identifies unique graph structures per malware family using three independent evidence levels with triangulation** (O4 — family pattern discovery), and (5) delivers a web prototype for binary upload and classification.
 
 ---
 
 ## User Review Required
 
 > [!IMPORTANT]
-> **Last Updated: May 9, 2026.** Per your proposal timeline, you are in the "Generate Control Flow Graphs and Extract Graph Metrics" phase (~week 24 of 36). This plan is **accelerated** to fit remaining ~10 weeks (May–Jul 2026). You'll need to work in parallel rather than sequentially.
+> **Last Updated: July 22, 2026.** O1–O3 are complete. O4 (family pattern discovery) code is fully written and ready for execution on the Linux box. O5 (web prototype) is pending.
 
 > [!NOTE]
 > **Dataset:** ✅ Using a local PE malware dataset (`Dataset.rar`, 9,937 binaries, 6 classes) instead of BODMAS/BIG2015. Already extracted to `data/raw/Dataset/`. MalNet-Tiny also available via PyTorch Geometric.
@@ -31,26 +37,27 @@ Build a complete research pipeline that: (1) evaluates decompiler stability acro
 
 ## Development Environment
 
-| Environment | Use | Notes |
-|-------------|-----|-------|
-| **GPU Server (RTX 5090)** | **Primary** — All development, batch decompilation, GNN training | Ubuntu VM, all tools installed natively. Use `tmux` for long jobs |
-| **Google Colab (backup)** | Quick GNN prototyping if needed | Free T4 GPU, 12-hour session limit |
+| Environment                     | Use                                                                     | Notes                                                              |
+| ------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **GPU Server (RTX 5090)** | **Primary** — All development, batch decompilation, GNN training | Ubuntu VM, all tools installed natively. Use`tmux` for long jobs |
+| **Google Colab (backup)** | Quick GNN prototyping if needed                                         | Free T4 GPU, 12-hour session limit                                 |
 
 > [!TIP]
 > Keep code **platform-agnostic** — use `pathlib.Path` instead of hardcoded `/` or `\` separators. **Use Conda** for environment management as it handles complex dependencies like Angr and PyTorch-CUDA much better than pip.
 
 ### Current Environment Status (Verified May 11, 2026)
 
-| Tool | Version | Status | Location |
-|------|---------|--------|----------|
-| **Conda env** | `malware-analysis` (Python 3.10) | ✅ Active | `~/miniconda3/envs/malware-analysis` |
-| **Angr** | 9.x | ✅ Working | pip (conda env). Unicorn support disabled (non-critical warning about `unicornlib.so`) |
-| **Ghidra** | 11.3.1 | ✅ Working | `~/tools/ghidra_11.3.1_PUBLIC` |
-| **Radare2** | 5.9.8 | ✅ Working | `~/.local/bin/radare2` (built from source — no sudo for apt) |
-| **Java** | OpenJDK 21.0.2 | ✅ Installed | `~/tools/jdk-21.0.2` (local tarball — system only has JDK 17) |
+| Tool                | Version                            | Status       | Location                                                                                |
+| ------------------- | ---------------------------------- | ------------ | --------------------------------------------------------------------------------------- |
+| **Conda env** | `malware-analysis` (Python 3.10) | ✅ Active    | `~/miniconda3/envs/malware-analysis`                                                  |
+| **Angr**      | 9.x                                | ✅ Working   | pip (conda env). Unicorn support disabled (non-critical warning about`unicornlib.so`) |
+| **Ghidra**    | 11.3.1                             | ✅ Working   | `~/tools/ghidra_11.3.1_PUBLIC`                                                        |
+| **Radare2**   | 5.9.8                              | ✅ Working   | `~/.local/bin/radare2` (built from source — no sudo for apt)                         |
+| **Java**      | OpenJDK 21.0.2                     | ✅ Installed | `~/tools/jdk-21.0.2` (local tarball — system only has JDK 17)                        |
 
 > [!WARNING]
 > **Environment Fixes Applied (May 11, 2026):**
+>
 > 1. **Radare2** was not installed. Built v5.9.8 from source (`git clone --branch 5.9.8`) and installed to `~/.local/bin` via `sys/user.sh`.
 > 2. **Java 21** was missing. Ghidra 11.3.1 requires JDK 21, but only JDK 17 was system-installed. Downloaded OpenJDK 21.0.2 tarball to `~/tools/jdk-21.0.2`.
 > 3. **`ghidra_extractor.py`**: Updated `JAVA_HOME` fallback from `/usr/lib/jvm/java-21-openjdk-amd64` to `~/tools/jdk-21.0.2`.
@@ -58,6 +65,7 @@ Build a complete research pipeline that: (1) evaluates decompiler stability acro
 > 5. **`batch_runner.py`**: Added `~/.local/bin` to `PATH` at module level so multiprocessing workers can find `r2`.
 
 ### GPU Server Notes
+
 - Use `tmux` sessions for: (1) batch decompilation jobs, (2) GNN training jobs to keep them running in the background.
 - Dataset already on disk — no `rsync` needed.
 - Run scripts natively — no SLURM queue required.
@@ -67,10 +75,10 @@ Build a complete research pipeline that: (1) evaluates decompiler stability acro
 
 ## Graph Types Used
 
-| Graph | Abbreviation | What It Captures | Source | Phase |
-|-------|-------------|-------------------|--------|-------|
-| **Control Flow Graph** | CFG | Execution paths within a function — nodes are basic blocks, edges are jumps/branches | Generated from PE binaries via Angr (Phase 4c RQ2 experiment) | Phase 4c (RQ2) |
-| **Function Call Graph** | FCG / CG | How functions call each other — nodes are functions, edges are call relationships | Pre-built in MalNet-Tiny; also generated from binaries via all 3 decompilers | Phase 2 (O1), Phase 3 (O2), Phase 4 (O3) |
+| Graph                         | Abbreviation | What It Captures                                                                      | Source                                                                       | Phase                                    |
+| ----------------------------- | ------------ | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------- |
+| **Control Flow Graph**  | CFG          | Execution paths within a function — nodes are basic blocks, edges are jumps/branches | Generated from PE binaries via Angr (Phase 4c RQ2 experiment)                | Phase 4c (RQ2)                           |
+| **Function Call Graph** | FCG / CG     | How functions call each other — nodes are functions, edges are call relationships    | Pre-built in MalNet-Tiny; also generated from binaries via all 3 decompilers | Phase 2 (O1), Phase 3 (O2), Phase 4 (O3) |
 
 > [!NOTE]
 > **Advanced graphs** (DDG, PDG, CPG, ACFG, Hybrid CFG+CG) are discussed in the literature review for academic context but are **not** in scope for implementation. They can be mentioned as future work in the thesis.
@@ -123,11 +131,14 @@ malware-static-analysis/
 │   │   ├── train.py                  # Training loop
 │   │   └── evaluate.py              # Metrics computation
 │   │
-│   ├── explainability/               # Phase 5: O4
+│   ├── explainability/               # Phase 5: O4 — Family Pattern Discovery
 │   │   ├── __init__.py
-│   │   ├── gnn_explainer.py          # GNNExplainer wrapper
-│   │   ├── attention_viz.py          # Attention weight visualization
-│   │   └── pattern_discovery.py      # Subgraph motif extraction
+│   │   ├── pattern_utils.py          # ✅ Shared stats engine (Cliff's delta, Holm, motif vectors, null model)
+│   │   ├── family_signatures.py      # ✅ P1: per-family feature effect sizes + RF/XGB importances
+│   │   ├── motif_analysis.py         # ✅ P2: 22-dim motif vectors + enrichment + null-model check
+│   │   ├── gnn_explainer_runner.py   # ✅ P3: GNNExplainer over rigor checkpoints × 5 seeds
+│   │   ├── validate_signatures.py    # ✅ Fidelity, stability, cross-tool, held-out sanity floor
+│   │   └── build_signature_cards.py  # ✅ Signature cards, triangulation matrix, webapp audit
 │   │
 │   └── utils/
 │       ├── __init__.py
@@ -161,13 +172,19 @@ malware-static-analysis/
 ├── tests/
 │   ├── test_extractors.py
 │   ├── test_features.py
-│   └── test_models.py
+│   ├── test_models.py
+│   └── test_signatures.py            # ✅ O4 unit tests (synthetic graphs, no dataset needed)
 │
 └── results/
     ├── stability_report/             # O1 output
     ├── feature_report/               # O2 output
     ├── classification_results/       # O3 output
-    ├── explainability_outputs/       # O4 output
+    ├── patterns/                     # O4 output (not yet generated)
+    │   ├── family_signatures.md/.json    # Signature cards per family
+    │   ├── triangulation_matrix.md       # Cross-level agreement table
+    │   ├── explanations/{family}/*.png   # GNN explanation subgraph visualizations
+    │   ├── webapp_rules_audit.md         # Audit of hard-coded webapp rules
+    │   └── pattern_run_meta.json         # Reproducibility metadata
     └── figures/                      # Plots for thesis
 ```
 
@@ -182,6 +199,7 @@ malware-static-analysis/
 **Goal:** Get the project repo running and data downloaded.
 
 #### [NEW] `requirements.txt`
+
 ```
 # Core
 python>=3.9,<3.12
@@ -216,6 +234,7 @@ pyvis>=0.3
 ```
 
 #### [DONE] `scripts/download_datasets.py`
+
 - Auto-download MalNet-Tiny via PyTorch Geometric
 - Verify checksums and print dataset statistics
 
@@ -223,19 +242,20 @@ pyvis>=0.3
 
 Extracted to `data/raw/Dataset/` — **9,937 PE binaries** across **6 classes**:
 
-| Class | Train | Test | Total | % of Dataset |
-|-------|------:|-----:|------:|-----------:|
-| **Benign** | 700 | 300 | 1,000 | 10.1% |
-| **Locker** | 231 | 99 | 330 | 3.3% |
-| **Mediyes** | 1,015 | 435 | 1,450 | 14.6% |
-| **Winwebsec** | 3,080 | 1,320 | 4,400 | 44.3% |
-| **Zbot** | 1,470 | 630 | 2,100 | 21.1% |
-| **Zeroaccess** | 483 | 207 | 690 | 6.9% |
+| Class                | Train |  Test | Total | % of Dataset |
+| -------------------- | ----: | ----: | ----: | -----------: |
+| **Benign**     |   700 |   300 | 1,000 |        10.1% |
+| **Locker**     |   231 |    99 |   330 |         3.3% |
+| **Mediyes**    | 1,015 |   435 | 1,450 |        14.6% |
+| **Winwebsec**  | 3,080 | 1,320 | 4,400 |        44.3% |
+| **Zbot**       | 1,470 |   630 | 2,100 |        21.1% |
+| **Zeroaccess** |   483 |   207 |   690 |         6.9% |
 
 > [!WARNING]
 > The dataset is **imbalanced** — Winwebsec dominates at ~44%. Consider stratified sampling or class weighting during training.
 
 #### Setup Steps (GPU Server — already completed):
+
 See `setup_hpc_env.md` for the complete guide. Environment is fully configured and verified.
 
 ---
@@ -245,6 +265,7 @@ See `setup_hpc_env.md` for the complete guide. Environment is fully configured a
 **Goal:** Compare Angr, Ghidra, Radare2 **FCG (Function Call Graph)** outputs for the same binaries, **and later measure how each decompiler's graphs affect downstream ML classification accuracy** (the classification experiment runs in Phase 4b after models are built).
 
 #### [NEW] `src/decompiler/angr_extractor.py`
+
 - Input: Path to a PE binary file
 - Process: Load binary with `angr.Project()`, run `CFGFast` to populate knowledge base, extract call graph from `project.kb.functions.callgraph`
 - Output: NetworkX DiGraph with nodes (functions) and edges (call relationships)
@@ -269,6 +290,7 @@ def extract_cg_angr(binary_path, timeout=300):
 ```
 
 #### [NEW] `src/decompiler/ghidra_extractor.py`
+
 - Input: Path to a PE binary
 - Process: Run Ghidra headless via subprocess, execute a Ghidra Python script that exports the **Function Call Graph**
 - Output: JSON file → loaded as NetworkX DiGraph
@@ -282,6 +304,7 @@ $GHIDRA_HOME/support/analyzeHeadless /tmp/ghidra_project proj_name \
 ```
 
 #### [NEW] `src/decompiler/radare2_extractor.py`
+
 - Input: Path to a PE binary
 - Process: Use `r2pipe` to open binary, run `aaa` (analysis), extract **Function Call Graph** with `agCj` (JSON)
 - Output: NetworkX DiGraph
@@ -307,6 +330,7 @@ def extract_cg_r2(binary_path):
 ```
 
 #### [UPDATED] `src/decompiler/stability_analysis.py`
+
 - Input: Graphs from all 3 tools for the same binary set (via manifest)
 - **4-Level Assessment Framework:**
   - **Level 0 — Intra-Tool Consistency (Determinism):** Run each tool 3× on the same 100+ binaries; verify that the same tool produces identical graphs across runs. Report per-tool determinism rate (% of binaries with identical output). *This directly answers the "consistency" component of RQ1.*
@@ -322,18 +346,21 @@ def extract_cg_r2(binary_path):
 
 > [!IMPORTANT]
 > **RQ1 Alignment:** The proposal defines O1 as evaluating "consistency in Control Flow Graph (CFG) generation." To fully address this:
+>
 > 1. **Intra-tool consistency** (`--runs 3`) proves each tool is deterministic (prerequisite for any stability claim)
 > 2. **Inter-tool stability** (Levels 1–2) measures structural agreement across tools
 > 3. **Both FCG and CFG stability** must be reported — run stability metrics on CFG data from Phase 4c in addition to FCG data
 > 4. **Level 3** ties stability to practical downstream ML impact
 
 #### [UPDATED] `src/decompiler/batch_runner.py`
+
 - Process all binaries from manifest through decompilers
 - Save results to `data/processed/{tool}_{graph_type}_graphs/`
 - Log failures and timeouts to `batch_results.csv`
 - Supports: `--graph-type fcg|cfg`, `--manifest`, `--tools`, `--runs N` (for consistency testing)
 
 #### Running on GPU Server (via tmux)
+
 ```bash
 # Start a new tmux session
 tmux new -s decompile
@@ -350,6 +377,7 @@ python src/models/train.py
 ```
 
 **Expected Output for O1:**
+
 - **Intra-tool consistency report:** determinism rate per tool (expected: 100% for Ghidra/R2, possibly <100% for Angr due to symbolic execution heuristics)
 - FCG stability report with 6 label-invariant metrics (`results/stability_report_fcg/`)
 - **CFG stability sub-report** using Phase 4c CFG data (`results/stability_report_cfg/`)
@@ -366,27 +394,30 @@ python src/models/train.py
 **Goal:** Extract discriminative graph features from Function Call Graphs.
 
 #### [NEW] `src/features/topological_features.py`
+
 Extract per-graph:
 
-| Feature | Description | Library |
-|---------|-------------|---------|
-| `num_nodes` | Total functions | `networkx` |
-| `num_edges` | Total call edges | `networkx` |
-| `density` | Edge density | `nx.density()` |
-| `avg_degree` | Average node degree | `nx.degree()` |
-| `max_degree` | Maximum node degree | manual |
-| `clustering_coeff` | Average clustering coefficient | `nx.average_clustering()` |
-| `num_connected_components` | Graph fragmentation | `nx.number_weakly_connected_components()` |
-| `betweenness_centrality` | Mean betweenness | `nx.betweenness_centrality()` |
-| `degree_assortativity` | Degree correlation | `nx.degree_assortativity_coefficient()` |
-| `num_cycles` | Cyclomatic complexity proxy (E - N + C) | Manual formula |
+| Feature                      | Description                             | Library                                     |
+| ---------------------------- | --------------------------------------- | ------------------------------------------- |
+| `num_nodes`                | Total functions                         | `networkx`                                |
+| `num_edges`                | Total call edges                        | `networkx`                                |
+| `density`                  | Edge density                            | `nx.density()`                            |
+| `avg_degree`               | Average node degree                     | `nx.degree()`                             |
+| `max_degree`               | Maximum node degree                     | manual                                      |
+| `clustering_coeff`         | Average clustering coefficient          | `nx.average_clustering()`                 |
+| `num_connected_components` | Graph fragmentation                     | `nx.number_weakly_connected_components()` |
+| `betweenness_centrality`   | Mean betweenness                        | `nx.betweenness_centrality()`             |
+| `degree_assortativity`     | Degree correlation                      | `nx.degree_assortativity_coefficient()`   |
+| `num_cycles`               | Cyclomatic complexity proxy (E - N + C) | Manual formula                              |
 
 #### [NEW] `src/features/spectral_features.py`
+
 - Compute Laplacian eigenvalues of the graph
 - Extract Heat Kernel Signature (HKS) and Wave Kernel Signature (WKS)
 - These are **size-invariant** — critical for comparing graphs of different sizes
 
 #### [NEW] `src/features/feature_pipeline.py`
+
 - Combine topological + spectral features into a single feature vector per graph
 - Output: `features.csv` with shape `(num_samples, num_features)`
 - Run feature importance analysis (correlation, mutual information)
@@ -397,6 +428,7 @@ Extract per-graph:
 > RQ2 asks which features "most effectively capture discriminative patterns." Feature importance ranking alone is insufficient — an ablation study provides direct evidence.
 
 **Methodology:**
+
 1. Train the best-performing baseline model (e.g., XGBoost) on three feature subsets:
    - **Topological-only:** 10 structural features (degree, density, clustering, etc.)
    - **Spectral-only:** ~26 spectral features (eigenvalues, HKS, WKS)
@@ -421,6 +453,7 @@ def run_feature_ablation(features_df, labels):
 ```
 
 **Expected Output for O2:**
+
 - Feature importance ranking (which features discriminate best)
 - Feature correlation heatmap
 - Feature distribution plots per malware family
@@ -436,6 +469,7 @@ def run_feature_ablation(features_df, labels):
 #### Track A: Traditional ML (on handcrafted features)
 
 #### [NEW] `src/models/baseline_classifiers.py`
+
 ```python
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.svm import SVC
@@ -460,6 +494,7 @@ def train_baselines(X, y):
 #### Track B: Graph Neural Networks (directly on graphs)
 
 #### [NEW] `src/models/gnn_models.py`
+
 ```python
 import torch
 import torch.nn.functional as F
@@ -493,17 +528,20 @@ class GINClassifier(torch.nn.Module):
 ```
 
 #### [NEW] `src/models/train.py`
+
 - Training loop with early stopping
 - Log metrics per epoch (loss, accuracy, F1)
 - Save best model checkpoint
 
 #### [NEW] `src/models/evaluate.py`
+
 - Generate confusion matrix
 - Compute per-class precision, recall, F1
 - Plot ROC curves (one-vs-rest for multiclass)
 - Compare Traditional ML vs GNN performance in a summary table
 
 **Expected Output for O3:**
+
 - Model comparison table (RF vs SVM vs XGBoost vs GCN vs GIN)
 - Confusion matrices for each model
 - ROC curves
@@ -511,24 +549,25 @@ class GINClassifier(torch.nn.Module):
 
 #### GNN Training Results (May 12, 2026) — 1,800 Common Binaries, 6-Class
 
-| Model | Tool | Graph | Test Accuracy | Epochs | Notes |
-|-------|------|-------|--------------|--------|-------|
-| GCN | Ghidra | FCG | **87.41%** 🏆 | 100 | Best overall |
-| GIN | Radare2 | FCG | **85.56%** | 100 | Best GIN result |
-| GCN | Ghidra | CFG | 83.70% | 100 | |
-| GCN | Radare2 | CFG | 82.22% | 100 | |
-| GCN | Radare2 | FCG | 82.59% | 98 | |
-| GCN | Angr | FCG | 81.85% | 100 | |
-| GCN | Angr | CFG | 76.30% | 100 | |
-| GIN | Ghidra | FCG | 62.96% | 100 | |
-| GIN | Ghidra | CFG | 43.33% | 64 | Early stopping |
-| GIN | Angr | CFG | 40.74% | 55 | Early stopping |
-| GIN | Radare2 | CFG | 40.74% | 63 | Early stopping |
-| GIN | Angr | FCG | 38.89% | 38 | Early stopping |
+| Model | Tool    | Graph | Test Accuracy       | Epochs | Notes           |
+| ----- | ------- | ----- | ------------------- | ------ | --------------- |
+| GCN   | Ghidra  | FCG   | **87.41%** 🏆 | 100    | Best overall    |
+| GIN   | Radare2 | FCG   | **85.56%**    | 100    | Best GIN result |
+| GCN   | Ghidra  | CFG   | 83.70%              | 100    |                 |
+| GCN   | Radare2 | CFG   | 82.22%              | 100    |                 |
+| GCN   | Radare2 | FCG   | 82.59%              | 98     |                 |
+| GCN   | Angr    | FCG   | 81.85%              | 100    |                 |
+| GCN   | Angr    | CFG   | 76.30%              | 100    |                 |
+| GIN   | Ghidra  | FCG   | 62.96%              | 100    |                 |
+| GIN   | Ghidra  | CFG   | 43.33%              | 64     | Early stopping  |
+| GIN   | Angr    | CFG   | 40.74%              | 55     | Early stopping  |
+| GIN   | Radare2 | CFG   | 40.74%              | 63     | Early stopping  |
+| GIN   | Angr    | FCG   | 38.89%              | 38     | Early stopping  |
 
 > [!NOTE]
 > **GIN Early Stopping & GCN vs GIN Analysis:**
 > GIN performed poorly on most configurations, with early stopping triggered when validation loss failed to improve for 20 consecutive epochs (patience=20). Root causes:
+>
 > 1. **Sparse node features** — Only 5 structural features (in-degree, out-degree, degree, clustering, is_leaf). GIN's injective aggregation requires richer node labels to be effective.
 > 2. **Pooling mismatch** — GIN uses `global_add_pool` (sum), while GCN uses `global_mean_pool` (average). With graph sizes ranging from 2 to 20,000+ nodes, sum pooling makes representations scale-dependent, destabilizing learning.
 > 3. **Architecture fit** — GIN is designed for graph isomorphism testing and excels on benchmarks with categorical node features. Structural-only features from decompiler graphs don't play to its strengths.
@@ -541,12 +580,14 @@ class GINClassifier(torch.nn.Module):
 > RQ3 specifically asks about "generalization to unseen variants." Standard cross-validation only tests in-distribution performance. To address this:
 
 **Approach 1 — Held-Out Family Test (Recommended):**
+
 - Train on 5 of the 6 classes, evaluate on the held-out class
 - Repeat for each class (leave-one-family-out cross-validation)
 - This tests whether the model can identify a malware family it has never seen
 - Expected outcome: performance will drop — document and discuss **why** and **by how much**
 
 **Approach 2 — Thesis Discussion (Minimum):**
+
 - If time is limited, explicitly define in the thesis what "generalization" means in this context: *generalizing to unseen samples from known families* (not to entirely new families)
 - Acknowledge temporal concept drift as a limitation (the dataset is a snapshot)
 - Cite relevant literature on concept drift in malware detection (e.g., Pendlebury et al., BODMAS paper)
@@ -563,6 +604,7 @@ class GINClassifier(torch.nn.Module):
 #### Methodology
 
 **Setup (on GPU Server):**
+
 1. Use the local malware dataset (`data/raw/Dataset/`) — 9,937 PE binaries across 6 classes (Benign + 5 malware families)
 2. Run `batch_runner.py` with **all 3 decompilers** to produce 3 separate graph datasets:
    - `data/processed/angr_fcg_graphs/` — graphs extracted by Angr
@@ -573,6 +615,7 @@ class GINClassifier(torch.nn.Module):
 5. Compare the final classification metrics
 
 #### [NEW] `src/models/decompiler_impact_experiment.py`
+
 ```python
 import pandas as pd
 from pathlib import Path
@@ -607,15 +650,16 @@ def run_decompiler_impact_experiment():
 #### Expected Results Table (Example)
 
 | Decompiler | Accuracy | F1 Score | Precision | Recall | Graphs Extracted | Failure Rate |
-|------------|----------|----------|-----------|--------|------------------|-------------|
-| Angr       | 87.2%    | 0.86     | 0.88      | 0.85   | 487/500          | 2.6%        |
-| Ghidra     | 89.1%    | 0.88     | 0.90      | 0.87   | 495/500          | 1.0%        |
-| Radare2    | 82.4%    | 0.81     | 0.83      | 0.80   | 462/500          | 7.6%        |
+| ---------- | -------- | -------- | --------- | ------ | ---------------- | ------------ |
+| Angr       | 87.2%    | 0.86     | 0.88      | 0.85   | 487/500          | 2.6%         |
+| Ghidra     | 89.1%    | 0.88     | 0.90      | 0.87   | 495/500          | 1.0%         |
+| Radare2    | 82.4%    | 0.81     | 0.83      | 0.80   | 462/500          | 7.6%         |
 
 > [!TIP]
 > This table alone is a **very strong thesis contribution**. It provides actionable guidance for future researchers on which decompiler to use for ML-based malware analysis. If one tool consistently produces graphs that lead to higher classification accuracy, that is a significant finding.
 
 #### Where This Runs
+
 - **GPU Server:** Run on the full 9,937 binaries in a `tmux` session. This is CPU-heavy (decompilation) + GPU-heavy (if using GNN), so the RTX 5090 machine is ideal.
 - Test on a small subset first (e.g., `--limit 10`) to verify the pipeline works end-to-end.
 
@@ -631,6 +675,7 @@ def run_decompiler_impact_experiment():
 #### Methodology
 
 **Setup (on GPU Server):**
+
 1. Pick the best decompiler from Phase 2 (e.g., Angr).
 2. Use the same local malware dataset (`data/raw/Dataset/`) used in Phase 4b.
 3. Run `angr_extractor.py`'s `extract_cfg()` on all binaries to produce Basic Block CFGs → `data/processed/angr_cfg_graphs/`
@@ -640,85 +685,105 @@ def run_decompiler_impact_experiment():
 7. Compare CFG accuracy against the FCG accuracy already computed in Phase 4b.
 
 #### [NEW] `src/models/graph_representation_experiment.py`
+
 - Extracts features from the CFG dataset and trains the best ML model, then compares against Phase 4b's FCG results for the winning decompiler.
 
 ---
 
-### Phase 5: Explainability — O4 (Weeks 7–9, overlaps with Phase 4)
+### Phase 5: Family Pattern Discovery — O4 (Weeks 8–9)
 
-**Goal:** Make the GNN's decisions interpretable **and validate that explanations are meaningful** (answering RQ4).
+**Goal:** Move from *"the classifier says this is Zbot"* to *"Zbot binaries share **this** structural fingerprint, here is the statistical evidence, and here is the part of the graph the model actually looks at."*
 
 > [!IMPORTANT]
-> **RQ4 Alignment:** RQ4 asks for "convincing explanations" — this is a research question, not a feature request. Simply running GNNExplainer and producing visualizations is necessary but not sufficient. The plan must include a **validation methodology** to demonstrate that explanations are correct and useful.
+> **Full plan:** See `docs/family_pattern_discovery_plan.md` for the complete research design, including literature grounding, anti-leakage rules, and reproducibility protocol.
+> **Simplified explanation:** See `docs/family_pattern_discovery_explained.md`.
 
-#### [NEW] `src/explainability/gnn_explainer.py`
-```python
-from torch_geometric.explain import Explainer, GNNExplainer
+> [!NOTE]
+> **Status (July 22, 2026):** All 6 scripts + shared utils + unit tests are **written and committed**. No script has been **executed** yet — the pipeline depends on upstream decompiler-comparison artifacts (manifest v2, cluster map, feature matrices, GNN rigor checkpoints).
 
-def explain_prediction(model, data):
-    explainer = Explainer(
-        model=model,
-        algorithm=GNNExplainer(epochs=200),
-        explanation_type='model',
-        node_mask_type='attributes',
-        edge_mask_type='object'
-    )
-    explanation = explainer(data.x, data.edge_index, batch=data.batch)
-    return explanation  # Contains node_mask, edge_mask
-```
+#### Core Approach — Three Evidence Levels with Triangulation
 
-#### [NEW] `src/explainability/pattern_discovery.py`
-- For each malware family, aggregate top-k important subgraphs from GNNExplainer
-- Identify recurring motifs (e.g., "star" topology in ransomware, "chain" in trojans)
-- Output: Family → motif mapping with visualization
+A claim that "family X has unique structure Y" is only made when **at least two independent evidence levels agree**. One level alone is reported as tentative.
 
-#### [NEW] `src/explainability/attention_viz.py`
-- If using GAT: extract attention weights from each layer
-- Visualize as heatmaps overlaid on graph structures
-- Fallback approach if GNNExplainer results are noisy
+**P1 — Feature-level signatures** ("Which numbers stand out?")
 
-#### [NEW] Explainability Validation Methodology — RQ4
+- For each family, one-vs-rest comparison on each of the 36 graph features
+- Uses Cliff's delta effect size + Holm-corrected Mann-Whitney U test
+- A feature enters a family's signature only if: **|delta| ≥ 0.33** AND **corrected p < 0.05** AND **same sign in every CV fold**
+- Also computes fold-wise RF/XGBoost one-vs-rest importances (mean ± std)
+- *This closes a known gap: the feature pipeline currently only has global rankings, not per-family ones*
 
-To provide **research-quality evidence** that explanations are "convincing" (per RQ4), apply three validation strategies:
+**P2 — Motif-level signatures** ("Which small shapes keep appearing?")
 
-**1. Qualitative Validation (Case Studies) — Minimum Required:**
-- Select 5–10 representative samples (1–2 per malware family)
-- For each, document the known malware behavior from literature or manual reverse engineering (e.g., "Zbot typically hooks browser APIs and exfiltrates credentials")
-- Run GNNExplainer → identify the highlighted subgraph
-- Check: do the highlighted functions/nodes align with the known behavior?
-- Report as a table: `| Sample | Family | Known Behavior | Highlighted Subgraph | Alignment? |`
+- 22-dimensional motif vector per graph: 6 base motifs (from stability pipeline) + 16 directed triad census types
+- Same enrichment test as P1 (Cliff's delta + Holm + fold-sign consistency)
+- **Null-model check:** each candidate motif is compared against degree-preserving randomized graphs (~20 edge-swap randomizations). A motif is only a *structural* signature if z-score ≥ 2; otherwise it's just "explained by size/degree"
+- Graphs below 10 nodes are excluded (these are usually radare2 packer stubs, not real malware code)
 
-**2. Explanation Fidelity Test (Quantitative) — Strongly Recommended:**
-```python
-def compute_fidelity(model, data, explanation):
-    # Original prediction confidence
-    orig_pred = model(data.x, data.edge_index, data.batch).softmax(dim=-1)
-    orig_conf = orig_pred.max().item()
+**P3 — GNN explanation signatures** ("What does the AI actually look at?")
 
-    # Mask out the "important" subgraph identified by explainer
-    masked_edge_index = data.edge_index[:, explanation.edge_mask < 0.5]
-    masked_pred = model(data.x, masked_edge_index, data.batch).softmax(dim=-1)
-    masked_conf = masked_pred.max().item()
+- Runs PyG's GNNExplainer (epochs=200) over the best rigor checkpoint per tool across all 5 seeds
+- For every correctly-classified test graph: extracts the top-k explanation subgraph, then characterizes it with the P2 motif vector
+- Per family: reports the dominant explanation motif profile + **coverage** (fraction of graphs whose explanation matches at cosine ≥ 0.8)
+- High coverage = the model uses one consistent structure; low coverage = heterogeneous cues (also a finding)
 
-    # Fidelity = confidence drop when important subgraph is removed
-    fidelity = orig_conf - masked_conf
-    return fidelity  # Higher = explanation is more faithful
-```
-- Report mean fidelity per family and overall
-- A high fidelity score means the explainer correctly identified the decision-critical subgraph
+**Triangulation table** — The final output per family lines up all three levels:
 
-**3. Explanation Stability Test (Optional):**
-- Run GNNExplainer 5× on the same sample with different random seeds
-- Measure overlap (Jaccard) of highlighted node sets across runs
-- High overlap = stable explanations; low overlap = noisy/unreliable explanations
+| Family     | P1 says                  | P2 says                        | P3 says                                       | Verdict                                |
+| ---------- | ------------------------ | ------------------------------ | --------------------------------------------- | -------------------------------------- |
+| Zeroaccess | high density, max-degree | star triads enriched over null | explainer selects hub subgraphs, coverage 0.9 | **Confirmed "dense star" (3/3)** |
+| Zbot       | high betweenness         | no motif survives null model   | mixed explanations, coverage 0.4              | Tentative — feature-level only (1/3)  |
 
-**Expected Output for O4:**
-- Per-family subgraph visualizations with highlighted important nodes/edges
-- Catalog of discovered structural motifs
-- Comparison with known patterns from literature (e.g., ransomware "star" topology)
-- **Case study validation table** (5–10 samples with alignment assessment)
-- **Fidelity scores** (mean ± std per family)
-- **Conclusion on RQ4:** Are the explanations convincing? What are their limitations?
+#### Anti-Leakage Rules (Non-Negotiable)
+
+| Rule                                        | What it prevents                                                               |
+| ------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Discovery on training data only**   | Circular reasoning — can't "discover" patterns on data you also test on       |
+| **Cluster-representative statistics** | Duplicate inflation — 100 identical builder-kit graphs count as 1 observation |
+| **Minimum graph size (10 nodes)**     | Packer-stub artifacts — tiny graphs describe the packer, not the family       |
+
+#### Implemented Scripts (all ✅ written, none executed)
+
+| # | File                                                  | What it does                                                                                                                                                                                                            |
+| - | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0 | [DONE]`src/explainability/pattern_utils.py`         | Shared statistical engine: Cliff's delta, Holm correction, 22-dim motif vectors, degree-preserving null model, split discipline helpers, run-meta stamping. Pure numpy/scipy/networkx — works on Windows without torch |
+| 1 | [DONE]`src/explainability/family_signatures.py`     | P1: per-family one-vs-rest effect sizes on 36 features, fold-wise RF/XGB importances, pre-registered inclusion rule                                                                                                     |
+| 2 | [DONE]`src/explainability/motif_analysis.py`        | P2: builds 22-dim motif vectors, runs enrichment tests, performs null-model z-score check with parallel workers                                                                                                         |
+| 3 | [DONE]`src/explainability/gnn_explainer_runner.py`  | P3: runs PyG Explainer over rigor checkpoints × 5 seeds, extracts explanation motif fingerprints, records raw fidelity data                                                                                            |
+| 4 | [DONE]`src/explainability/validate_signatures.py`   | §5 validation: fidelity (Wilcoxon), seed stability (Jaccard), cross-tool consistency, held-out nearest-centroid sanity floor                                                                                           |
+| 5 | [DONE]`src/explainability/build_signature_cards.py` | §6 outputs: aggregates P1/P2/P3 into signature cards, builds triangulation matrix, audits webapp heuristic rules                                                                                                       |
+| 6 | [DONE]`tests/test_signatures.py`                    | Unit tests on synthetic graphs: planted motifs detected, null model rejects size-only effects, inclusion thresholds enforced                                                                                            |
+
+#### Validation Protocol (Pre-Registered — §5 of plan)
+
+| Check                                  | How it works                                                                                  | Pass criterion                                                             |
+| -------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Fidelity**                     | Mask explanation subgraph → measure confidence drop vs. masking random subgraph of same size | Explanation drop significantly exceeds random (Wilcoxon, Holm-corrected)   |
+| **Stability across seeds**       | Jaccard overlap of top-k explanation nodes across 5 seed checkpoints                          | Reported as mean ± std per family; low stability is disclosed, not hidden |
+| **Cross-decompiler consistency** | Repeat P1 + P2 independently on angr, Ghidra, radare2 graphs                                  | Signature is "decompiler-robust" if it passes in ≥2 of 3 tools            |
+| **Held-out sanity floor**        | Nearest-centroid classifier using only signature features on untouched test set               | Must beat 16.7% chance by a wide, reported margin                          |
+| **External alignment**           | Compare against literature + hard-coded webapp heuristic rules                                | Each rule marked confirmed / refuted / refined with measured stats         |
+
+#### Execution Runbook (Linux box — after decompiler-comparison pipeline)
+
+| # | Step                                                         | Est. runtime  | Depends on                  |
+| - | ------------------------------------------------------------ | ------------- | --------------------------- |
+| 0 | `pytest tests/test_signatures.py -v` (Windows gate)        | seconds       | nothing — run first        |
+| 1 | `family_signatures.py` (×3 tools × 2 graph types)        | minutes       | feature matrix v2, CV folds |
+| 2 | `motif_analysis.py` (null model is the slow part)          | ~1 h CPU      | manifest v2, cluster map    |
+| 3 | `gnn_explainer_runner.py` (smoke run first, then full)     | few GPU-hours | rigor checkpoints           |
+| 4 | `validate_signatures.py`                                   | ~1 h          | steps 1–3                  |
+| 5 | `build_signature_cards.py` → commit `results/patterns/` | minutes       | step 4                      |
+
+#### Expected Outputs (all under `results/patterns/`)
+
+| File                                 | What it contains                                                                                                                                                                  |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `family_signatures.md` + `.json` | One signature card per family: distinctive features, enriched motifs, GNN explanation pattern, fidelity/stability scores, plain-language description. The JSON is webapp-loadable |
+| `triangulation_matrix.md`          | Cross-level agreement table (confirmed when ≥2/3 levels agree)                                                                                                                   |
+| `explanations/{family}/*.png`      | Top explanation-subgraph visualizations per family                                                                                                                                |
+| `webapp_rules_audit.md`            | Confirmed/refuted/refined verdict for each hard-coded webapp rule                                                                                                                 |
+| `pattern_run_meta.json`            | Seeds, checkpoints, manifest/cluster-map paths, git hash, thresholds                                                                                                              |
 
 ---
 
@@ -740,6 +805,7 @@ graph LR
 ```
 
 #### [NEW] `webapp/backend/app.py`
+
 ```python
 from fastapi import FastAPI, UploadFile, File
 from fastapi.staticfiles import StaticFiles
@@ -764,6 +830,7 @@ async def analyze_binary(file: UploadFile = File(...)):
 ```
 
 #### [NEW] `webapp/frontend/`
+
 - Simple HTML/CSS/JS dashboard (no React needed for a prototype)
 - File upload drag-and-drop zone
 - Results panel: classification label, confidence bar, feature table
@@ -771,6 +838,7 @@ async def analyze_binary(file: UploadFile = File(...)):
 - Highlighted nodes/edges showing the explainer output
 
 **Expected Output for O5:**
+
 - Working demo where you upload a binary and get a classification report
 - Screenshots/screen recordings for thesis
 
@@ -795,17 +863,18 @@ O1 (Decompiler Stability) → O2 (Feature Extraction) → O3 (Classification) �
 
 > [!WARNING]
 > **Scoping for solo work:** With one person and ~12 weeks, O1–O3 are the core research deliverables. O4 and O5 should be kept minimal but functional. If time is tight:
+>
 > - **O4:** Use GNNExplainer out-of-the-box (no custom motif discovery) — still publishable
 > - **O5:** Build a minimal CLI tool or Jupyter dashboard instead of a full web app — still demonstrates the pipeline
 
-| Priority | Objective | Weeks | Effort | Can Be Simplified? |
-|:--------:|-----------|:-----:|:------:|:---:|
-| 🔴 1 | **O1** — Decompiler Stability | 1–4 | High | No — core contribution |
-| 🔴 2 | **O2** — Feature Extraction | 3–5 | Medium | No — feeds O3 |
-| 🔴 3 | **O3** — ML Classification | 5–8 | High | No — core results |
-| 🟡 4 | **O4** — Explainability | 8–9 | Medium | Yes — use GNNExplainer defaults |
-| 🟢 5 | **O5** — Web Prototype | 9–10 | Low | Yes — Jupyter/CLI fallback |
-| — | **Thesis & Defense** | 10–12 | High | No |
+| Priority | Objective                                | Weeks | Effort |         Can Be Simplified?         |
+| :------: | ---------------------------------------- | :----: | :----: | :--------------------------------: |
+|   🔴 1   | **O1** — Decompiler Stability     |  1–4  |  High  |      No — core contribution      |
+|   🔴 2   | **O2** — Feature Extraction       |  3–5  | Medium |           No — feeds O3           |
+|   🔴 3   | **O3** — ML Classification        |  5–8  |  High  |         No — core results         |
+|   🟡 4   | **O4** — Family Pattern Discovery |  8–9  | Medium | Code written ✅, execution pending |
+|   🟢 5   | **O5** — Web Prototype            | 9–10 |  Low  |    Yes — Jupyter/CLI fallback    |
+|    —    | **Thesis & Defense**               | 10–12 |  High  |                 No                 |
 
 ---
 
@@ -814,26 +883,28 @@ O1 (Decompiler Stability) → O2 (Feature Extraction) → O3 (Classification) �
 > [!TIP]
 > All work is now done on the **GPU Server (RTX 5090)**. Use `tmux` sessions for long-running jobs.
 
-| Week | Dates | Focus | Key Tasks | Milestone |
-|:---:|-------|:-----:|-----------|:---------:|
-| 1 ✅ | Apr 28 – May 4 | **Setup** | ~~Setup env, install Angr/Ghidra/R2, create repo, download MalNet-Tiny~~ | ✅ Environment ready |
-| 2 ✅ | May 5 – 11 | **O1** | ~~Write & test extractors. Set up GPU server environment~~ | ✅ All 3 extractors verified. Dataset (9,937 binaries) extracted |
-| 3 | May 12 – 18 | **O1** | Run batch decompilation (all 3 tools × 9,937 binaries) via tmux. Write stability_analysis.py. **Run intra-tool consistency test** (`--runs 3` on 100 binaries) | Batch decompilation + consistency test complete |
-| 4 | May 19 – 25 | **O1 + O2** | Compute stability metrics (FCG + CFG), generate O1 report incl. consistency results. Write topological + spectral feature extractors | **O1 stability report DONE** (incl. determinism + CFG sub-report) |
-| 5 | May 26 – Jun 1 | **O2 + O3** | Extract features from dataset. Train RF/SVM/XGBoost baselines. **Run feature ablation** (topo-only vs spectral-only vs combined) | **O2 COMPLETE** — feature importance + ablation |
-| 6 | Jun 2 – 8 | **O3** | Implement GIN + GCN models. Start GNN training on RTX 5090 | GNN training started |
-| 7 | Jun 9 – 15 | **O3 + O1** | Hyperparameter tuning. **Run decompiler impact experiment** (train same model on Angr/Ghidra/R2 FCGs separately). Evaluate all models. Optional: held-out family generalization test | **O3 COMPLETE** + **O1 impact results** |
-| 8 | Jun 16 – 22 | **RQ2 + O4** | **Run CFG vs FCG experiment** (Phase 4c). Run GNNExplainer + **fidelity test** + **5–10 case study validations**. Visualize per-family subgraphs | **RQ2 ANSWERED** + **O4 COMPLETE** (with validation) |
-| 9 | Jun 23 – 29 | **O5** | Build minimal web prototype (FastAPI + simple frontend) or Jupyter dashboard | **O5 COMPLETE** — working demo |
-| 10 | Jun 30 – Jul 6 | **Thesis** | Write results, discussion, conclusion chapters. Generate all figures and tables | Draft complete |
-| 11 | Jul 7 – 13 | **Thesis** | Review, revise, format. Record demo video. Prepare defense slides | Thesis submitted |
-| 12 | Jul 14 – 20 | **Defense** | Practice presentation, dry runs, final revisions | **DEFENSE** |
+| Week | Dates           |          Focus          | Key Tasks                                                                                                                                                                                 |                                Milestone                                |
+| :--: | --------------- | :---------------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------: |
+| 1 ✅ | Apr 28 – May 4 |     **Setup**     | ~~Setup env, install Angr/Ghidra/R2, create repo, download MalNet-Tiny~~                                                                                                                 |                          ✅ Environment ready                          |
+| 2 ✅ | May 5 – 11     |      **O1**      | ~~Write & test extractors. Set up GPU server environment~~                                                                                                                               |    ✅ All 3 extractors verified. Dataset (9,937 binaries) extracted    |
+|  3  | May 12 – 18    |      **O1**      | Run batch decompilation (all 3 tools × 9,937 binaries) via tmux. Write stability_analysis.py.**Run intra-tool consistency test** (`--runs 3` on 100 binaries)                    |             Batch decompilation + consistency test complete             |
+|  4  | May 19 – 25    |    **O1 + O2**    | Compute stability metrics (FCG + CFG), generate O1 report incl. consistency results. Write topological + spectral feature extractors                                                      | **O1 stability report DONE** (incl. determinism + CFG sub-report) |
+|  5  | May 26 – Jun 1 |    **O2 + O3**    | Extract features from dataset. Train RF/SVM/XGBoost baselines.**Run feature ablation** (topo-only vs spectral-only vs combined)                                                     |         **O2 COMPLETE** — feature importance + ablation         |
+|  6  | Jun 2 – 8      |      **O3**      | Implement GIN + GCN models. Start GNN training on RTX 5090                                                                                                                                |                          GNN training started                          |
+|  7  | Jun 9 – 15     |    **O3 + O1**    | Hyperparameter tuning.**Run decompiler impact experiment** (train same model on Angr/Ghidra/R2 FCGs separately). Evaluate all models. Optional: held-out family generalization test |           **O3 COMPLETE** + **O1 impact results**           |
+| 8 ✅ | Jun 16 – 22    | **RQ2 + O4 code** | **Run CFG vs FCG experiment** (Phase 4c). O4 code fully written (P1/P2/P3 + validation + signature cards). Unit tests written                                                       |           **RQ2 ANSWERED** + **O4 code COMPLETE**           |
+|  8b  | Jul 21 – 27    | **O4 execution** | Run unit tests (Windows gate). Execute P1→P2→P3→validate→build cards on Linux box. Commit`results/patterns/`                                                                        |                  **O4 COMPLETE** (with results)                  |
+|  9  | Jun 23 – 29    |      **O5**      | Build minimal web prototype (FastAPI + simple frontend) or Jupyter dashboard                                                                                                              |                  **O5 COMPLETE** — working demo                  |
+|  10  | Jun 30 – Jul 6 |    **Thesis**    | Write results, discussion, conclusion chapters. Generate all figures and tables                                                                                                           |                             Draft complete                             |
+|  11  | Jul 7 – 13     |    **Thesis**    | Review, revise, format. Record demo video. Prepare defense slides                                                                                                                         |                            Thesis submitted                            |
+|  12  | Jul 14 – 20    |    **Defense**    | Practice presentation, dry runs, final revisions                                                                                                                                          |                            **DEFENSE**                            |
 
 ---
 
 ## Verification Plan
 
 ### Automated Tests
+
 ```bash
 # Unit tests for each module
 pytest tests/ -v
@@ -846,20 +917,34 @@ python -m pytest tests/test_features.py
 
 # Verify model training converges
 python -m pytest tests/test_models.py
+
+# O4 pattern discovery — §8 gate (must pass on Windows before Linux execution)
+python -m pytest tests/test_signatures.py -v
 ```
 
 ### ML Evaluation
-- **5-fold cross-validation** on MalNet-Tiny for all models
-- **Hold-out test set** (20% of data, stratified) for final reported metrics
+
+- **5-fold cross-validation** on common dataset for all models
+- **Hold-out test set** (group-aware 70/15/15 split, seed 42) for final reported metrics
 - **Statistical significance**: Wilcoxon signed-rank test between GNN vs baseline F1 scores
 
+### O4 Pattern Discovery Verification
+
+- **Fidelity test**: explanation masking drops confidence more than random masking (Wilcoxon, Holm-corrected)
+- **Stability test**: Jaccard overlap of top-k explanation nodes across 5 seed checkpoints
+- **Cross-tool test**: signature passes inclusion rule in ≥2 of 3 decompilers → labeled "decompiler-robust"
+- **Held-out sanity floor**: nearest-centroid classifier using only signature features beats 16.7% chance
+- **External alignment**: compare signatures against literature + webapp heuristic rules → each rule confirmed/refuted/refined
+
 ### Prototype Verification
+
 - Upload a known malware binary → verify correct family prediction
 - Upload a benign binary → verify it's classified as benign
 - Check that graph visualization renders correctly in browser
 - Test with binaries of varying sizes (small, medium, large)
 
 ### Manual Verification
+
 - Cross-check decompiler CFGs visually in Ghidra GUI for ~5 binaries
 - Verify explainer highlights match known malware behaviors from literature
 - Supervisor review of thesis chapters
