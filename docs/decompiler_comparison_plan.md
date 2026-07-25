@@ -1,6 +1,6 @@
 # Decompiler Comparison Plan — Finding the Best Decompiler with Traditional ML + GNN Experiments
 
-**Status:** planning document (no code implemented yet) · **Date:** 2026-07-14 · **Branch:** `finalize-decompiler`
+**Status:** ✅ executed — full runbook (§8) completed 2026-07-17; see `docs/phase1_checklist.md` (step-by-step log) and `docs/phase1_results_summary.md` (final numbers). This document is kept as the pre-registered design; every place where actual execution diverged from the original design is marked inline with an **Actual:** note. · **Date:** 2026-07-14 · **Branch:** `finalize-decompiler`
 **Depends on:** the balanced-dataset work documented in `docs/session_logs/2026-07-12_balanced_dataset_dedup_session.md`
 **Execution machine:** the Linux box (raw binaries + `data/processed/` live only there); this document and all scripts are developed on Windows and run there.
 
@@ -61,11 +61,13 @@ The corpus ceilings after strict dedup are **Locker ≈ 165** and **Mediyes ≈ 
 Counts as of 2026-07-12 (all-6-complete): Benign 831 · Locker 216 · Mediyes 441 · Winwebsec 235 · Zbot 261 · Zeroaccess 207.
 
 1. **Delta extraction** (`scripts/select_delta_extraction.py` → `batch_runner.py`): select raw binaries still missing combos so each family can reach 300 complete; Locker takes *all* remaining candidates (it is the bottleneck — ~300 raw files exist). ≈280 binaries × 4 missing combos (Ghidra FCG + 3× CFG) ≈ one overnight run. Expected result: Locker ≈ 280, others ≥ 300.
+   **Actual:** the delta selector initially reported 0 completed binaries — a `Path.stem` vs `Path.name` keying bug (fixed across 6 files). Once fixed, it found ~1,219 missing jobs across 311 binaries. Post-extraction complete counts: Locker 279, Winwebsec 300, Zbot 290, Zeroaccess 300 (Benign 831 and Mediyes 441 were already ≥300 before the delta run).
 2. **Clustering + manifest** (`scripts/build_balanced_manifest.py`): WL-hash every complete binary's angr FCG (cached to CSV so reruns are instant); target **N = min(300, smallest family count)** (expect ≈ 270–290); sample per family with seed 42 — **pass 1:** one representative per cluster (maximizes structural diversity); **pass 2:** fill the remaining quota round-robin from multi-member clusters. Outputs:
    - `data/processed/balanced_family_manifest_v2.txt` — the dataset (paths contain the family directory; loaders parse family from the line),
    - `data/processed/cluster_map.csv` — `name,family,cluster_id,wl_hash,cluster_size,selected` for **all** complete binaries (the leakage-prevention contract consumed by every split),
    - `results/rigor/dataset_stats.json` — per-family complete/unique/selected/duplicate counts + seed + settings (the citable dedup-honesty numbers).
    A `--mode strict-dedup` flag reproduces the old 972-binary set for comparison.
+   **Actual:** N landed at exactly **279** (Locker was the binding constraint, complete at exactly 279) → **1,674 binaries total**, **1,370 unique WL-hash structures**, 122 clusters contributing more than one selected member (round-robin fill for Locker/Mediyes, whose unique-structure counts fall short of 279). Full per-family breakdown in `docs/phase1_checklist.md` and `results/rigor/dataset_stats.json`.
 3. **Shared CV folds** (`scripts/make_cv_folds.py`): 5 repeats × 5-fold **StratifiedGroupKFold** (stratified = every fold keeps the 6-family balance; group = clusters never span folds) → `results/rigor/cv_fold_assignments.csv` (`name,family,cluster_id,repeat,fold`). **One file defines the folds for all 3 decompilers and all baseline models** — this is what makes the Friedman test's "matched blocks" valid. Hard asserts: no cluster spans folds within a repeat; every fold contains all 6 families.
 
 ### 3.4 Dedup honesty rule (applies to every experiment)
@@ -125,6 +127,8 @@ A single accuracy number cannot decide "best" — stability, cost, and robustnes
 
 **Sensitivity analysis (mandatory):** re-rank under (a) equal weights and (b) ±50% perturbation of each weight one at a time. If the winner is rank-stable, say so; if not, report the conditions under which the ranking flips. The weights are justified in text (downstream task performance is the project's goal → largest weight; operational costs are real but secondary). This framework replaces the current bare arg-max and is the defensible answer to "why is X the best decompiler?".
 
+**Actual:** the three operational criteria — failure rate, extraction time, richness (25% of total weight) — could not be scored comparably: `batch_results.csv` only retained rows from the last delta-extraction run (ghidra only), and the richness metric was never wired up. All three were therefore scored neutral (0.5 for every tool), so the executed verdict rests on the four measured criteria (GNN F1, baseline F1, transfer, stability). Result: **ghidra 0.793 > radare2 0.672 > angr 0.125**, rank-stable under equal weights and all 14 single-weight ±50% perturbations (0/14 flips). See `docs/phase1_results_summary.md` §1.
+
 ---
 
 ## 7. Scripts to implement (none exist yet)
@@ -150,6 +154,17 @@ Step 0 (before anything): **recover `scripts/select_delta_extraction.py` and `sc
 
 Convention for all new code: binaries are keyed on `Path(line).name` (matches `<name>_run1.pkl`; the `.stem` used in two legacy scripts mishandles filenames containing dots). `evaluate.py` is left untouched so legacy results stay reproducible; everything new lands in `results/rigor/`.
 
+### 7.1 Fixes discovered only during execution (not anticipated by this design)
+
+All 14 scripts above were implemented and run as planned; the following problems surfaced during execution and were fixed along the way (full narrative in `docs/phase1_checklist.md`):
+
+- **Binary-keying bug** (`Path.stem` vs `Path.name`) across 6 files — `select_delta_extraction.py` initially reported 0 completed binaries because of this; fixed project-wide to the `.name` convention above.
+- **Stability Jaccard normalization bug** (`stability_analysis.py`): angr/radare2 CFG nodes are integer addresses, Ghidra CFG nodes are zero-padded hex strings, and FCG nodes carry different name prefixes (`FUN_`/`fcn.`/`sub_`) — raw set comparison made every Ghidra-involving CFG Jaccard read exactly 0.000. Fixed with a `canonical_node()` normalizer; the corrected numbers **invert the finding** (ghidra agrees with radare2 *most*, not least).
+- **CV leakage in `baseline_group_cv.py`**: the merge with `cv_fold_assignments.csv` duplicated each binary once per repeat, and the original train/test mask (`tr = ~te`) let a test binary's own feature vector leak into training via the other 4 repeats — producing invalid 1.000 F1 scores. Fixed to restrict training to the same repeat (`tr = (repeat == r) & (fold != f)`), which surfaced a second bug (extreme post-`StandardScaler` z-scores overflowing float32 in tree `predict()`) fixed with a clip step in `baseline_classifiers.py`.
+- **Decision-matrix bias** (`build_decision_matrix.py`): a criterion with data from only one tool scored that tool 0.5 and the others 0.0 (rather than neutral for all); fixed — the winner did not change.
+- **Hardware defect, not anticipated by the plan:** the execution machine (i9-14900K) hit the known Intel Raptor Lake voltage-instability erratum during the GNN grid and stability runs, causing intermittent segfaults. Mitigated with a `--retries` flag (`run_multiseed_gnn.py`) and E-core pinning (`taskset -c 16-31`) for CPU-heavy jobs; this pinning is now the standing convention for every CPU-bound run on this box (see §8 runbook).
+- **`--workers` flags** added to `pe_feature_pipeline.py`, `stability_analysis.py`, and `cross_decompiler_eval.py` for parallelization — not in the original script list, added because the single-threaded runtime was impractical on the 32-thread box.
+
 ---
 
 ## 8. Execution runbook (Linux box, conda env `malware-analysis`)
@@ -173,6 +188,8 @@ Convention for all new code: binaries are keyed on `Path(line).name` (matches `<
 
 **Verification gates:** unit tests + `--dry-run` pass on Windows before shipping; on Linux, cheap checks precede every expensive step (dataset stats ≥ 250/family or documented shortfall; fold asserts; 5-epoch smoke run writes a JSON containing seed + both metric views; split membership identical across two tools); `dedup_report.py` prints an explicit leakage-check PASS line; the significance script cross-checks its means against the summary tables.
 
+**Actual:** all 13 steps completed 2026-07-17 (see `docs/phase1_checklist.md` for per-step notes, exact runtimes, and commit hashes: `8652979`, `06bbea8`, `e7ad150`, `a98aca6`). Deviation from the runbook as written: every CPU-heavy step (6, 7, 9–11) had to be prefixed with `taskset -c 16-31` to pin off the machine's unstable P-cores (§7.1) — not in the original runbook, now standard practice for this box. A post-hoc spot-check re-ran 3 GNN grid cells E-core-pinned to rule out silent corruption from the hardware defect; 2/3 reproduced closely, and the third's spread was confirmed to be genuine same-seed training instability (not corruption) by comparing against that cell's across-seed variance.
+
 ---
 
 ## 9. Threats to validity (to reproduce in the final report)
@@ -190,6 +207,12 @@ Convention for all new code: binaries are keyed on `Path(line).name` (matches `<
 2. `pip freeze` snapshot in `results/rigor/environment.txt` at run time.
 3. All sampling is seeded (seed 42 for dataset construction; seeds 0–4 for training) and the WL-hash cache makes clustering reruns deterministic and fast.
 4. `dataset_stats.json` + `cluster_map.csv` + the manifest fully determine the dataset — anyone with the raw corpus can rebuild it.
+
+---
+
+## 11. Execution outcome (2026-07-17)
+
+The runbook executed cleanly end-to-end; see `docs/phase1_checklist.md` for the full log and `docs/phase1_results_summary.md` for the complete numbers. Headline: **ghidra wins** the weighted decision matrix (0.793 vs radare2 0.672 vs angr 0.125), rank-stable under equal weights and all 14 single-weight ±50% perturbations. Best GNN configuration: GIN + ghidra + FCG (macro-F1 0.887 ± 0.047). Traditional ML beats every GNN at this dataset scale (Random Forest 0.930 ± 0.015 on ghidra_cfg) — an honest, quantified data-regime finding, not a design failure. Cross-decompiler transfer collapses everywhere except the ghidra↔radare2 pair, mirroring the stability result that those two tools structurally agree far more than either agrees with angr. Dedup/leakage audit: PASS. All caveats (low-power GNN significance tests, the hardware defect, single-seed transfer matrices, neutral operational criteria) are carried into the final report per §9.
 
 ## References
 

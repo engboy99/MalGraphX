@@ -191,8 +191,10 @@ needed here (individual model fits are cheap on this dataset size).
 ## Not yet started
 
 - **Step 12 — done (2026-07-17).** `dedup_report.md` (leakage check: PASS) and
-  `decision_matrix.{md,csv,json}`. **Winner: ghidra (0.793) > radare2 (0.692) > angr
+  `decision_matrix.{md,csv,json}`. **Winner: ghidra (0.793) > radare2 (0.672) > angr
   (0.125), rank-stable** under equal weights and all ±50% single-weight perturbations.
+  (Scores refreshed 2026-07-25 after the pooled baseline hyperparameter search; only
+  radare2's total moved, 0.692 → 0.672, and the ranking is unchanged.)
   Caveats for the write-up: (a) the 3 operational criteria (failure_rate 0.10, time 0.10,
   richness 0.05 — 25% of total weight) had no comparable data (`batch_results.csv` only
   retains the last delta run = ghidra rows; richness is an unwired stub) and were scored

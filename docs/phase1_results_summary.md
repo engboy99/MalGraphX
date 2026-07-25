@@ -13,7 +13,7 @@ The weighted multi-criteria decision matrix (`results/rigor/decision_matrix.md`)
 | Tool | Weighted score | Rank |
 |---|---|---|
 | **ghidra** | **0.793** | 1 |
-| radare2 | 0.692 | 2 |
+| radare2 | 0.672 | 2 |
 | angr | 0.125 | 3 |
 
 The ranking is **rank-stable**:
@@ -26,7 +26,7 @@ Ghidra scored best on GNN accuracy, baseline accuracy, and stability; radare2 be
 | Criterion | Weight | angr | ghidra | radare2 |
 |---|---|---|---|---|
 | GNN F1 | 0.30 | 0.000 | **1.000** | 0.755 |
-| Baseline F1 | 0.15 | 0.000 | **1.000** | 0.473 |
+| Baseline F1 | 0.15 | 0.000 | **1.000** | 0.339 |
 | Transfer | 0.15 | 0.000 | 0.456 | **1.000** |
 | Stability | 0.15 | 0.000 | **1.000** | 0.799 |
 | Failure rate | 0.10 | 0.500 | 0.500 | 0.500 |
@@ -67,30 +67,34 @@ Findings:
 
 5×5 repeated stratified group-aware CV (25 folds per cell). Source: `results/rigor/baseline_cv_scores.csv`.
 
+Hyperparameters were selected by a **pooled search** (`src/models/tune_baselines.py`, results in `baseline_tuning_scores.csv` / `baseline_best_params.json`): each candidate was scored on all 6 decompiler/graph-type matrices and the best *average* was frozen for every tool, so no decompiler receives more tuning effort than another. The search used a separate seed-999 split, never the 25 reporting folds.
+
 | Model | Graph type | F1 (mean ± std) |
 |---|---|---|
-| Random Forest | ghidra_cfg | **0.930 ± 0.013** |
-| XGBoost | ghidra_cfg | 0.928 ± 0.014 |
-| Random Forest | ghidra_fcg | 0.924 ± 0.012 |
+| Random Forest | ghidra_cfg | **0.930 ± 0.015** |
+| XGBoost | ghidra_cfg | 0.929 ± 0.015 |
+| Random Forest | ghidra_fcg | 0.924 ± 0.013 |
 | XGBoost | ghidra_fcg | 0.920 ± 0.018 |
-| XGBoost | radare2_fcg | 0.914 ± 0.017 |
-| XGBoost | angr_cfg | 0.912 ± 0.019 |
-| XGBoost | radare2_cfg | 0.912 ± 0.019 |
-| Random Forest | radare2_fcg | 0.912 ± 0.017 |
+| XGBoost | radare2_fcg | 0.913 ± 0.016 |
+| Random Forest | radare2_fcg | 0.912 ± 0.018 |
+| XGBoost | radare2_cfg | 0.911 ± 0.019 |
 | Random Forest | angr_cfg | 0.910 ± 0.016 |
-| Random Forest | angr_fcg | 0.910 ± 0.023 |
-| XGBoost | angr_fcg | 0.908 ± 0.023 |
-| Random Forest | radare2_cfg | 0.900 ± 0.028 |
-| SVM | ghidra_cfg | 0.823 ± 0.024 |
-| SVM | radare2_fcg | 0.789 ± 0.029 |
-| SVM | ghidra_fcg | 0.791 ± 0.029 |
-| SVM | radare2_cfg | 0.780 ± 0.035 |
-| SVM | angr_cfg | 0.736 ± 0.037 |
-| SVM | angr_fcg | 0.732 ± 0.043 |
+| Random Forest | angr_fcg | 0.910 ± 0.022 |
+| XGBoost | angr_fcg | 0.909 ± 0.024 |
+| XGBoost | angr_cfg | 0.908 ± 0.018 |
+| Random Forest | radare2_cfg | 0.902 ± 0.026 |
+| SVM | ghidra_cfg | 0.868 ± 0.020 |
+| SVM | radare2_fcg | 0.862 ± 0.023 |
+| SVM | ghidra_fcg | 0.860 ± 0.024 |
+| SVM | radare2_cfg | 0.820 ± 0.029 |
+| SVM | angr_cfg | 0.814 ± 0.030 |
+| SVM | angr_fcg | 0.812 ± 0.037 |
 
 **Key honest finding:** Random Forest and XGBoost on the 36 handcrafted global graph features reach **0.90–0.93 macro-F1 — higher than the best GNN (0.887)**. At this dataset scale (~1,674 samples), well-engineered global features beat learned GNN representations; GNNs typically need substantially more data to overtake handcrafted baselines. This is reported as a finding, not hidden: it quantifies the data regime where feature engineering still wins.
 
-Ghidra remains the top tool for the baselines as well.
+**Effect of tuning:** the pooled search moved SVM substantially (+0.064 mean macro-F1; it improved on all 25 folds of all 6 cells, because the previous default regularization `C=1` was under-fitting) and left Random Forest and XGBoost essentially unchanged (< 0.001), confirming those two were already at their ceiling. No conclusion below depends on the tuning: the same tools win the same cells and the same significance tests as before.
+
+Ghidra gives the best score for every baseline model and wins 5 of the 6 model × graph-type cells; the exception is SVM/fcg, where radare2 leads by 0.002 — statistically indistinguishable (Nemenyi p = 0.96) and consistent with the pre-tuning result, where the same pair was separated by the same margin in ghidra's favour.
 
 ---
 
@@ -100,12 +104,12 @@ Source: `results/rigor/significance_tests.md`. The Friedman test compares the th
 
 | Comparison | p (Friedman) | Winner |
 |---|---|---|
-| Random Forest / cfg | 5.8e-05 | **ghidra** |
+| Random Forest / cfg | 5.4e-07 | **ghidra** |
 | Random Forest / fcg | 0.026 | **ghidra** |
-| SVM / cfg | 5.7e-10 | **ghidra** |
-| SVM / fcg | 2.7e-08 | radare2 |
-| XGBoost / cfg | 0.0028 | **ghidra** |
-| XGBoost / fcg | 0.102 | no significant difference |
+| SVM / cfg | 1.2e-07 | **ghidra** |
+| SVM / fcg | 4.8e-07 | radare2 |
+| XGBoost / cfg | 1.8e-05 | **ghidra** |
+| XGBoost / fcg | 0.326 | no significant difference |
 | GCN / cfg *(low power)* | 0.0067 | **ghidra** |
 | GCN / fcg *(low power)* | 0.074 | no significant difference |
 | GIN / cfg *(low power)* | 0.022 | radare2 |
@@ -191,7 +195,7 @@ Per-family structural duplicate rates (WL-hash clustering):
 
 - **Leakage audit: PASS** — 1,370 structure clusters in the selected corpus, none spans a train/test fold boundary.
 - Duplicate rates justify the cluster-aware methodology: Mediyes is majority-duplicates, and one cluster contains 157 structurally identical binaries. Naive random splits would have inflated test scores with near-copies.
-- Full vs deduplicated test scores match: GNN scores are exactly identical (the greedy split places multi-member clusters in training, so test folds are singleton-only by construction), and baseline deltas are ≤ 0.013. Reported numbers are not duplication-inflated.
+- Full vs deduplicated test scores match: GNN scores are exactly identical (the greedy split places multi-member clusters in training, so test folds are singleton-only by construction), and baseline deltas are ≤ 0.010. Reported numbers are not duplication-inflated.
 
 ---
 

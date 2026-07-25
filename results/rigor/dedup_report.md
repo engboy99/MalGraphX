@@ -53,24 +53,24 @@
 
 | Model | Graph | F1 full | F1 dedup | Δ |
 |---|---|---|---|---|
-| Random Forest | angr_cfg | 0.910 | 0.908 | +0.002 |
-| Random Forest | angr_fcg | 0.910 | 0.912 | -0.002 |
-| Random Forest | ghidra_cfg | 0.930 | 0.929 | +0.001 |
+| Random Forest | angr_cfg | 0.910 | 0.907 | +0.003 |
+| Random Forest | angr_fcg | 0.910 | 0.911 | -0.002 |
+| Random Forest | ghidra_cfg | 0.930 | 0.928 | +0.002 |
 | Random Forest | ghidra_fcg | 0.924 | 0.917 | +0.006 |
-| Random Forest | radare2_cfg | 0.900 | 0.913 | -0.013 |
-| Random Forest | radare2_fcg | 0.912 | 0.910 | +0.002 |
-| SVM | angr_cfg | 0.736 | 0.730 | +0.006 |
-| SVM | angr_fcg | 0.732 | 0.720 | +0.012 |
-| SVM | ghidra_cfg | 0.823 | 0.810 | +0.012 |
-| SVM | ghidra_fcg | 0.791 | 0.782 | +0.010 |
-| SVM | radare2_cfg | 0.780 | 0.777 | +0.003 |
-| SVM | radare2_fcg | 0.789 | 0.792 | -0.003 |
-| XGBoost | angr_cfg | 0.912 | 0.909 | +0.003 |
-| XGBoost | angr_fcg | 0.908 | 0.909 | -0.001 |
-| XGBoost | ghidra_cfg | 0.928 | 0.930 | -0.002 |
-| XGBoost | ghidra_fcg | 0.920 | 0.918 | +0.002 |
-| XGBoost | radare2_cfg | 0.912 | 0.914 | -0.002 |
-| XGBoost | radare2_fcg | 0.914 | 0.912 | +0.002 |
+| Random Forest | radare2_cfg | 0.902 | 0.912 | -0.010 |
+| Random Forest | radare2_fcg | 0.912 | 0.911 | +0.001 |
+| SVM | angr_cfg | 0.814 | 0.812 | +0.002 |
+| SVM | angr_fcg | 0.812 | 0.807 | +0.005 |
+| SVM | ghidra_cfg | 0.868 | 0.862 | +0.006 |
+| SVM | ghidra_fcg | 0.860 | 0.858 | +0.002 |
+| SVM | radare2_cfg | 0.820 | 0.822 | -0.002 |
+| SVM | radare2_fcg | 0.862 | 0.862 | +0.001 |
+| XGBoost | angr_cfg | 0.908 | 0.905 | +0.003 |
+| XGBoost | angr_fcg | 0.909 | 0.910 | -0.001 |
+| XGBoost | ghidra_cfg | 0.929 | 0.930 | -0.001 |
+| XGBoost | ghidra_fcg | 0.920 | 0.917 | +0.003 |
+| XGBoost | radare2_cfg | 0.911 | 0.914 | -0.002 |
+| XGBoost | radare2_fcg | 0.913 | 0.911 | +0.001 |
 
 ## Leakage audit
 
