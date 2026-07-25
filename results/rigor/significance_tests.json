@@ -3,23 +3,23 @@
     "question": "RQ2a_baseline",
     "model": "Random Forest",
     "graph_type": "cfg",
-    "friedman_stat": 19.519999999999982,
-    "friedman_p": 5.771462213521085e-05,
+    "friedman_stat": 28.879999999999995,
+    "friedman_p": 5.355347802793116e-07,
     "avg_ranks": {
-      "angr": 2.32,
-      "ghidra": 1.28,
-      "radare2": 2.4
+      "angr": 2.2,
+      "ghidra": 1.16,
+      "radare2": 2.64
     },
     "means": {
-      "angr": 0.9096020251697938,
-      "ghidra": 0.9298251344768186,
-      "radare2": 0.8998501586493152
+      "angr": 0.910082241087154,
+      "ghidra": 0.9302710669441911,
+      "radare2": 0.9016895711556252
     },
     "posthoc_kind": "nemenyi",
     "posthoc": {
       "angr_vs_ghidra": 0.0006905718666727623,
-      "angr_vs_radare2": 0.9568593556551279,
-      "ghidra_vs_radare2": 0.00022136120444649077
+      "angr_vs_radare2": 0.26511259308104085,
+      "ghidra_vs_radare2": 5.005185702566806e-07
     },
     "winner_if_significant": "ghidra",
     "low_power": false
@@ -31,20 +31,20 @@
     "friedman_stat": 7.28000000000003,
     "friedman_p": 0.026252343965687572,
     "avg_ranks": {
-      "angr": 2.24,
+      "angr": 2.2,
       "ghidra": 1.56,
-      "radare2": 2.2
+      "radare2": 2.24
     },
     "means": {
-      "angr": 0.909989020929785,
-      "ghidra": 0.923502050141463,
-      "radare2": 0.9117503985965082
+      "angr": 0.9097522747115017,
+      "ghidra": 0.9235191790764803,
+      "radare2": 0.9118566343036947
     },
     "posthoc_kind": "nemenyi",
     "posthoc": {
-      "angr_vs_ghidra": 0.04282462616143046,
+      "angr_vs_ghidra": 0.06116000145810141,
       "angr_vs_radare2": 0.9890344528025087,
-      "ghidra_vs_radare2": 0.06116000145810141
+      "ghidra_vs_radare2": 0.04282462616143046
     },
     "winner_if_significant": "ghidra",
     "low_power": false
@@ -53,23 +53,23 @@
     "question": "RQ2a_baseline",
     "model": "SVM",
     "graph_type": "cfg",
-    "friedman_stat": 42.56,
-    "friedman_p": 5.73077589002139e-10,
+    "friedman_stat": 31.920000000000016,
+    "friedman_p": 1.1712782232342687e-07,
     "avg_ranks": {
-      "angr": 2.96,
-      "ghidra": 1.12,
-      "radare2": 1.92
+      "angr": 2.52,
+      "ghidra": 1.08,
+      "radare2": 2.4
     },
     "means": {
-      "angr": 0.7359114227796237,
-      "ghidra": 0.8226778562402544,
-      "radare2": 0.7804298979313182
+      "angr": 0.8139610246949235,
+      "ghidra": 0.868030979322916,
+      "radare2": 0.8197244215510422
     },
     "posthoc_kind": "nemenyi",
     "posthoc": {
-      "angr_vs_ghidra": 2.3245805280680543e-10,
-      "angr_vs_radare2": 0.0006905718666727623,
-      "ghidra_vs_radare2": 0.012987661373194292
+      "angr_vs_ghidra": 1.0649929166328675e-06,
+      "angr_vs_radare2": 0.9055601877634901,
+      "ghidra_vs_radare2": 9.125399224818587e-06
     },
     "winner_if_significant": "ghidra",
     "low_power": false
@@ -78,23 +78,23 @@
     "question": "RQ2a_baseline",
     "model": "SVM",
     "graph_type": "fcg",
-    "friedman_stat": 34.879999999999995,
-    "friedman_p": 2.6662706719135086e-08,
+    "friedman_stat": 29.120000000000005,
+    "friedman_p": 4.7497674120255185e-07,
     "avg_ranks": {
-      "angr": 2.96,
+      "angr": 2.88,
       "ghidra": 1.6,
-      "radare2": 1.44
+      "radare2": 1.52
     },
     "means": {
-      "angr": 0.7322344580640194,
-      "ghidra": 0.7914131501922205,
-      "radare2": 0.7886537633546437
+      "angr": 0.8118826938968442,
+      "ghidra": 0.8600493915577148,
+      "radare2": 0.8624246015167059
     },
     "posthoc_kind": "nemenyi",
     "posthoc": {
-      "angr_vs_ghidra": 4.547428659629205e-06,
-      "angr_vs_radare2": 2.3068383059321462e-07,
-      "ghidra_vs_radare2": 0.838361062141111
+      "angr_vs_ghidra": 1.795756505751367e-05,
+      "angr_vs_radare2": 4.547428659629205e-06,
+      "ghidra_vs_radare2": 0.9568593556551277
     },
     "winner_if_significant": "radare2",
     "low_power": false
@@ -103,23 +103,23 @@
     "question": "RQ2a_baseline",
     "model": "XGBoost",
     "graph_type": "cfg",
-    "friedman_stat": 11.759999999999991,
-    "friedman_p": 0.0027947852750368567,
+    "friedman_stat": 21.840000000000032,
+    "friedman_p": 1.8092736474249457e-05,
     "avg_ranks": {
-      "angr": 2.28,
-      "ghidra": 1.44,
-      "radare2": 2.28
+      "angr": 2.44,
+      "ghidra": 1.24,
+      "radare2": 2.32
     },
     "means": {
-      "angr": 0.9120017108620081,
-      "ghidra": 0.9284300803425275,
-      "radare2": 0.9118552799750504
+      "angr": 0.90810652630237,
+      "ghidra": 0.9287142909491298,
+      "radare2": 0.911475364995044
     },
     "posthoc_kind": "nemenyi",
     "posthoc": {
-      "angr_vs_ghidra": 0.008375869035411765,
-      "angr_vs_radare2": 1.0,
-      "ghidra_vs_radare2": 0.008375869035411765
+      "angr_vs_ghidra": 6.557349843316906e-05,
+      "angr_vs_radare2": 0.9055601877634905,
+      "ghidra_vs_radare2": 0.00039486662004806217
     },
     "winner_if_significant": "ghidra",
     "low_power": false
@@ -128,23 +128,23 @@
     "question": "RQ2a_baseline",
     "model": "XGBoost",
     "graph_type": "fcg",
-    "friedman_stat": 4.560000000000002,
-    "friedman_p": 0.10228420671553735,
+    "friedman_stat": 2.240000000000009,
+    "friedman_p": 0.32627979462303797,
     "avg_ranks": {
-      "angr": 2.28,
-      "ghidra": 1.68,
-      "radare2": 2.04
+      "angr": 2.16,
+      "ghidra": 1.76,
+      "radare2": 2.08
     },
     "means": {
-      "angr": 0.9083239998965331,
-      "ghidra": 0.9200831934940379,
-      "radare2": 0.9138169569814092
+      "angr": 0.9091009874503301,
+      "ghidra": 0.9201156921787202,
+      "radare2": 0.9125277988142777
     },
     "posthoc_kind": "nemenyi",
     "posthoc": {
-      "angr_vs_ghidra": 0.08554257165495804,
-      "angr_vs_radare2": 0.6727656629099583,
-      "ghidra_vs_radare2": 0.4105912332739039
+      "angr_vs_ghidra": 0.3334993250401498,
+      "angr_vs_radare2": 0.9568593556551279,
+      "ghidra_vs_radare2": 0.49469069349666983
     },
     "winner_if_significant": null,
     "low_power": false

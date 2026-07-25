@@ -14,6 +14,7 @@ Usage:
 
 import os
 import sys
+import json
 import argparse
 import logging
 from pathlib import Path
@@ -49,6 +50,21 @@ GRAPH_TYPES = [
 models = {}
 
 
+# Winning hyperparameters chosen by src/models/tune_baselines.py (pooled macro-F1
+# over all 6 decompiler/graph-type matrices, tuned on a seed-999 split kept
+# separate from the reporting folds). Loaded at build time; if the file is
+# absent, build_models falls back to _DEFAULT_PARAMS so evaluate.py still runs.
+TUNED_PARAMS_PATH = PROJECT_ROOT / "results" / "rigor" / "baseline_best_params.json"
+
+# Fallback tunable params — reproduce the pre-tuning hardcoded behavior exactly
+# (SVM/XGBoost empty entries defer to the library defaults, as before).
+_DEFAULT_PARAMS = {
+    "Random Forest": {"n_estimators": 200},
+    "SVM": {},
+    "XGBoost": {"n_estimators": 200},
+}
+
+
 def _clip_extremes(X):
     """Clip post-scaling z-scores to a float32-safe range.
 
@@ -58,20 +74,49 @@ def _clip_extremes(X):
     return np.clip(X, -1e30, 1e30)
 
 
+def load_tuned_params(path=None):
+    """Return {model_name: params} from the tuning artifact, or {} if missing."""
+    path = path or TUNED_PARAMS_PATH
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
 def build_models():
-    """Build baseline model pipelines."""
+    """Build baseline model pipelines using tuned hyperparameters when available.
+
+    Each classifier's tunable params come from results/rigor/baseline_best_params.json
+    (produced by tune_baselines.py); models absent from that file — or all of them,
+    if the file is missing — fall back to _DEFAULT_PARAMS. The fixed, non-tuned
+    settings (random_state, n_jobs, SVM probability=True, XGBoost metrics) are held
+    constant here, mirroring how tune_baselines._make_pipeline built its candidates.
+    """
+    tuned = load_tuned_params()
+
+    def _params(name):
+        return tuned.get(name, _DEFAULT_PARAMS[name])
+
+    sources = {name: ("tuned" if name in tuned else "default")
+               for name in ("Random Forest", "SVM", "XGBoost")}
+    logger.info("Baseline hyperparameter source (%s): %s",
+                TUNED_PARAMS_PATH.name, sources)
+
     m = {
         "Random Forest": Pipeline([
             ("imputer", SimpleImputer(strategy="mean")),
             ("scaler", StandardScaler()),
             ("clip", FunctionTransformer(_clip_extremes)),
-            ("clf", RandomForestClassifier(n_estimators=200, random_state=42, n_jobs=-1)),
+            ("clf", RandomForestClassifier(
+                random_state=42, n_jobs=-1, **_params("Random Forest"))),
         ]),
         "SVM": Pipeline([
             ("imputer", SimpleImputer(strategy="mean")),
             ("scaler", StandardScaler()),
             ("clip", FunctionTransformer(_clip_extremes)),
-            ("clf", SVC(kernel="rbf", probability=True, random_state=42)),
+            ("clf", SVC(kernel="rbf", probability=True, random_state=42,
+                        **_params("SVM"))),
         ]),
     }
     if HAS_XGB:
@@ -80,9 +125,9 @@ def build_models():
             ("scaler", StandardScaler()),
             ("clip", FunctionTransformer(_clip_extremes)),
             ("clf", XGBClassifier(
-                n_estimators=200, use_label_encoder=False,
-                eval_metric="mlogloss", random_state=42,
-                n_jobs=-1, verbosity=0)),
+                use_label_encoder=False, eval_metric="mlogloss",
+                random_state=42, n_jobs=-1, verbosity=0,
+                **_params("XGBoost"))),
         ])
     return m
 
