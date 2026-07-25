@@ -179,8 +179,18 @@ def run_feature_importance(df, output_dir, tag):
     mi_df.to_csv(output_dir / f'feature_importance_mi_{tag}.csv', index=False)
 
     # ── Pearson ──
-    pearson = feature_df.corrwith(pd.Series(y, index=feature_df.index)).abs()\
-                        .sort_values(ascending=False)
+    # Guard near-constant columns (e.g. wks_e5.0, which underflows to ~0 for
+    # every graph): their std is so tiny that the correlation formula becomes
+    # numerically unstable and silently clips to +/-1 instead of the
+    # mathematically correct "undefined" (NaN). Treat anything below STD_EPS
+    # as constant and skip it rather than trust the raw formula.
+    STD_EPS = 1e-8
+    feature_std = feature_df.std()
+    stable_cols = feature_std[feature_std > STD_EPS].index.tolist()
+    pearson = pd.Series(np.nan, index=feature_cols)
+    pearson[stable_cols] = feature_df[stable_cols]\
+        .corrwith(pd.Series(y, index=feature_df.index)).abs()
+    pearson = pearson.sort_values(ascending=False, na_position='last')
     pearson_df = pd.DataFrame({'feature': pearson.index, 'abs_pearson': pearson.values})
     pearson_df.to_csv(output_dir / f'feature_importance_pearson_{tag}.csv', index=False)
 
