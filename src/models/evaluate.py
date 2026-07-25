@@ -33,11 +33,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.svm import SVC
-from sklearn.preprocessing import LabelEncoder, StandardScaler, label_binarize
-from sklearn.pipeline import Pipeline
-from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import LabelEncoder, label_binarize
 from sklearn.model_selection import (
     StratifiedKFold,
     cross_validate,
@@ -55,11 +51,12 @@ from sklearn.metrics import (
 )
 from scipy.stats import wilcoxon
 
-try:
-    from xgboost import XGBClassifier
-    HAS_XGB = True
-except ImportError:
-    HAS_XGB = False
+# baseline_classifiers.py is the single source of truth for RF/SVM/XGBoost
+# hyperparameters -- it used to be duplicated here, which risked this script's
+# ROC curves silently using a different configuration than the numbers
+# reported by baseline_group_cv.py.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from baseline_classifiers import build_models as build_baseline_models
 
 # ── Optional: PyTorch / PyG for GNN evaluation ──
 try:
@@ -169,33 +166,6 @@ def load_feature_matrix(graph_type, feature_dir):
     le.classes_ = np.array(FAMILY_NAMES)
     y = le.transform(df["label"])
     return X, y, le
-
-
-def build_baseline_models():
-    """Return dict of baseline sklearn pipelines."""
-    models = {
-        "Random Forest": Pipeline([
-            ("imputer", SimpleImputer(strategy="mean")),
-            ("scaler", StandardScaler()),
-            ("clf", RandomForestClassifier(
-                n_estimators=200, random_state=42, n_jobs=-1)),
-        ]),
-        "SVM": Pipeline([
-            ("imputer", SimpleImputer(strategy="mean")),
-            ("scaler", StandardScaler()),
-            ("clf", SVC(kernel="rbf", probability=True, random_state=42)),
-        ]),
-    }
-    if HAS_XGB:
-        models["XGBoost"] = Pipeline([
-            ("imputer", SimpleImputer(strategy="mean")),
-            ("scaler", StandardScaler()),
-            ("clf", XGBClassifier(
-                n_estimators=200, use_label_encoder=False,
-                eval_metric="mlogloss", random_state=42,
-                n_jobs=-1, verbosity=0)),
-        ])
-    return models
 
 
 def evaluate_baselines(graph_type, feature_dir, output_dir):
