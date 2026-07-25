@@ -25,12 +25,12 @@ echo "============================================"
 eval "$(conda shell.bash hook)"
 conda activate malware-analysis
 
-mkdir -p results/feature_report_pe
+mkdir -p results/feature_report_pe_v2
 
 python -u src/features/pe_feature_pipeline.py \
     --data-dir  data/common_graphs \
     --manifest  data/common_graphs/common_manifest_labeled.txt \
-    --output    results/feature_report_pe
+    --output    results/feature_report_pe_v2
 
 echo ""
 echo "============================================"
@@ -38,8 +38,8 @@ echo "  Phase 3 Complete!"
 echo "  Finished: $(date)"
 echo "============================================"
 echo ""
-echo "  Per-type reports:  results/feature_report_pe/feature_report_<tool>_<type>.md"
-echo "  Ablation summary:  results/feature_report_pe/ablation_summary.md"
-echo "  Feature matrices:  results/feature_report_pe/feature_matrix_<tool>_<type>.csv"
+echo "  Per-type reports:  results/feature_report_pe_v2/feature_report_<tool>_<type>.md"
+echo "  Ablation summary:  results/feature_report_pe_v2/ablation_summary.md"
+echo "  Feature matrices:  results/feature_report_pe_v2/feature_matrix_<tool>_<type>.csv"
 echo "  Full log:          results/phase3.log"
 echo "============================================"

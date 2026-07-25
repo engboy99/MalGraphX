@@ -134,7 +134,7 @@ def build_models():
 
 def main():
     parser = argparse.ArgumentParser(description="Baseline classifiers on PE features")
-    parser.add_argument("--feature-dir", default="results/feature_report_pe")
+    parser.add_argument("--feature-dir", default="results/feature_report_pe_v2")
     parser.add_argument("--output-dir", default="results/classification_report")
     parser.add_argument("--graph-types", nargs="+", default=None)
     args = parser.parse_args()

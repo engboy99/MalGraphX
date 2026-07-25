@@ -515,7 +515,7 @@ def import_gnn_results_from_json(json_path, graph_types_filter=None):
 
 def main():
     parser = argparse.ArgumentParser(description="Phase 4 Evaluation Pipeline")
-    parser.add_argument("--feature-dir", default="results/feature_report_pe",
+    parser.add_argument("--feature-dir", default="results/feature_report_pe_v2",
                         help="Directory containing feature_matrix_*.csv files")
     parser.add_argument("--processed-dir", default="data/common_graphs",
                         help="Directory with graph pickle files for GNN eval")

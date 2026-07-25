@@ -29,7 +29,7 @@ logger = logging.getLogger(__name__)
 MAX_NODES_SPECTRAL = 2000
 SPECTRAL_TIMEOUT_S = 30   # seconds per graph
 
-# Default config values (overridden by config.yaml via feature_pipeline)
+# Default config values (overridden by config.yaml via pe_feature_pipeline)
 DEFAULT_NUM_EIGENVALUES = 20
 DEFAULT_HKS_T = [1.0, 5.0, 10.0]
 DEFAULT_WKS_E = [1.0, 2.0, 5.0]

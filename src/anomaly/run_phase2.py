@@ -19,7 +19,7 @@ Usage
     # Choose GCN checkpoint and feature matrix
     python src/anomaly/run_phase2.py \\
         --checkpoint models/checkpoints/best_gcn_ghidra_fcg.pt \\
-        --feature-csv results/feature_report_pe/feature_matrix_ghidra_fcg.csv
+        --feature-csv results/feature_report_pe_v2/feature_matrix_ghidra_fcg.csv
 
     # Run subset of detectors
     python src/anomaly/run_phase2.py --detectors isolation_forest mahalanobis
@@ -419,7 +419,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--feature-csv",
-        default="results/feature_report_pe/feature_matrix_ghidra_fcg.csv",
+        default="results/feature_report_pe_v2/feature_matrix_ghidra_fcg.csv",
         help="Feature matrix CSV for Isolation Forest and Deep SVDD.",
     )
     parser.add_argument(

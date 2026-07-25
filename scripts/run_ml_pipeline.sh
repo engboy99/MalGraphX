@@ -44,7 +44,7 @@ echo "============================================"
 python src/decompiler/stability_analysis.py \
     --processed data/processed/consistency_cfg \
     --results-csv data/processed/consistency_cfg/batch_results.csv \
-    --output results/stability_report_cfg \
+    --output results/stability_report_cfg_v2 \
     --graph-type cfg
 
 # ── Step 2: Stability Analysis (FCG) ──
@@ -55,7 +55,7 @@ echo "============================================"
 python src/decompiler/stability_analysis.py \
     --processed data/processed/consistency_fcg \
     --results-csv data/processed/consistency_fcg/batch_results.csv \
-    --output results/stability_report_fcg \
+    --output results/stability_report_fcg_v2 \
     --graph-type fcg
 
 # ── Step 3: GNN Training (all tools × both graph types) ──
@@ -101,8 +101,8 @@ echo "============================================"
 echo "  Finished at: $(date)"
 echo ""
 echo "  Results:"
-echo "    - Stability (CFG):  results/stability_report_cfg/"
-echo "    - Stability (FCG):  results/stability_report_fcg/"
+echo "    - Stability (CFG):  results/stability_report_cfg_v2/"
+echo "    - Stability (FCG):  results/stability_report_fcg_v2/"
 echo "    - GNN Results:      results/classification_report/gnn_results.json"
 echo "    - Impact Matrix:    results/classification_report/decompiler_impact_matrix.md"
 echo "    - Checkpoints:      models/checkpoints/"

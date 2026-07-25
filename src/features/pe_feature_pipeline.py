@@ -20,7 +20,7 @@ Usage:
     python src/features/pe_feature_pipeline.py \\
         --data-dir data/common_graphs \\
         --manifest data/common_graphs/common_manifest_labeled.txt \\
-        --output results/feature_report_pe
+        --output results/feature_report_pe_v2
 """
 
 import os
@@ -398,7 +398,7 @@ def main():
                         help='Directory with {tool}_{graph_type}_graphs/ folders')
     parser.add_argument('--manifest',  default='data/common_graphs/common_manifest_labeled.txt',
                         help='Labeled manifest (full paths with family in path)')
-    parser.add_argument('--output',    default='results/feature_report_pe',
+    parser.add_argument('--output',    default='results/feature_report_pe_v2',
                         help='Output directory')
     parser.add_argument('--workers', type=int, default=1,
                         help='Parallel workers for feature extraction (default: 1, no multiprocessing)')

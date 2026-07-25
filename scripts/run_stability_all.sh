@@ -36,7 +36,7 @@ echo "============================================"
 python -u src/decompiler/stability_analysis.py \
     --processed "$PROCESSED" \
     --results-csv data/processed/batch_results.csv \
-    --output results/stability_report_cfg \
+    --output results/stability_report_cfg_v2 \
     --graph-type cfg \
     --manifest "$MANIFEST"
 
@@ -51,7 +51,7 @@ echo "============================================"
 python -u src/decompiler/stability_analysis.py \
     --processed "$PROCESSED" \
     --results-csv data/processed/batch_results_fcg.csv \
-    --output results/stability_report_fcg \
+    --output results/stability_report_fcg_v2 \
     --graph-type fcg \
     --manifest "$MANIFEST"
 
@@ -63,7 +63,7 @@ echo "  All Stability Analyses Complete!"
 echo "  Finished: $(date)"
 echo "============================================"
 echo ""
-echo "  CFG report:  results/stability_report_cfg/stability_report.md"
-echo "  FCG report:  results/stability_report_fcg/stability_report.md"
+echo "  CFG report:  results/stability_report_cfg_v2/stability_report.md"
+echo "  FCG report:  results/stability_report_fcg_v2/stability_report.md"
 echo "  Full log:    results/stability_all.log"
 echo "============================================"
