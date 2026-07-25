@@ -23,7 +23,7 @@ Almost everything is a matrix of **3 decompilers × 2 graph representations**:
 - Decompilers: **angr**, **ghidra**, **radare2**
 - Graph types: **CFG** (basic-block control flow) and **FCG** (function call graph)
 
-This yields directories like `data/processed/<tool>_<type>_graphs/` (e.g. `ghidra_fcg_graphs/`) and reports like `results/feature_report_pe/feature_report_<tool>_<type>.md`. Each decompiler has its own extractor class (`AngrExtractor`, `GhidraExtractor`, `Radare2Extractor`) exposing `extract_cfg()` and `extract_cg()` (FCG), returning a NetworkX `DiGraph` (or `None` on failure). Graphs are persisted as `.pkl` pickles.
+This yields directories like `data/processed/<tool>_<type>_graphs/` (e.g. `ghidra_fcg_graphs/`) and reports like `results/feature_report_pe_v2/feature_report_<tool>_<type>.md`. Each decompiler has its own extractor class (`AngrExtractor`, `GhidraExtractor`, `Radare2Extractor`) exposing `extract_cfg()` and `extract_cg()` (FCG), returning a NetworkX `DiGraph` (or `None` on failure). Graphs are persisted as `.pkl` pickles.
 
 **Fair comparison depends on a shared manifest.** `scripts/generate_manifest.py` produces a manifest of binaries that *every* tool successfully processed, so all 6 experiments train/evaluate on the identical sample set. Manifests live alongside data (e.g. `data/processed/balanced_manifest.txt`, `data/common_graphs/common_manifest_labeled.txt`) and are passed to nearly every script via `--manifest`. When adding an experiment, route through the manifest rather than globbing a graph directory.
 
@@ -35,7 +35,7 @@ Family labels are fixed in `src/models/malware_graph_dataset.py` → `FAMILY_TO_
 raw PE binaries
    └─ batch_runner.py ──► <tool>_<type>_graphs/*.pkl  (NetworkX DiGraphs) + batch_results.csv
         ├─ stability_analysis.py ──► results/stability_report_{cfg,fcg}/   (O1)
-        ├─ features/pe_feature_pipeline.py ──► results/feature_report_pe/  (O2: 10 topological + 26 spectral feats)
+        ├─ features/pe_feature_pipeline.py ──► results/feature_report_pe_v2/  (O2: 10 topological + 26 spectral feats)
         └─ models/malware_graph_dataset.py (PyG Dataset)
               ├─ models/train.py ──► models/checkpoints/*.pt + gnn_results.json   (O3 GNN)
               ├─ models/evaluate.py ──► results/evaluation/  (O3 baselines RF/SVM/XGB + GNN re-eval)
@@ -58,12 +58,12 @@ python src/decompiler/batch_runner.py --input data/raw/Dataset/ --output data/pr
 
 # Stability (O1)
 python src/decompiler/stability_analysis.py --processed data/common_graphs \
-    --results-csv data/processed/batch_results.csv --output results/stability_report_cfg \
+    --results-csv data/processed/batch_results.csv --output results/stability_report_cfg_v2 \
     --graph-type cfg --manifest data/common_graphs/common_manifest_labeled.txt
 
 # Features (O2)
 python src/features/pe_feature_pipeline.py --data-dir data/common_graphs \
-    --manifest data/common_graphs/common_manifest_labeled.txt --output results/feature_report_pe
+    --manifest data/common_graphs/common_manifest_labeled.txt --output results/feature_report_pe_v2
 
 # Train one GNN (O3)
 python src/models/train.py --tool ghidra --graph-type fcg --model GIN \
