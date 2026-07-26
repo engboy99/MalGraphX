@@ -10,12 +10,12 @@ every tool.
 
 Three guards against fooling ourselves:
 
-1. Selection uses the VALIDATION split only. train.py already carves a
-   group-aware train/val/test split and reports best_val_acc separately from
-   the test metrics, so the test split stays sealed for the E3 report. (We
-   score on accuracy rather than macro-F1 because train.py records val
-   accuracy, and with 279 samples in each of the 6 classes the two track each
-   other closely.)
+1. Selection uses the VALIDATION split only. train.py carves a group-aware
+   train/val/test split and records best_val_f1 (macro-F1 on the val split at
+   the checkpointed min-val-loss epoch) separately from the test metrics, so
+   the test split stays sealed for the E3 report. We select on macro-F1 so the
+   tuning criterion matches the metric used everywhere else (the E3 report, the
+   baselines, and the decision-matrix gnn_f1 criterion).
 2. Tuning seeds are DISJOINT from the reporting seeds. The E3 grid reports on
    seeds 0-4; tuning runs on 100-102, so the split assignment a candidate is
    chosen under is never one it is later reported on.
@@ -58,6 +58,11 @@ import pandas as pd
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 TRAIN = PROJECT_ROOT / 'src' / 'models' / 'train.py'
 RUNS_DIR = PROJECT_ROOT / 'results' / 'rigor' / 'gnn_tuning_runs'
+# Throwaway tuning checkpoints go here, NOT models/checkpoints/. Only
+# models/checkpoints/*.pt is force-tracked in git; anything under this path is
+# caught by the blanket `*.pt` ignore, so an interrupted run can never leave a
+# committable checkpoint behind (checkpoint-cleanup no longer has to be atomic).
+CKPT_DIR = RUNS_DIR / 'checkpoints'
 
 MODELS = ['GCN', 'GIN']
 TOOLS = ['angr', 'ghidra', 'radare2']
@@ -92,11 +97,11 @@ def run_json(model, params, tool, gt, seed):
 
 
 def checkpoint_path(model, params, tool, gt, seed, binary=False):
-    """Where train.py will write this run's checkpoint (mirrors its naming)."""
+    """Where train.py will write this run's checkpoint (mirrors its naming).
+    Lives under CKPT_DIR (gitignored), not models/checkpoints/."""
     suffix = f'_tune_{candidate_tag(params)}_seed{seed}'
     binary_suffix = '_binary' if binary else ''
-    return (PROJECT_ROOT / 'models' / 'checkpoints'
-            / f'best_{model.lower()}_{tool}_{gt}{binary_suffix}{suffix}.pt')
+    return CKPT_DIR / f'best_{model.lower()}_{tool}_{gt}{binary_suffix}{suffix}.pt'
 
 
 def build_cmd(model, params, tool, gt, seed, args):
@@ -116,6 +121,7 @@ def build_cmd(model, params, tool, gt, seed, args):
         '--manifest', args.manifest,
         '--cluster-map', args.cluster_map,
         '--checkpoint-suffix', f'_tune_{candidate_tag(params)}_seed{seed}',
+        '--checkpoint-dir', str(CKPT_DIR),
         '--output-json', str(run_json(model, params, tool, gt, seed)),
     ]
 
@@ -140,6 +146,7 @@ def collect_scores(models, grid, tools, graph_types, seeds):
                             'model': model,
                             'params': json.dumps(params, sort_keys=True),
                             'tool': tool, 'graph_type': gt, 'seed': seed,
+                            'val_f1': r.get('best_val_f1'),
                             'val_acc': r.get('best_val_acc'),
                             'val_loss': r.get('best_val_loss'),
                             'epochs_trained': r.get('epochs_trained'),
@@ -147,19 +154,34 @@ def collect_scores(models, grid, tools, graph_types, seeds):
     return pd.DataFrame(rows)
 
 
-def pick_winners(df, expected_runs):
-    """Best-average candidate per model family, with a completeness check.
+def complexity_key(params_json):
+    """Ordering for parsimony: fewer layers, then fewer channels, then the
+    larger (cheaper-to-train) lr. Smaller tuple = simpler/cheaper model."""
+    p = json.loads(params_json)
+    return (p['num_layers'], p['hidden_channels'], -p['lr'])
+
+
+def pick_winners(df, expected_runs, tie_tol=0.005):
+    """Best-average candidate per model family, with a completeness check and
+    noise-aware tie-breaking.
 
     A candidate scored on only a subset of combos/seeds is not comparable to
     one scored on all of them, so incomplete candidates are reported and
-    excluded rather than silently averaged over fewer runs."""
+    excluded rather than silently averaged over fewer runs.
+
+    Among fully-scored candidates, any whose mean val-F1 is within `tie_tol` of
+    the best is treated as statistically tied (GNN seed noise on this dataset
+    reaches ±0.077, so a sub-`tie_tol` gap is noise, not signal). The simplest
+    tied config wins (complexity_key), avoiding paying capacity/compute for a
+    difference the data cannot support."""
     winners, summary = {}, []
     for model, sub in df.groupby('model'):
         per_candidate = sub.groupby('params').agg(
+            mean_val_f1=('val_f1', 'mean'),
+            std_val_f1=('val_f1', 'std'),
             mean_val_acc=('val_acc', 'mean'),
-            std_val_acc=('val_acc', 'std'),
-            n_runs=('val_acc', 'size'),
-        ).sort_values('mean_val_acc', ascending=False)
+            n_runs=('val_f1', 'size'),
+        ).sort_values('mean_val_f1', ascending=False)
 
         complete = per_candidate[per_candidate['n_runs'] == expected_runs]
         incomplete = per_candidate[per_candidate['n_runs'] != expected_runs]
@@ -168,12 +190,13 @@ def pick_winners(df, expected_runs):
         for params_json, row in per_candidate.iterrows():
             flag = '' if row['n_runs'] == expected_runs else \
                    f"  <-- INCOMPLETE ({int(row['n_runs'])}/{expected_runs} runs)"
-            print(f"  {params_json:<58} val_acc={row['mean_val_acc']:.4f} "
-                  f"+/-{row['std_val_acc']:.4f}{flag}")
+            print(f"  {params_json:<58} val_f1={row['mean_val_f1']:.4f} "
+                  f"+/-{row['std_val_f1']:.4f} (acc={row['mean_val_acc']:.4f}){flag}")
             summary.append({
                 'model': model, 'params': params_json,
+                'mean_val_f1': row['mean_val_f1'],
+                'std_val_f1': row['std_val_f1'],
                 'mean_val_acc': row['mean_val_acc'],
-                'std_val_acc': row['std_val_acc'],
                 'n_runs': int(row['n_runs']),
             })
 
@@ -183,10 +206,19 @@ def pick_winners(df, expected_runs):
             print(f'  no fully-scored candidate for {model} -- not picking a winner')
             continue
 
-        best_json = complete.index[0]
+        # Noise-aware tie-break: among candidates within tie_tol of the best
+        # mean val-F1, prefer the simplest (see complexity_key).
+        best_f1 = complete.iloc[0]['mean_val_f1']
+        tied = complete[complete['mean_val_f1'] >= best_f1 - tie_tol]
+        best_json = min(tied.index, key=complexity_key)
         winners[model] = json.loads(best_json)
+
+        note = ''
+        if best_json != complete.index[0]:
+            note = (f"  [tie-break: {len(tied)} candidates within {tie_tol:g} of "
+                    f"top ({best_f1:.4f}); picked simplest]")
         print(f"  -> WINNER: {best_json}  "
-              f"(mean val_acc = {complete.iloc[0]['mean_val_acc']:.4f})")
+              f"(mean val_f1 = {complete.loc[best_json, 'mean_val_f1']:.4f}){note}")
     return winners, pd.DataFrame(summary)
 
 
@@ -208,10 +240,15 @@ def main():
                         help='re-run a failed job this many times; crashes on '
                              'this box are transient hardware faults, not code bugs')
     parser.add_argument('--keep-checkpoints', action='store_true',
-                        help='keep the per-run .pt files. Off by default: '
-                             'models/checkpoints/*.pt is force-tracked in git '
-                             '(.gitignore line 29), so hundreds of throwaway '
-                             'tuning checkpoints would otherwise be committed.')
+                        help='keep the per-run .pt files (under CKPT_DIR, which '
+                             'is gitignored). Off by default purely to save disk '
+                             '— hundreds of throwaway checkpoints add up; they '
+                             'are never needed once the run JSON is written.')
+    parser.add_argument('--tie-tol', type=float, default=0.005,
+                        help='candidates within this macro-F1 of the top are '
+                             'treated as tied and the simplest one wins (GNN '
+                             'seed noise reaches ±0.077, far above sub-0.005 '
+                             'gaps). Set 0 to always take the raw argmax.')
     parser.add_argument('--scores-output',
                         default='results/rigor/gnn_tuning_scores.csv')
     parser.add_argument('--params-output',
@@ -285,7 +322,7 @@ def main():
     if df.empty:
         raise SystemExit('No run JSONs found -- nothing to aggregate.')
 
-    winners, summary = pick_winners(df, expected_runs)
+    winners, summary = pick_winners(df, expected_runs, args.tie_tol)
 
     scores_path = PROJECT_ROOT / args.scores_output
     scores_path.parent.mkdir(parents=True, exist_ok=True)

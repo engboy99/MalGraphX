@@ -69,12 +69,21 @@ def aggregate():
             r = json.load(f)
         full = r.get('test_full', {})
         dedup = r.get('test_dedup', {})
+        # Hyperparameters + their provenance are carried through so the reported
+        # CSV proves which config produced each run. Without this, a stale grid
+        # (e.g. left unregenerated after tuning) is indistinguishable from a
+        # tuned one, because the JSONs are skipped-if-present on re-run.
+        srcs = r.get('param_sources', {})
         rows.append({
             'model': r['model'], 'tool': r['tool'], 'graph_type': r['graph_type'],
             'seed': r['seed'],
             'acc_full': full.get('accuracy'), 'f1_full': full.get('f1_macro'),
             'mcc_full': full.get('mcc'),
             'acc_dedup': dedup.get('accuracy'), 'f1_dedup': dedup.get('f1_macro'),
+            'hidden_channels': r.get('hidden_channels'),
+            'num_layers': r.get('num_layers'),
+            'lr': r.get('lr'), 'weight_decay': r.get('weight_decay'),
+            'param_source': json.dumps(srcs, sort_keys=True) if srcs else '',
         })
     if not rows:
         print('No run JSONs to aggregate yet.')
@@ -109,6 +118,29 @@ def aggregate():
             f"{ms([r['f1_full'] for r in g])} | "
             f"{ms([r['f1_dedup'] for r in g])} | "
             f"{ms([r['acc_full'] for r in g])} |")
+
+    # Provenance: which hyperparameter config produced this grid, and where it
+    # came from. Flags the footgun where a post-tuning grid was not regenerated.
+    configs = sorted({
+        (r.get('hidden_channels'), r.get('num_layers'), r.get('lr'),
+         r.get('weight_decay'), r.get('param_source', ''))
+        for r in rows
+    })
+    lines += ['', '## Hyperparameter provenance', '']
+    if len(configs) == 1:
+        h, n, lr, wd, src = configs[0]
+        tuned = '"tuned"' in src
+        lines.append(f'- All {len(rows)} runs used: hidden={h}, layers={n}, '
+                     f'lr={lr}, weight_decay={wd}')
+        lines.append(f'- Source: {src or "n/a"} '
+                     f'({"tuned config applied" if tuned else "NOT from tuning"})')
+    else:
+        lines.append(f'- ⚠️ **{len(configs)} distinct configs across runs** — the '
+                     'grid mixes hyperparameters (likely a partially-regenerated '
+                     'run). Clear results/rigor/gnn_runs and re-run so every cell '
+                     'shares one config:')
+        for h, n, lr, wd, src in configs:
+            lines.append(f'  - hidden={h}, layers={n}, lr={lr}, wd={wd} — {src or "n/a"}')
 
     md_path = PROJECT_ROOT / 'results' / 'rigor' / 'multiseed_gnn_summary.md'
     md_path.write_text('\n'.join(lines), encoding='utf-8')

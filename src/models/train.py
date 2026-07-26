@@ -187,6 +187,12 @@ def main():
                              'are used only for flags not given on the CLI.')
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--checkpoint-suffix', type=str, default='')
+    parser.add_argument('--checkpoint-dir', type=str, default='models/checkpoints',
+                        help='where to write the best checkpoint. Only '
+                             'models/checkpoints/*.pt is force-tracked in git; '
+                             'point throwaway runs (e.g. tuning) elsewhere so '
+                             'their .pt files are gitignored and cannot be '
+                             'committed even if a run is interrupted.')
     parser.add_argument('--legacy-split', action='store_true',
                         help='use the old torch.randperm split (not group-aware)')
     args = parser.parse_args()
@@ -235,11 +241,14 @@ def main():
 
     best_val_loss = float('inf')
     best_val_acc = 0.0
+    best_val_f1 = 0.0
     patience_counter = 0
-    os.makedirs('models/checkpoints', exist_ok=True)
+    os.makedirs(args.checkpoint_dir, exist_ok=True)
     binary_suffix = '_binary' if args.binary else ''
-    save_path = (f'models/checkpoints/best_{args.model.lower()}_{args.tool}'
-                 f'_{args.graph_type}{binary_suffix}{args.checkpoint_suffix}.pt')
+    save_path = os.path.join(
+        args.checkpoint_dir,
+        f'best_{args.model.lower()}_{args.tool}'
+        f'_{args.graph_type}{binary_suffix}{args.checkpoint_suffix}.pt')
 
     print(f"Training {args.model} for up to {args.epochs} epochs...")
     epoch = 0
@@ -251,6 +260,13 @@ def main():
               f"| val {val_loss:.4f}/{val_acc:.4f}")
         if val_loss < best_val_loss:
             best_val_loss, best_val_acc, patience_counter = val_loss, val_acc, 0
+            # Macro-F1 on the val split at the checkpointed (min val-loss) epoch.
+            # This is the signal tune_gnn.py selects on: kept as macro-F1 so
+            # hyperparameter selection matches the metric used everywhere else
+            # (E3 report, baselines, decision-matrix gnn_f1). Computed only on
+            # improvement epochs, so the extra val pass is cheap.
+            vy_true, vy_pred = collect_predictions(model, val_loader, device)
+            best_val_f1 = classification_metrics(vy_true, vy_pred).get('f1_macro', 0.0)
             torch.save(model.state_dict(), save_path)
         else:
             patience_counter += 1
@@ -282,6 +298,7 @@ def main():
         'test_full': full_metrics,
         'test_dedup': dedup_metrics,
         'best_val_loss': best_val_loss, 'best_val_acc': best_val_acc,
+        'best_val_f1': best_val_f1,
         'hidden_channels': args.hidden_channels, 'num_layers': args.num_layers,
         'lr': args.lr, 'weight_decay': args.weight_decay,
         'param_sources': param_sources,
