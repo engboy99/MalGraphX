@@ -19,8 +19,8 @@ import seaborn as sns
 sns.set_theme(style="whitegrid", font_scale=1.1)
 
 RESULTS_DIR = os.path.join(os.path.dirname(__file__), '..', 'results')
-CFG_DIR = os.path.join(RESULTS_DIR, 'stability_report_cfg')
-FCG_DIR = os.path.join(RESULTS_DIR, 'stability_report_fcg')
+CFG_DIR = os.path.join(RESULTS_DIR, 'stability_report_cfg_v2')
+FCG_DIR = os.path.join(RESULTS_DIR, 'stability_report_fcg_v2')
 
 def load_data():
     cfg = pd.read_csv(os.path.join(CFG_DIR, 'pairwise_similarity.csv'))
