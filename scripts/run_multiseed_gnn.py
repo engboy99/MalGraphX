@@ -36,19 +36,30 @@ def run_json(model, tool, gt, seed):
 
 def build_cmd(model, tool, gt, seed, args):
     out = run_json(model, tool, gt, seed)
-    return [
+    cmd = [
         sys.executable, str(TRAIN),
         '--model', model, '--tool', tool, '--graph-type', gt,
         '--seed', str(seed),
         '--epochs', str(args.epochs), '--batch_size', str(args.batch_size),
-        '--hidden-channels', str(args.hidden_channels),
-        '--num-layers', str(args.num_layers),
         '--processed-dir', args.processed_dir,
         '--manifest', args.manifest,
         '--cluster-map', args.cluster_map,
         '--checkpoint-suffix', f'_rigor_seed{seed}',
         '--output-json', str(out),
     ]
+    # Only forward hyperparameters that were set explicitly here. Left alone,
+    # train.py resolves them from results/rigor/gnn_best_params.json (written by
+    # tune_gnn.py) and falls back to its own defaults if that file is absent.
+    # Previously this always forced --hidden-channels/--num-layers and never
+    # passed --lr/--weight-decay at all, so a tuned config could not reach the
+    # reported runs.
+    for flag, value in (('--hidden-channels', args.hidden_channels),
+                        ('--num-layers', args.num_layers),
+                        ('--lr', args.lr),
+                        ('--weight-decay', args.weight_decay)):
+        if value is not None:
+            cmd += [flag, str(value)]
+    return cmd
 
 
 def aggregate():
@@ -113,8 +124,11 @@ def main():
     parser.add_argument('--graph-types', nargs='+', default=GRAPH_TYPES)
     parser.add_argument('--epochs', type=int, default=100)
     parser.add_argument('--batch_size', type=int, default=64)
-    parser.add_argument('--hidden-channels', type=int, default=64)
-    parser.add_argument('--num-layers', type=int, default=3)
+    # Default None => let train.py resolve from gnn_best_params.json.
+    parser.add_argument('--hidden-channels', type=int, default=None)
+    parser.add_argument('--num-layers', type=int, default=None)
+    parser.add_argument('--lr', type=float, default=None)
+    parser.add_argument('--weight-decay', type=float, default=None)
     parser.add_argument('--processed-dir', default='data/processed')
     parser.add_argument('--manifest',
                         default='data/processed/balanced_family_manifest_v2.txt')

@@ -15,6 +15,47 @@ from malware_graph_dataset import (get_train_val_test_loaders,
                                    get_group_aware_loaders)
 
 
+# Tunable hyperparameters resolved at startup with the precedence
+# CLI flag > gnn_best_params.json > the hardcoded fallbacks below.
+# Mirrors baseline_classifiers.build_models(), so a tuned config reaches every
+# entry point (the E3 grid, ad-hoc runs) without each one re-forwarding flags.
+TUNED_PARAMS_PATH = (Path(__file__).resolve().parent.parent.parent
+                     / 'results' / 'rigor' / 'gnn_best_params.json')
+
+_PARAM_FALLBACKS = {
+    'lr': 0.001,
+    'weight_decay': 1e-4,
+    'hidden_channels': 64,
+    'num_layers': 3,
+}
+
+
+def load_tuned_params(model_name, path=None):
+    """Winning params for one model family from the tuning artifact, or {}."""
+    try:
+        with open(path or TUNED_PARAMS_PATH) as f:
+            return json.load(f).get(model_name, {})
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {}
+
+
+def resolve_params(args):
+    """Fill any hyperparameter left as None from the tuned file, else the
+    fallback. Returns the source of each value for provenance in the run JSON."""
+    tuned = load_tuned_params(args.model, args.tuned_params)
+    sources = {}
+    for name, fallback in _PARAM_FALLBACKS.items():
+        if getattr(args, name) is not None:
+            sources[name] = 'cli'
+        elif name in tuned:
+            setattr(args, name, tuned[name])
+            sources[name] = 'tuned'
+        else:
+            setattr(args, name, fallback)
+            sources[name] = 'default'
+    return sources
+
+
 def set_seed(seed):
     """Seed python/numpy/torch BEFORE model construction (weight init)."""
     random.seed(seed)
@@ -126,7 +167,9 @@ def main():
     parser.add_argument('--model', type=str, default='GCN', choices=['GCN', 'GIN'])
     parser.add_argument('--epochs', type=int, default=100)
     parser.add_argument('--batch_size', type=int, default=64)
-    parser.add_argument('--lr', type=float, default=0.001)
+    # None = "not set on the CLI" -> resolve_params() fills it from
+    # gnn_best_params.json, else from _PARAM_FALLBACKS.
+    parser.add_argument('--lr', type=float, default=None)
     parser.add_argument('--patience', type=int, default=20)
     parser.add_argument('--tool', type=str, required=True, choices=['angr', 'ghidra', 'radare2'])
     parser.add_argument('--graph-type', type=str, default='fcg', choices=['fcg', 'cfg'])
@@ -134,19 +177,27 @@ def main():
     parser.add_argument('--manifest', type=str, default='data/processed/balanced_family_manifest_v2.txt')
     parser.add_argument('--cluster-map', type=str, default='data/processed/cluster_map.csv')
     parser.add_argument('--output-json', type=str, default='results/rigor/gnn_runs/result.json')
-    parser.add_argument('--weight-decay', type=float, default=1e-4)
+    parser.add_argument('--weight-decay', type=float, default=None)
     parser.add_argument('--binary', action='store_true')
-    parser.add_argument('--hidden-channels', type=int, default=64)
-    parser.add_argument('--num-layers', type=int, default=3)
+    parser.add_argument('--hidden-channels', type=int, default=None)
+    parser.add_argument('--num-layers', type=int, default=None)
+    parser.add_argument('--tuned-params', type=str, default=None,
+                        help='path to gnn_best_params.json (default: '
+                             'results/rigor/gnn_best_params.json). Values here '
+                             'are used only for flags not given on the CLI.')
     parser.add_argument('--seed', type=int, default=0)
     parser.add_argument('--checkpoint-suffix', type=str, default='')
     parser.add_argument('--legacy-split', action='store_true',
                         help='use the old torch.randperm split (not group-aware)')
     args = parser.parse_args()
+    param_sources = resolve_params(args)
 
     set_seed(args.seed)
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print(f"Using device: {device} | seed={args.seed}")
+    print(f"Hyperparameters: lr={args.lr} weight_decay={args.weight_decay} "
+          f"hidden={args.hidden_channels} layers={args.num_layers} "
+          f"(source: {param_sources})")
 
     print(f"Loading {args.tool} {args.graph_type} dataset...")
     test_names = None
@@ -232,6 +283,8 @@ def main():
         'test_dedup': dedup_metrics,
         'best_val_loss': best_val_loss, 'best_val_acc': best_val_acc,
         'hidden_channels': args.hidden_channels, 'num_layers': args.num_layers,
+        'lr': args.lr, 'weight_decay': args.weight_decay,
+        'param_sources': param_sources,
         'epochs_trained': epoch,
         'manifest': args.manifest, 'cluster_map': args.cluster_map,
         'checkpoint': save_path, 'git_hash': git_hash(),
