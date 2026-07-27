@@ -1,0 +1,12 @@
+{
+  "GCN": {
+    "hidden_channels": 128,
+    "lr": 0.001,
+    "num_layers": 3
+  },
+  "GIN": {
+    "hidden_channels": 128,
+    "lr": 0.001,
+    "num_layers": 3
+  }
+}

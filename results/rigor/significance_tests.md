@@ -45,29 +45,29 @@ Metric: **f1_full**. Friedman across the 3 tools; winner reported only when p < 
 - **Winner:** no significant difference
 
 ## RQ2b_gnn — GCN / cfg  _(low power)_
-- Friedman: stat=10.0, p=0.006738
-- Mean f1_full: angr=0.418, ghidra=0.699, radare2=0.552
-- Avg ranks: angr=3.00, ghidra=1.00, radare2=2.00
-- Post-hoc (nemenyi): angr_vs_ghidra p=0.00446, angr_vs_radare2 p=0.254, ghidra_vs_radare2 p=0.254
+- Friedman: stat=8.400000000000006, p=0.015
+- Mean f1_full: angr=0.469, ghidra=0.740, radare2=0.686
+- Avg ranks: angr=3.00, ghidra=1.20, radare2=1.80
+- Post-hoc (nemenyi): angr_vs_ghidra p=0.0123, angr_vs_radare2 p=0.139, ghidra_vs_radare2 p=0.609
 - **Winner:** ghidra
 
 ## RQ2b_gnn — GCN / fcg  _(low power)_
-- Friedman: stat=5.200000000000003, p=0.07427
-- Mean f1_full: angr=0.590, ghidra=0.624, radare2=0.681
-- Avg ranks: angr=2.80, ghidra=1.80, radare2=1.40
-- Post-hoc (nemenyi): angr_vs_ghidra p=0.254, angr_vs_radare2 p=0.0689, ghidra_vs_radare2 p=0.802
-- **Winner:** no significant difference
+- Friedman: stat=7.6000000000000085, p=0.02237
+- Mean f1_full: angr=0.726, ghidra=0.795, radare2=0.702
+- Avg ranks: angr=2.40, ghidra=1.00, radare2=2.60
+- Post-hoc (nemenyi): angr_vs_ghidra p=0.0689, angr_vs_radare2 p=0.946, ghidra_vs_radare2 p=0.0307
+- **Winner:** ghidra
 
 ## RQ2b_gnn — GIN / cfg  _(low power)_
 - Friedman: stat=7.6000000000000085, p=0.02237
-- Mean f1_full: angr=0.751, ghidra=0.849, radare2=0.860
+- Mean f1_full: angr=0.751, ghidra=0.863, radare2=0.878
 - Avg ranks: angr=3.00, ghidra=1.60, radare2=1.40
 - Post-hoc (nemenyi): angr_vs_ghidra p=0.0689, angr_vs_radare2 p=0.0307, ghidra_vs_radare2 p=0.946
 - **Winner:** radare2
 
 ## RQ2b_gnn — GIN / fcg  _(low power)_
-- Friedman: stat=6.400000000000006, p=0.04076
-- Mean f1_full: angr=0.818, ghidra=0.887, radare2=0.850
-- Avg ranks: angr=2.80, ghidra=1.20, radare2=2.00
-- Post-hoc (nemenyi): angr_vs_ghidra p=0.0307, angr_vs_radare2 p=0.415, ghidra_vs_radare2 p=0.415
+- Friedman: stat=8.400000000000006, p=0.015
+- Mean f1_full: angr=0.843, ghidra=0.907, radare2=0.853
+- Avg ranks: angr=2.80, ghidra=1.00, radare2=2.20
+- Post-hoc (nemenyi): angr_vs_ghidra p=0.0123, angr_vs_radare2 p=0.609, ghidra_vs_radare2 p=0.139
 - **Winner:** ghidra

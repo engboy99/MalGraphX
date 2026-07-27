@@ -5,42 +5,51 @@
   "seed": 0,
   "binary_mode": false,
   "test_full": {
-    "accuracy": 0.753968253968254,
-    "f1_macro": 0.7533652778356168,
-    "precision_macro": 0.8042286422578185,
-    "recall_macro": 0.753968253968254,
-    "mcc": 0.7163899918557736,
+    "accuracy": 0.8452380952380952,
+    "f1_macro": 0.8448190714566192,
+    "precision_macro": 0.8492566402808364,
+    "recall_macro": 0.8452380952380952,
+    "mcc": 0.8153495056812673,
     "per_class_f1": [
-      0.8181818181818182,
-      0.5945945945945946,
+      0.8536585365853658,
+      0.675,
       0.95,
-      0.775,
-      0.6875,
-      0.6949152542372882
+      0.9156626506024096,
+      0.8235294117647058,
+      0.851063829787234
     ]
   },
   "test_dedup": {
-    "accuracy": 0.753968253968254,
-    "f1_macro": 0.7533652778356168,
-    "precision_macro": 0.8042286422578185,
-    "recall_macro": 0.753968253968254,
-    "mcc": 0.7163899918557736,
+    "accuracy": 0.8452380952380952,
+    "f1_macro": 0.8448190714566192,
+    "precision_macro": 0.8492566402808364,
+    "recall_macro": 0.8452380952380952,
+    "mcc": 0.8153495056812673,
     "per_class_f1": [
-      0.8181818181818182,
-      0.5945945945945946,
+      0.8536585365853658,
+      0.675,
       0.95,
-      0.775,
-      0.6875,
-      0.6949152542372882
+      0.9156626506024096,
+      0.8235294117647058,
+      0.851063829787234
     ]
   },
-  "best_val_loss": 0.6540993740634312,
-  "best_val_acc": 0.8055555555555556,
-  "hidden_channels": 64,
+  "best_val_loss": 0.4954258268551221,
+  "best_val_acc": 0.873015873015873,
+  "best_val_f1": 0.8712079890001744,
+  "hidden_channels": 128,
   "num_layers": 3,
-  "epochs_trained": 49,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "param_sources": {
+    "lr": "tuned",
+    "weight_decay": "default",
+    "hidden_channels": "tuned",
+    "num_layers": "tuned"
+  },
+  "epochs_trained": 81,
   "manifest": "data/processed/balanced_family_manifest_v2.txt",
   "cluster_map": "data/processed/cluster_map.csv",
   "checkpoint": "models/checkpoints/best_gin_angr_fcg_rigor_seed0.pt",
-  "git_hash": "c46b8fd"
+  "git_hash": "ec2f7e8"
 }

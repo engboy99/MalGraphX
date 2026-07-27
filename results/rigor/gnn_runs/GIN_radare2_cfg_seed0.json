@@ -5,42 +5,51 @@
   "seed": 0,
   "binary_mode": false,
   "test_full": {
-    "accuracy": 0.8968253968253969,
-    "f1_macro": 0.895079746740686,
-    "precision_macro": 0.9031489343989344,
-    "recall_macro": 0.8968253968253969,
-    "mcc": 0.8785009907392453,
+    "accuracy": 0.8809523809523809,
+    "f1_macro": 0.8797865036425528,
+    "precision_macro": 0.8901278421109037,
+    "recall_macro": 0.880952380952381,
+    "mcc": 0.8598606201051905,
     "per_class_f1": [
-      0.8247422680412371,
-      0.7027027027027027,
+      0.7755102040816326,
+      0.684931506849315,
       0.9523809523809523,
       0.9761904761904762,
-      0.9382716049382716,
-      0.9761904761904762
+      0.925,
+      0.9647058823529412
     ]
   },
   "test_dedup": {
-    "accuracy": 0.8968253968253969,
-    "f1_macro": 0.895079746740686,
-    "precision_macro": 0.9031489343989344,
-    "recall_macro": 0.8968253968253969,
-    "mcc": 0.8785009907392453,
+    "accuracy": 0.8809523809523809,
+    "f1_macro": 0.8797865036425528,
+    "precision_macro": 0.8901278421109037,
+    "recall_macro": 0.880952380952381,
+    "mcc": 0.8598606201051905,
     "per_class_f1": [
-      0.8247422680412371,
-      0.7027027027027027,
+      0.7755102040816326,
+      0.684931506849315,
       0.9523809523809523,
       0.9761904761904762,
-      0.9382716049382716,
-      0.9761904761904762
+      0.925,
+      0.9647058823529412
     ]
   },
-  "best_val_loss": 0.338567762384339,
-  "best_val_acc": 0.9087301587301587,
-  "hidden_channels": 64,
+  "best_val_loss": 0.41863672695462667,
+  "best_val_acc": 0.8928571428571429,
+  "best_val_f1": 0.8877577582896855,
+  "hidden_channels": 128,
   "num_layers": 3,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "param_sources": {
+    "lr": "tuned",
+    "weight_decay": "default",
+    "hidden_channels": "tuned",
+    "num_layers": "tuned"
+  },
   "epochs_trained": 100,
   "manifest": "data/processed/balanced_family_manifest_v2.txt",
   "cluster_map": "data/processed/cluster_map.csv",
   "checkpoint": "models/checkpoints/best_gin_radare2_cfg_rigor_seed0.pt",
-  "git_hash": "c46b8fd"
+  "git_hash": "ec2f7e8"
 }

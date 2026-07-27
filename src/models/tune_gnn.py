@@ -253,6 +253,13 @@ def main():
                         default='results/rigor/gnn_tuning_scores.csv')
     parser.add_argument('--params-output',
                         default='results/rigor/gnn_best_params.json')
+    # Grid override (e.g. a round-2 search). Any axis left None keeps the
+    # round-1 default for that axis. Candidates are the cross product; run JSONs
+    # are keyed on the params, so candidates shared with an earlier round are
+    # reused (skipped), not recomputed.
+    parser.add_argument('--grid-hidden', type=int, nargs='+', default=None)
+    parser.add_argument('--grid-layers', type=int, nargs='+', default=None)
+    parser.add_argument('--grid-lr', type=float, nargs='+', default=None)
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--smoke', action='store_true',
                         help='one candidate, one combo, one seed, 5 epochs')
@@ -260,7 +267,16 @@ def main():
                         help='skip training, just re-read existing run JSONs')
     args = parser.parse_args()
 
-    grid = PARAM_GRID
+    if args.grid_hidden or args.grid_layers or args.grid_lr:
+        hs = args.grid_hidden or [64, 128]
+        ns = args.grid_layers or [2, 3]
+        lrs = args.grid_lr or [0.001, 0.0005]
+        grid = [{'hidden_channels': h, 'num_layers': n, 'lr': lr}
+                for h in hs for n in ns for lr in lrs]
+        print(f'Grid override: {len(grid)} candidates '
+              f'(hidden={hs}, layers={ns}, lr={lrs})')
+    else:
+        grid = PARAM_GRID
     if args.smoke:
         args.models, args.tools, args.graph_types = ['GIN'], ['ghidra'], ['fcg']
         args.seeds, args.epochs, args.patience = [args.seeds[0]], 5, 5

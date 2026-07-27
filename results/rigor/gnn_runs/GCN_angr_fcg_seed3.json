@@ -5,42 +5,51 @@
   "seed": 3,
   "binary_mode": false,
   "test_full": {
-    "accuracy": 0.6309523809523809,
-    "f1_macro": 0.6094731454690411,
-    "precision_macro": 0.6224446458754054,
-    "recall_macro": 0.630952380952381,
-    "mcc": 0.5644976651563958,
+    "accuracy": 0.7380952380952381,
+    "f1_macro": 0.7338258570656814,
+    "precision_macro": 0.740169046750756,
+    "recall_macro": 0.7380952380952381,
+    "mcc": 0.6877315752785024,
     "per_class_f1": [
-      0.6363636363636364,
-      0.2903225806451613,
-      0.9213483146067416,
-      0.6190476190476191,
+      0.6818181818181818,
       0.5352112676056338,
-      0.6545454545454545
+      0.9761904761904762,
+      0.759493670886076,
+      0.7391304347826086,
+      0.7111111111111111
     ]
   },
   "test_dedup": {
-    "accuracy": 0.6309523809523809,
-    "f1_macro": 0.6094731454690411,
-    "precision_macro": 0.6224446458754054,
-    "recall_macro": 0.630952380952381,
-    "mcc": 0.5644976651563958,
+    "accuracy": 0.7380952380952381,
+    "f1_macro": 0.7338258570656814,
+    "precision_macro": 0.740169046750756,
+    "recall_macro": 0.7380952380952381,
+    "mcc": 0.6877315752785024,
     "per_class_f1": [
-      0.6363636363636364,
-      0.2903225806451613,
-      0.9213483146067416,
-      0.6190476190476191,
+      0.6818181818181818,
       0.5352112676056338,
-      0.6545454545454545
+      0.9761904761904762,
+      0.759493670886076,
+      0.7391304347826086,
+      0.7111111111111111
     ]
   },
-  "best_val_loss": 0.955520680972508,
-  "best_val_acc": 0.6349206349206349,
-  "hidden_channels": 64,
-  "num_layers": 3,
+  "best_val_loss": 0.7981828574150328,
+  "best_val_acc": 0.7380952380952381,
+  "best_val_f1": 0.7281772834626757,
+  "hidden_channels": 256,
+  "num_layers": 4,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "param_sources": {
+    "lr": "tuned",
+    "weight_decay": "default",
+    "hidden_channels": "tuned",
+    "num_layers": "tuned"
+  },
   "epochs_trained": 100,
   "manifest": "data/processed/balanced_family_manifest_v2.txt",
   "cluster_map": "data/processed/cluster_map.csv",
   "checkpoint": "models/checkpoints/best_gcn_angr_fcg_rigor_seed3.pt",
-  "git_hash": "c46b8fd"
+  "git_hash": "ec2f7e8"
 }

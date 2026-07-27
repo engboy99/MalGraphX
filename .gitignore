@@ -29,6 +29,10 @@ data/
 !models/checkpoints/*.pt
 !models/checkpoints/*.pth
 
+# Intermediate GNN tuning runs (throwaway per-candidate JSONs + checkpoints);
+# the aggregated gnn_tuning_scores.csv + gnn_best_params.json are kept instead.
+results/rigor/gnn_tuning_runs/
+
 # IDE
 .vscode/
 .idea/

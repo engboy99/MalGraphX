@@ -6,41 +6,50 @@
   "binary_mode": false,
   "test_full": {
     "accuracy": 0.7936507936507936,
-    "f1_macro": 0.7807029040873408,
-    "precision_macro": 0.8273155236191476,
+    "f1_macro": 0.7879821232377052,
+    "precision_macro": 0.8364590964590963,
     "recall_macro": 0.7936507936507936,
-    "mcc": 0.7639598571532707,
+    "mcc": 0.7634246004829606,
     "per_class_f1": [
-      0.7387387387387387,
-      0.4745762711864407,
-      0.9090909090909091,
-      0.7894736842105263,
-      0.8421052631578947,
-      0.9302325581395349
+      0.75,
+      0.6567164179104478,
+      0.8571428571428571,
+      0.7164179104477612,
+      0.851063829787234,
+      0.896551724137931
     ]
   },
   "test_dedup": {
     "accuracy": 0.7936507936507936,
-    "f1_macro": 0.7807029040873408,
-    "precision_macro": 0.8273155236191476,
+    "f1_macro": 0.7879821232377052,
+    "precision_macro": 0.8364590964590963,
     "recall_macro": 0.7936507936507936,
-    "mcc": 0.7639598571532707,
+    "mcc": 0.7634246004829606,
     "per_class_f1": [
-      0.7387387387387387,
-      0.4745762711864407,
-      0.9090909090909091,
-      0.7894736842105263,
-      0.8421052631578947,
-      0.9302325581395349
+      0.75,
+      0.6567164179104478,
+      0.8571428571428571,
+      0.7164179104477612,
+      0.851063829787234,
+      0.896551724137931
     ]
   },
-  "best_val_loss": 0.7589453827767145,
-  "best_val_acc": 0.7658730158730159,
-  "hidden_channels": 64,
+  "best_val_loss": 0.7298683117306421,
+  "best_val_acc": 0.7738095238095238,
+  "best_val_f1": 0.7692888674692163,
+  "hidden_channels": 128,
   "num_layers": 3,
-  "epochs_trained": 93,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "param_sources": {
+    "lr": "tuned",
+    "weight_decay": "default",
+    "hidden_channels": "tuned",
+    "num_layers": "tuned"
+  },
+  "epochs_trained": 85,
   "manifest": "data/processed/balanced_family_manifest_v2.txt",
   "cluster_map": "data/processed/cluster_map.csv",
   "checkpoint": "models/checkpoints/best_gin_angr_cfg_rigor_seed4.pt",
-  "git_hash": "c46b8fd"
+  "git_hash": "ec2f7e8"
 }

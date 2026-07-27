@@ -120,27 +120,30 @@ def aggregate():
             f"{ms([r['acc_full'] for r in g])} |")
 
     # Provenance: which hyperparameter config produced this grid, and where it
-    # came from. Flags the footgun where a post-tuning grid was not regenerated.
-    configs = sorted({
-        (r.get('hidden_channels'), r.get('num_layers'), r.get('lr'),
-         r.get('weight_decay'), r.get('param_source', ''))
-        for r in rows
-    })
+    # came from. Grouped PER MODEL, because tuning is per-model — GCN and GIN can
+    # legitimately hold different tuned configs. What must NOT happen is two
+    # configs *within one model*, which means a partially-regenerated grid (the
+    # skip-if-exists footgun). That is the only case flagged.
+    by_model = {}
+    for r in rows:
+        by_model.setdefault(r['model'], set()).add((
+            r.get('hidden_channels'), r.get('num_layers'), r.get('lr'),
+            r.get('weight_decay'), r.get('param_source', '')))
     lines += ['', '## Hyperparameter provenance', '']
-    if len(configs) == 1:
-        h, n, lr, wd, src = configs[0]
-        tuned = '"tuned"' in src
-        lines.append(f'- All {len(rows)} runs used: hidden={h}, layers={n}, '
-                     f'lr={lr}, weight_decay={wd}')
-        lines.append(f'- Source: {src or "n/a"} '
-                     f'({"tuned config applied" if tuned else "NOT from tuning"})')
-    else:
-        lines.append(f'- ⚠️ **{len(configs)} distinct configs across runs** — the '
-                     'grid mixes hyperparameters (likely a partially-regenerated '
-                     'run). Clear results/rigor/gnn_runs and re-run so every cell '
-                     'shares one config:')
-        for h, n, lr, wd, src in configs:
-            lines.append(f'  - hidden={h}, layers={n}, lr={lr}, wd={wd} — {src or "n/a"}')
+    for model in sorted(by_model):
+        cfgs = sorted(by_model[model])
+        if len(cfgs) == 1:
+            h, n, lr, wd, src = cfgs[0]
+            tuned = '"tuned"' in src
+            lines.append(f'- **{model}**: hidden={h}, layers={n}, lr={lr}, '
+                         f'weight_decay={wd} — {src or "n/a"} '
+                         f'({"tuned config applied" if tuned else "NOT from tuning"})')
+        else:
+            lines.append(f'- ⚠️ **{model}: {len(cfgs)} distinct configs within one '
+                         'model** — the grid was only partially regenerated. Clear '
+                         'results/rigor/gnn_runs and re-run so every cell matches:')
+            for h, n, lr, wd, src in cfgs:
+                lines.append(f'    - hidden={h}, layers={n}, lr={lr}, wd={wd} — {src or "n/a"}')
 
     md_path = PROJECT_ROOT / 'results' / 'rigor' / 'multiseed_gnn_summary.md'
     md_path.write_text('\n'.join(lines), encoding='utf-8')
