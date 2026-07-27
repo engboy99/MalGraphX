@@ -256,7 +256,7 @@ The very first run of this experiment reported **RF and XGBoost hitting 1.000 F1
 | XGBoost / RF | angr_cfg, radare2_cfg | 0.90–0.91 |
 | SVM | (all combinations) | 0.81–0.87 (still the weakest model) |
 
-**Key honest finding:** these hand-engineered-feature models (0.90–0.93 F1) actually **beat the best GNN result** (0.887, see §9 below) at this dataset size. This is reported openly as a finding about the *data regime*, not swept under the rug: with only ~1,674 samples, well-designed handcrafted features currently out-perform a GNN that has to learn its own representation from scratch — GNNs typically need substantially more training data to pull ahead. **Ghidra remains the best tool under this experiment too.**
+**Key honest finding:** these hand-engineered-feature models (0.90–0.93 F1) still **edge out the best GNN result** (0.907 after tuning, see §9 below) at this dataset size — the gap narrowed from ~0.04 to ~0.02 but did not close. This is reported openly as a finding about the *data regime*, not swept under the rug: with only ~1,674 samples, well-designed handcrafted features currently out-perform a GNN that has to learn its own representation from scratch — GNNs typically need substantially more training data to pull ahead. **Ghidra remains the best tool under this experiment too.**
 
 An additional ablation (features section 5 of the checklist) found that the **10 topological features alone already reach 93–95% accuracy**; the 26 spectral features add very little extra signal (and occasionally hurt slightly) — a useful, honest simplicity finding.
 
@@ -271,7 +271,7 @@ Both models follow the same overall recipe: stack graph-convolution layers (whic
 - **GCN (Graph Convolutional Network):** each layer updates every node by averaging (a weighted, normalized average) its neighbors' current representations. Simple and fast, but treats all neighbors somewhat uniformly.
 - **GIN (Graph Isomorphism Network):** each layer combines a node with its neighbors through a small neural network (not just averaging), and is provably as good at telling different graph structures apart as the Weisfeiler-Lehman test from §4.2 — i.e., it is mathematically designed to be maximally sensitive to structural differences. Since our node features carry *no information except graph topology* (see below), this theoretical property matters a lot in practice.
 
-Both use **3 layers**, hidden width **64**, and mean pooling to combine all node vectors into one whole-graph vector.
+Both use mean pooling to combine all node vectors into one whole-graph vector. The depth and width are no longer fixed by hand: a pooled, leakage-safe search (§9.3) tuned them **per model** — GCN uses **4 layers, width 256**; GIN uses **3 layers, width 128** (both learning rate 0.001).
 
 ### 9.2 What the "node features" actually are
 
@@ -281,23 +281,25 @@ Since raw decompiler graphs carry no built-in per-node attributes worth trusting
 
 **2 models (GCN, GIN) × 3 tools × 2 graph types × 5 seeds = 60 training runs**, each up to 100 epochs, using a group-aware stratified 70/15/15 train/validation/test split (same cluster-safety rule as everywhere else). Running 5 different random seeds (which control weight initialization and data ordering) and reporting **mean ± standard deviation** is standard deep-learning practice — a single run is one roll of the dice, and this protocol shows how much that roll actually matters.
 
+**Hyperparameter tuning (fairness-critical).** Because the GNN score carries the single largest weight (30%) in the final decision matrix, the network size was chosen by a *fair* search rather than by hand — otherwise one decompiler could look better simply because its GNN was tuned harder. `tune_gnn.py` scored every candidate on **all 6** tool/graph combos, judged on the **validation** split only (never the test split), on separate tuning seeds (100–102) held apart from the reporting seeds (0–4), and averaged **3 seeds per candidate** because GNN runs are noisy (a single run can swing by ±0.08). One size was frozen per model and applied to every tool identically. A two-round search settled on GCN 256/4-layers and GIN 128/3-layers; GIN's result was a flat plateau (the simplest near-best size was kept).
+
 ### 9.4 Results
 
 | Model | Tool | Graph | F1 (mean ± std) |
 |---|---|---|---|
-| **GIN** | **ghidra** | **fcg** | **0.887 ± 0.047** (best overall GNN) |
-| GIN | radare2 | cfg | 0.860 ± 0.053 |
-| GIN | radare2 | fcg | 0.850 ± 0.021 |
-| GIN | ghidra | cfg | 0.849 ± 0.025 |
-| GIN | angr | fcg | 0.818 ± 0.047 |
-| GIN | angr | cfg | 0.751 ± 0.077 |
-| GCN | ghidra | cfg | 0.699 ± 0.041 |
-| GCN | angr | cfg | 0.418 ± 0.029 (worst overall) |
+| **GIN** | **ghidra** | **fcg** | **0.907 ± 0.018** (best overall GNN) |
+| GIN | radare2 | cfg | 0.878 ± 0.025 |
+| GIN | ghidra | cfg | 0.863 ± 0.033 |
+| GIN | radare2 | fcg | 0.853 ± 0.020 |
+| GIN | angr | fcg | 0.843 ± 0.027 |
+| GIN | angr | cfg | 0.751 ± 0.069 |
+| GCN | ghidra | cfg | 0.740 ± 0.068 |
+| GCN | angr | cfg | 0.469 ± 0.074 (worst overall) |
 
 **Findings:**
 - **GIN beats GCN on every single one of the 6 tool/graph combinations**, usually by a wide margin — matching the theoretical expectation from §9.1.
 - **angr is the weakest tool under every model/graph-type combination.**
-- One cell (GCN + ghidra + FCG) showed unusually high seed-to-seed variance (±0.129) — individual single-seed numbers from that cell shouldn't be trusted; only the multi-seed mean is meaningful.
+- Tuning raised the best cell from 0.887 ± 0.047 to **0.907 ± 0.018** — both a higher mean and a much tighter seed spread. GCN remains the noisier, weaker model (still up to ±0.07 across seeds, ~0.16 below GIN on average) even after the search gave it the largest network in the grid; **GIN is the model to trust and to quote.**
 
 ### 9.5 A hardware problem encountered during this experiment (be ready to mention this — it shows rigor, not weakness)
 
@@ -350,7 +352,7 @@ This experiment doesn't produce a new headline number; it's the **quality-contro
 
 ## 12. Statistical testing — proving the differences are real, not noise
 
-A raw mean (e.g., "ghidra got 0.887, angr got 0.751") doesn't by itself prove ghidra is *really* better — it could be random luck. This is where formal statistics comes in.
+A raw mean (e.g., "ghidra got 0.907, angr got 0.751") doesn't by itself prove ghidra is *really* better — it could be random luck. This is where formal statistics comes in.
 
 ### 12.1 The tests, defined simply
 
@@ -374,7 +376,7 @@ A raw mean (e.g., "ghidra got 0.887, angr got 0.751") doesn't by itself prove gh
 | GIN / cfg *(low power)* | 0.022 | radare2 |
 | GIN / fcg *(low power)* | 0.041 | **ghidra** |
 
-**Ghidra wins 6 of 10 tests significantly; radare2 wins 2; 2 are genuinely inconclusive. Angr never wins a single test.**
+**Ghidra wins 7 of 10 tests significantly; radare2 wins 2; 1 is genuinely inconclusive. Angr never wins a single test.**
 
 **Important honesty note:** the GNN rows (bottom 4) are explicitly flagged **low-power** because they only have 5 seeds' worth of matched samples per test, versus 25 CV folds for the baseline-model rows — so those 4 results are supporting evidence, not proof on their own. The baseline rows (25 matched folds each) are statistically solid and carry the most weight in the final verdict.
 
@@ -411,7 +413,7 @@ The three "operational" criteria (failure rate, extraction time, graph richness 
 | Tool | Weighted score | Rank |
 |---|---|---|
 | **Ghidra** | **0.793** | **1st** |
-| radare2 | 0.672 | 2nd |
+| radare2 | 0.639 | 2nd |
 | angr | 0.125 | 3rd (last) |
 
 **Per-criterion breakdown (0–1 normalized):**
@@ -473,7 +475,7 @@ A: Rank-stability check (§13.5): the same winner holds under equal weights and 
 
 ## 16. What Phase 1 feeds into next
 
-- **Ghidra + FCG + GIN (F1 0.887 ± 0.047)** is the recommended default configuration going forward for any experiment that needs one canonical decompiler/graph-type/model choice.
+- **Ghidra + FCG + GIN (F1 0.907 ± 0.018)** is the recommended default configuration going forward for any experiment that needs one canonical decompiler/graph-type/model choice.
 - The 36-feature engineering pipeline (§8.1) built for E2 is the same one used for Objective 2 (feature engineering) more broadly.
 - Objective 4 (explainability / pattern discovery, planned) can now be scoped around Ghidra's graphs specifically, since Phase 1 established it as the most stable, best-performing, most defensible choice.
 - The dataset artifacts built here — `balanced_family_manifest_v2.txt`, `cluster_map.csv`, `cv_fold_assignments.csv`, `dataset_stats.json` — are reused as-is by every later experiment; nothing about the dataset needs to be rebuilt.
@@ -483,7 +485,7 @@ A: Rank-stability check (§13.5): the same winner holds under equal weights and 
 ## Key Takeaways
 
 - **Phase 1's job was to answer "which decompiler is best?" with evidence that survives a viva** — not a single accuracy number, but five separate experiments (stability, two ML families, cross-tool transfer, and a leakage audit) combined into one statistically validated, rank-stable verdict.
-- **The answer: Ghidra**, with a weighted score of 0.793 versus radare2's 0.672 and angr's 0.125 — a result that holds up under equal weighting and 14 separate weight-sensitivity perturbations (0 flips), and is backed by 6 of 10 significant statistical tests.
+- **The answer: Ghidra**, with a weighted score of 0.793 versus radare2's 0.639 and angr's 0.125 — a result that holds up under equal weighting and 14 separate weight-sensitivity perturbations (0 flips), and is backed by 7 of 10 significant statistical tests.
 - **The dataset itself is a citable result**: 1,674 binaries, 279 per family, built via cluster-aware sampling that keeps real malware variants while provably preventing train/test leakage — an explicit fix for a duplication problem this project discovered and quantified in its own corpus.
 - **Every anomaly encountered (the Jaccard normalization bug, the CV leakage bug, the CPU hardware defect) was found, root-caused, fixed, and disclosed** rather than hidden — this transparency is itself part of the methodological rigor.
 - **All limitations are pre-declared, not defensive improvisation**: low-power GNN significance tests, single-seed transfer matrices, three neutral decision-matrix criteria, and the corpus's ~2012 external-validity boundary are all stated plainly in the write-up.

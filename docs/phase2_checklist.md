@@ -5,7 +5,16 @@ on the Linux box (conda env `malware-analysis`). Update this file as steps
 complete — check off items and fill in actual numbers/paths so the log stays
 honest.
 
-**Last updated:** 2026-07-17
+**Last updated:** 2026-07-27
+
+> **⚠️ Checkpoint update (2026-07-27) — read before running P3.** The rigor GNN
+> checkpoints were **retrained under tuned hyperparameters** (GIN now
+> `hidden=128, num_layers=3`, was `64/3`; see the Phase 1 checklist addendum).
+> `gnn_explainer_runner.py` loads `best_gin_{tool}_{fcg,cfg}_rigor_seed{0..4}.pt`,
+> so a P3 run now explains the **tuned** GIN — which is what we want, since Phase 2
+> here is still unrun (steps 1–5 below). Nothing is stale; but if any P3 output ever
+> predates 2026-07-27 it must be regenerated against the tuned checkpoints. The P1/P2
+> tracks are unaffected (they use handcrafted features / raw graphs, not the GNN).
 
 ---
 
@@ -84,7 +93,8 @@ python src/explainability/build_signature_cards.py --primary-tool ghidra
 Defaults already point at the canonical inputs: manifest v2
 (`data/processed/balanced_family_manifest_v2.txt`), cluster map,
 `results/rigor/cv_fold_assignments.csv`, feature matrices v2, and the
-`best_gin_{tool}_{fcg,cfg}_rigor_seed{0..4}.pt` checkpoints.
+`best_gin_{tool}_{fcg,cfg}_rigor_seed{0..4}.pt` checkpoints — **now the tuned
+GIN (128/3), retrained and committed 2026-07-27 in `2bba0cf`.**
 
 ## Outputs (plan §6) — all under `results/patterns/`
 

@@ -83,7 +83,8 @@ discriminative signal (94–95%); the 26 spectral features add little or slightl
 60 runs planned (2 models × 3 tools × 2 graph types × 5 seeds), each up to 100 epochs.
 Results: `results/rigor/multiseed_gnn_results.csv`, `results/rigor/multiseed_gnn_summary.md`.
 Headline: GIN beats GCN on every graph type; ghidra FCG is the best combo
-(F1 0.887 ± 0.047).
+(F1 0.907 ± 0.018 after per-model GNN tuning on 2026-07-27; pre-tuning 0.887 ± 0.047 —
+see the "GNN hyperparameter tuning" addendum below).
 
 **Root cause of the 3 persistent failures — hardware, not a code/data bug.** After ruling
 out data-content issues (angr edge/node attrs are plain ints/strings — nothing exotic to
@@ -194,7 +195,9 @@ needed here (individual model fits are cheap on this dataset size).
   `decision_matrix.{md,csv,json}`. **Winner: ghidra (0.793) > radare2 (0.672) > angr
   (0.125), rank-stable** under equal weights and all ±50% single-weight perturbations.
   (Scores refreshed 2026-07-25 after the pooled baseline hyperparameter search; only
-  radare2's total moved, 0.692 → 0.672, and the ranking is unchanged.)
+  radare2's total moved, 0.692 → 0.672, and the ranking is unchanged. Refreshed again
+  2026-07-27 after the GNN tuning + E3 re-run: radare2 0.672 → 0.639 as tuned GIN widened
+  ghidra's GNN-F1 lead; still rank-stable, winner unchanged.)
   Caveats for the write-up: (a) the 3 operational criteria (failure_rate 0.10, time 0.10,
   richness 0.05 — 25% of total weight) had no comparable data (`batch_results.csv` only
   retains the last delta run = ghidra rows; richness is an unwired stub) and were scored
@@ -232,3 +235,30 @@ float32 clip + transfer-eval --workers), `a98aca6` (decision-matrix neutrality).
 
 Rule of thumb for every remaining CPU-bound run on this box: prefix with
 `taskset -c 16-31` (see step 6/7 hardware notes).
+
+## GNN hyperparameter tuning + E3 re-run (addendum, 2026-07-27)
+
+The E3 grid was originally trained at hand-picked defaults (hidden 64, 3 layers). A pooled,
+leakage-safe search (`src/models/tune_gnn.py`, analogue of `tune_baselines.py`) then chose
+the architecture per model family:
+
+- **Protocol:** validation macro-F1; tuning seeds 100–102 disjoint from reporting seeds 0–4;
+  ≥3 seeds averaged per candidate (GNN seed noise ±0.077 would otherwise pick the winner);
+  one config frozen per model, scored on all 6 combos so no tool is tuned harder.
+  Findings recorded in `gnn_best_params.json` / `gnn_tuning_scores.csv`.
+- **Two rounds** (round-1 grid backed up under `results/rigor/gnn_tuning_round1/`): round-1
+  winners landed on the grid's max corner, so round-2 extended to hidden∈{128,256},
+  layers∈{3,4}. Winners: **GCN 256/4-layers, GIN 128/3-layers** (both lr 1e-3). GIN was a
+  flat plateau (tie-break kept the simplest near-best); GCN wanted more capacity but stays
+  noisy (±0.115) and well below GIN, so the search was stopped rather than chasing further.
+- **Applied** via train.py's per-model `gnn_best_params.json` resolution, then the 60-run E3
+  grid was regenerated (`rm -rf results/rigor/gnn_runs` first, since the runner skips
+  existing JSONs), followed by `decompiler_significance.py` and `build_decision_matrix.py`.
+- **Impact:** best cell GIN/ghidra/fcg 0.887±0.047 → **0.907±0.018**; GCN/fcg significance
+  flipped inconclusive → ghidra (ghidra now wins 7/10 tests); decision matrix radare2
+  0.672 → 0.639. **No headline changed** — ghidra wins rank-stably, angr stays the outlier.
+  Committed in `2bba0cf` (code + refreshed results + 60 retrained checkpoints).
+- **Known gap:** the cross-decompiler transfer matrices (E4, step 9) were **not** re-run on
+  the tuned config; the transfer criterion in the refreshed decision matrix still reflects
+  pre-tuning models. Ghidra's win does not depend on it, but E4 should be regenerated on the
+  tuned config for a fully consistent final report.

@@ -108,26 +108,26 @@ Weighted multi-criteria decision matrix ──► Final verdict: Ghidra
 | Random Forest | ghidra_fcg | 0.924 ± 0.013 |
 | SVM | ghidra_cfg | 0.868 ± 0.020 |
 
-**Finding:** Ghidra gives the best score for every baseline model, and wins 5 of the 6 model × graph-type cells — the exception is SVM/fcg, where radare2 edges it by 0.002 (statistically indistinguishable, Nemenyi p = 0.96). Random Forest/XGBoost (0.90–0.93) still outperform the best GNN (0.887) at this dataset scale.
+**Finding:** Ghidra gives the best score for every baseline model, and wins 5 of the 6 model × graph-type cells — the exception is SVM/fcg, where radare2 edges it by 0.002 (statistically indistinguishable, Nemenyi p = 0.96). Random Forest/XGBoost (0.90–0.93) still edge out the best GNN (0.907 after tuning) at this dataset scale, though the margin narrowed to ~0.02.
 
 ---
 
 ## 6. Experiment 3 — GNN Classification (RQ2b)
 
-**Methodology:** GCN and GIN (3 layers, 64 hidden units), trained on raw graphs with 5 topology-derived node features, across 3 tools × 2 graph types × 5 random seeds (60 runs total), group-aware 70/15/15 split.
+**Methodology:** GCN and GIN, trained on raw graphs with 5 topology-derived node features, across 3 tools × 2 graph types × 5 random seeds (60 runs total), group-aware 70/15/15 split. Architecture hyperparameters were tuned per model family by a pooled, leakage-safe search (`tune_gnn.py`; validation macro-F1, tuning seeds 100–102 disjoint from the reporting seeds, ≥3-seed averaging): **GCN hidden=256/layers=4, GIN hidden=128/layers=3** (both lr=1e-3).
 
 **Results (macro-F1, mean ± std over 5 seeds):**
 
 | Model | Tool | Graph | F1 |
 |---|---|---|---|
-| **GIN** | **ghidra** | **fcg** | **0.887 ± 0.047** |
-| GIN | radare2 | cfg | 0.860 ± 0.053 |
-| GIN | ghidra | cfg | 0.849 ± 0.025 |
-| GIN | angr | cfg | 0.751 ± 0.077 |
-| GCN | ghidra | cfg | 0.699 ± 0.041 |
-| GCN | angr | cfg | 0.418 ± 0.029 |
+| **GIN** | **ghidra** | **fcg** | **0.907 ± 0.018** |
+| GIN | radare2 | cfg | 0.878 ± 0.025 |
+| GIN | ghidra | cfg | 0.863 ± 0.033 |
+| GIN | angr | cfg | 0.751 ± 0.069 |
+| GCN | ghidra | cfg | 0.740 ± 0.068 |
+| GCN | angr | cfg | 0.469 ± 0.074 |
 
-**Finding:** GIN outperforms GCN on every combination; angr is the weakest tool under every model.
+**Finding:** GIN outperforms GCN on every combination; angr is the weakest tool under every model. Tuning lifted the best cell from 0.887 ± 0.047 to 0.907 ± 0.018 (higher and tighter); GCN gains capacity but stays noisy (±0.07) and ~0.16 below GIN on average.
 
 ![GNN F1 across all 6 graph types](../results/rigor/report_figures/gnn_f1_by_combo.png)
 
@@ -141,7 +141,7 @@ Weighted multi-criteria decision matrix ──► Final verdict: Ghidra
 
 ![Cross-decompiler transfer heatmap — GIN, FCG](../results/rigor/report_figures/transfer_heatmap_gin_fcg.png)
 
-**Finding:** A trained model is effectively locked to its extraction tool; swapping decompilers requires retraining.
+**Finding:** A trained model is effectively locked to its extraction tool; swapping decompilers requires retraining. *(These transfer matrices use the pre-tuning architecture; the collapse pattern is architecture-robust, but the cells should be regenerated on the tuned config for the final report.)*
 
 ---
 
@@ -162,11 +162,11 @@ Weighted multi-criteria decision matrix ──► Final verdict: Ghidra
 | Random Forest / cfg | 5.4×10⁻⁷ | **ghidra** |
 | SVM / cfg | 1.2×10⁻⁷ | **ghidra** |
 | XGBoost / cfg | 1.8×10⁻⁵ | **ghidra** |
-| GIN / fcg | 0.041 | **ghidra** |
+| GIN / fcg | 0.015 | **ghidra** |
 | GIN / cfg | 0.022 | radare2 |
 | SVM / fcg | 4.8×10⁻⁷ | radare2 |
 
-**Finding:** Ghidra wins 6 of 10 significance tests, radare2 wins 2, 2 are inconclusive. Angr never wins a single test.
+**Finding:** Ghidra wins 7 of 10 significance tests, radare2 wins 2, 1 is inconclusive. Angr never wins a single test. (Tuning turned the GCN/fcg cell significant for ghidra.)
 
 ---
 
@@ -177,7 +177,7 @@ Weighted multi-criteria decision matrix ──► Final verdict: Ghidra
 | Tool | Weighted score | Rank |
 |---|---|---|
 | **Ghidra** | **0.793** | 1st |
-| radare2 | 0.672 | 2nd |
+| radare2 | 0.639 | 2nd |
 | angr | 0.125 | 3rd |
 
 ![Final decision matrix scores](../results/rigor/report_figures/decision_matrix_scores.png)
@@ -186,7 +186,7 @@ Weighted multi-criteria decision matrix ──► Final verdict: Ghidra
 
 ## 11. Conclusion
 
-**Ghidra is the recommended decompiler** for this framework — top weighted score, rank-stable under all sensitivity checks, and statistically best in the majority of significance tests. Best overall configuration: **GIN + Ghidra + FCG (macro-F1 0.887 ± 0.047)**. Traditional ML on handcrafted features (Random Forest, 0.930) currently outperforms GNNs at this dataset scale. Decompiler choice materially changes both the extracted graph and the trained model's portability.
+**Ghidra is the recommended decompiler** for this framework — top weighted score, rank-stable under all sensitivity checks, and statistically best in the majority of significance tests. Best overall configuration: **GIN + Ghidra + FCG (macro-F1 0.907 ± 0.018)** after per-model hyperparameter tuning. Traditional ML on handcrafted features (Random Forest, 0.930) still edges out GNNs at this dataset scale, by a narrower ~0.02 margin. Decompiler choice materially changes both the extracted graph and the trained model's portability.
 
 ---
 
