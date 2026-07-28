@@ -73,3 +73,8 @@ project_walkthrough.md
 # Internal planning docs
 project_proposal.md
 fyp_feasibility_analysis.md
+
+# Generated ML outputs
+models/checkpoints/
+results/classification_report/
+results/feature_report_pe/
