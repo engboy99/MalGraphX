@@ -251,7 +251,7 @@ class EnsembleOODDetector:
 
             # Refit IF on remaining families
             if "if" in self._detectors:
-                from .isolation_forest import IsolationForestDetector
+                from src.anomaly.isolation_forest import IsolationForestDetector
 
                 if_det = IsolationForestDetector(
                     contamination=self._detectors["if"].contamination,
@@ -263,8 +263,7 @@ class EnsembleOODDetector:
             # Refit SVDD on remaining families
             if "svdd" in self._detectors:
                 orig = self._detectors["svdd"]
-                from .deep_svdd import DeepSVDDDetector
-
+                from src.anomaly.deep_svdd import DeepSVDDDetector
                 svdd_det = DeepSVDDDetector(
                     input_dim=orig.input_dim,
                     embedding_dim=orig.embedding_dim,

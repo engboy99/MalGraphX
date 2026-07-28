@@ -1,0 +1,11 @@
+[
+  {
+    "model": "GCN",
+    "tool": "ghidra",
+    "graph_type": "fcg",
+    "test_accuracy": 0.908367,
+    "best_val_loss": 0.432192,
+    "epochs_trained": 130,
+    "checkpoint": "C:\\Users\\prabh\\OneDrive\\Desktop\\malware-static-analysis\\models\\checkpoints\\best_gcn_ghidra_fcg.pt"
+  }
+]
