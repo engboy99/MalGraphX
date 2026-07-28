@@ -1,0 +1,14 @@
+{
+  "timestamp": "20260727_115038",
+  "ensemble_mean_auc": 0.6700820633522392,
+  "per_family_auc": {
+    "Locker": 0.7686822179457204,
+    "Mediyes": 0.7685131562381972,
+    "Winwebsec": 0.5757840308608458,
+    "Zbot": 0.6119143827908124,
+    "Zeroaccess": 0.6255165289256198,
+    "mean": 0.6700820633522392
+  },
+  "output_dir": "results\\phase2\\20260727_115038",
+  "elapsed_minutes": 8.0
+}
